@@ -36,6 +36,7 @@
 .academic-layout {
   --academic-line: rgba(47, 43, 37, 0.17);
   --academic-gutter: clamp(1.2rem, 6vw, 7rem);
+  --academic-max-width: calc(74rem + 2 * var(--academic-gutter));
 
   padding-bottom: clamp(2rem, 4vw, 3.3rem);
   isolation: isolate;
@@ -63,8 +64,8 @@
 
   #main {
     width: 100%;
-    max-width: none;
-    margin: 0;
+    max-width: var(--academic-max-width);
+    margin: 0 auto;
     padding: clamp(1.4rem, 3.5vw, 3rem) var(--academic-gutter) 0;
     font-size: clamp(1rem, 1.35vw, 1.14rem);
     line-height: 1.5;
@@ -118,7 +119,7 @@
 
     > footer {
       width: 100%;
-      max-width: none;
+      max-width: var(--academic-max-width);
       padding-inline: var(--academic-gutter);
     }
   }

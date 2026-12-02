@@ -94,7 +94,7 @@
     display: flex;
     justify-content: flex-end;
     width: 100%;
-    max-width: none;
+    max-width: var(--academic-max-width, 100%);
     padding: clamp(0.7rem, 1.7vw, 1.18rem) var(--academic-gutter, clamp(1.2rem, 6vw, 7rem));
     font-family: inherit;
 
