@@ -1,75 +1,45 @@
 ---
-layout: single
+layout: academic
 title: "Experience"
-author_profile: true
 permalink: /experience/
-classes: experience-wide
 ---
 
-<div class="home-shell">
+<section class="academic-section" aria-labelledby="education">
+  <h2 id="education"><ion-icon class="academic-heading-icon" name="school-outline" aria-hidden="true"></ion-icon> Education</h2>
+  <ul class="academic-list" role="list">
+    <li class="academic-row academic-row--institution">
+      <span class="academic-row-meta">2022.9–Present</span>
+      <p><strong>Ph.D. Student</strong>, School of Electronic Science and Engineering, Nanjing University, China.</p>
+      <a class="institution-logo-link" href="https://www.nju.edu.cn/" aria-label="Nanjing University official website">
+        <img src="{{ '/images/institutions/nanjing-university.png' | relative_url }}" alt="Nanjing University logo">
+      </a>
+    </li>
+    <li class="academic-row academic-row--institution">
+      <span class="academic-row-meta">2018.9–2022.6</span>
+      <p><strong>B.E.</strong>, Institute for Advanced Study, Nanchang University, China.</p>
+      <a class="institution-logo-link" href="https://www.ncu.edu.cn/" aria-label="Nanchang University official website">
+        <img src="{{ '/images/institutions/nanchang-university.png' | relative_url }}" alt="Nanchang University logo">
+      </a>
+    </li>
+  </ul>
+</section>
 
-  <h2 class="section-title"><ion-icon name="school-outline"></ion-icon> Education</h2>
-  <div class="section-card">
-    <table class="table-clean meta-table">
-      <tr class="entry-row">
-        <td><span class="date-text">2022.9–Present</span></td>
-        <td>
-          <div class="institution-entry">
-            <div><strong>Ph.D. Student</strong>, School of Electronic Science and Engineering, Nanjing University, China.</div>
-            <a class="institution-logo-link" href="https://www.nju.edu.cn/" aria-label="Nanjing University official website">
-              <span class="institution-mark">
-                <img src="/images/institutions/nanjing-university.png" alt="Nanjing University logo">
-              </span>
-            </a>
-          </div>
-        </td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="date-text">2018.9–2022.6</span></td>
-        <td>
-          <div class="institution-entry">
-            <div><strong>B.E.</strong>, Institute for Advanced Study, Nanchang University, China.</div>
-            <a class="institution-logo-link" href="https://www.ncu.edu.cn/" aria-label="Nanchang University official website">
-              <span class="institution-mark">
-                <img src="/images/institutions/nanchang-university.png" alt="Nanchang University logo">
-              </span>
-            </a>
-          </div>
-        </td>
-      </tr>
-    </table>
-  </div>
-
-  <h2 class="section-title"><ion-icon name="briefcase-outline"></ion-icon> Visiting Experience</h2>
-  <div class="section-card">
-    <table class="table-clean meta-table">
-      <tr class="entry-row">
-        <td><span class="date-text">2025.10–Present</span></td>
-        <td>
-          <div class="institution-entry">
-            <div><strong>Visiting Junior Fellow</strong>, School of Computing, Institute of Science Tokyo, Japan.</div>
-            <a class="institution-logo-link" href="https://www.isct.ac.jp/en" aria-label="Institute of Science Tokyo official website">
-              <span class="institution-mark">
-                <img src="/images/institutions/science-tokyo.png" alt="Institute of Science Tokyo logo">
-              </span>
-            </a>
-          </div>
-        </td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="date-text">2025.2–2025.4</span></td>
-        <td>
-          <div class="institution-entry">
-            <div><strong>Visiting Junior Fellow</strong>, School of Computing, Institute of Science Tokyo, Japan.</div>
-            <a class="institution-logo-link" href="https://www.isct.ac.jp/en" aria-label="Institute of Science Tokyo official website">
-              <span class="institution-mark">
-                <img src="/images/institutions/science-tokyo.png" alt="Institute of Science Tokyo logo">
-              </span>
-            </a>
-          </div>
-        </td>
-      </tr>
-    </table>
-  </div>
-
-</div>
+<section class="academic-section" aria-labelledby="visiting-experience">
+  <h2 id="visiting-experience"><ion-icon class="academic-heading-icon" name="briefcase-outline" aria-hidden="true"></ion-icon> Visiting Experience</h2>
+  <ul class="academic-list" role="list">
+    <li class="academic-row academic-row--institution">
+      <span class="academic-row-meta">2025.10–Present</span>
+      <p><strong>Visiting Junior Fellow</strong>, School of Computing, Institute of Science Tokyo, Japan.</p>
+      <a class="institution-logo-link" href="https://www.isct.ac.jp/en" aria-label="Institute of Science Tokyo official website">
+        <img src="{{ '/images/institutions/science-tokyo.png' | relative_url }}" alt="Institute of Science Tokyo logo">
+      </a>
+    </li>
+    <li class="academic-row academic-row--institution">
+      <span class="academic-row-meta">2025.2–2025.4</span>
+      <p><strong>Visiting Junior Fellow</strong>, School of Computing, Institute of Science Tokyo, Japan.</p>
+      <a class="institution-logo-link" href="https://www.isct.ac.jp/en" aria-label="Institute of Science Tokyo official website">
+        <img src="{{ '/images/institutions/science-tokyo.png' | relative_url }}" alt="Institute of Science Tokyo logo">
+      </a>
+    </li>
+  </ul>
+</section>

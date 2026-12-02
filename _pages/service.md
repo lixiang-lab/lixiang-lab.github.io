@@ -1,44 +1,41 @@
 ---
-layout: single
+layout: academic
 title: "Academic Service"
-author_profile: true
 permalink: /service/
-classes: wide
 ---
 
-<div class="home-shell">
-  <div class="section-card">
-    <div class="subsection-label">Conferences</div>
-    <table class="table-clean service-table">
-      <tr class="entry-row">
-        <td><span class="role-text">Reviewer</span></td>
-        <td>IEEE International Conference on Robotics and Automation (<a href="https://2026.ieee-icra.org/ICRA">ICRA</a>), 2026</td>
-      </tr>
-    </table>
+<section class="academic-section" aria-labelledby="conferences">
+  <h2 id="conferences">Conferences</h2>
+  <ul class="academic-list" role="list">
+    <li class="academic-row">
+      <span class="academic-row-meta">Reviewer</span>
+      <p>IEEE International Conference on Robotics and Automation (<a href="https://2026.ieee-icra.org/ICRA">ICRA</a>), 2026</p>
+    </li>
+  </ul>
+</section>
 
-    <div class="subsection-label" style="margin-top: 0.8rem;">Journals</div>
-    <table class="table-clean service-table">
-      <tr class="entry-row">
-        <td><span class="role-text">Reviewer</span></td>
-        <td>ACM Transactions on Architecture and Code Optimization (<a href="https://dl.acm.org/journal/taco">TACO</a>)</td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="role-text">Reviewer</span></td>
-        <td>ACM Transactions on Embedded Computing Systems (<a href="https://dl.acm.org/journal/tecs">TECS</a>)</td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="role-text">Reviewer</span></td>
-        <td>ACM Transactions on Parallel Computing (<a href="https://dl.acm.org/journal/topc">TOPC</a>)</td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="role-text">Reviewer</span></td>
-        <td>The Journal of Supercomputing (<a href="https://link.springer.com/journal/11227">TJSC</a>)</td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="role-text">Reviewer</span></td>
-        <td><a href="https://link.springer.com/journal/530">Multimedia Systems</a></td>
-      </tr>
-    </table>
-  </div>
-
-</div>
+<section class="academic-section" aria-labelledby="journals">
+  <h2 id="journals">Journals</h2>
+  <ul class="academic-list" role="list">
+    <li class="academic-row">
+      <span class="academic-row-meta">Reviewer</span>
+      <p>ACM Transactions on Architecture and Code Optimization (<a href="https://dl.acm.org/journal/taco">TACO</a>)</p>
+    </li>
+    <li class="academic-row">
+      <span class="academic-row-meta">Reviewer</span>
+      <p>ACM Transactions on Embedded Computing Systems (<a href="https://dl.acm.org/journal/tecs">TECS</a>)</p>
+    </li>
+    <li class="academic-row">
+      <span class="academic-row-meta">Reviewer</span>
+      <p>ACM Transactions on Parallel Computing (<a href="https://dl.acm.org/journal/topc">TOPC</a>)</p>
+    </li>
+    <li class="academic-row">
+      <span class="academic-row-meta">Reviewer</span>
+      <p>The Journal of Supercomputing (<a href="https://link.springer.com/journal/11227">TJSC</a>)</p>
+    </li>
+    <li class="academic-row">
+      <span class="academic-row-meta">Reviewer</span>
+      <p><a href="https://link.springer.com/journal/530">Multimedia Systems</a></p>
+    </li>
+  </ul>
+</section>

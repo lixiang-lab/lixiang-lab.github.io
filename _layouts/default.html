@@ -3,16 +3,22 @@ layout: compress
 ---
 
 {% include base_path %}
+{% assign academic_document = false %}
+{% if page.layout == "about" or page.layout == "academic" %}
+  {% assign academic_document = true %}
+{% endif %}
 
 <!doctype html>
-<html lang="{{ site.locale | slice: 0,2 }}" class="no-js"{% if site.site_theme == "dark" %} data-theme="dark"{% endif %}>
+<html lang="{{ site.locale | slice: 0,2 }}" class="no-js{% if academic_document %} academic-document{% endif %}"{% if site.site_theme == "dark" %} data-theme="dark"{% endif %}>
   <head>
     {% include head.html %}
     {% include head/custom.html %}
   </head>
 
-  <body>
-
+  <body{% if academic_document %} class="academic-layout{% if page.layout == "about" %} about-editorial-layout{% endif %}"{% endif %}>
+    {% if academic_document %}
+      <canvas class="academic-atmosphere" data-optics-pass="atmosphere" aria-hidden="true"></canvas>
+    {% endif %}
     {% include browser-upgrade.html %}
     {% include masthead.html %}
 

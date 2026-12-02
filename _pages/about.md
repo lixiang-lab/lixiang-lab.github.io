@@ -1,97 +1,111 @@
 ---
-layout: single
+layout: about
 title: "Xiang Li"
-author_profile: true
 permalink: /
-classes: wide
+classes: about-editorial
 ---
 
-<div class="home-shell">
-
-  <div class="intro-card">
-    <p class="intro-text">
-I am a fifth-year direct-entry Ph.D. student in the School of Electronic Science and Engineering at
-<span class="name-highlight">Nanjing University</span>, advised by
-<a href="https://www.yunligroup.org/">Prof. Yun Li</a>. I am also supervised by
-<a href="https://changqiong.github.io/">Prof. Qiong Chang</a> at Institute of Science Tokyo, and jointly supervised by
-<a href="https://www.lsc.c.titech.ac.jp/miyazaki">Prof. Jun Miyazaki</a>.
-I received my B.Eng. degree from Nanchang University.
+<div class="about-content">
+    <p class="about-bio">
+      I am a fifth-year Ph.D. student in the School of Electronic Science and Engineering at
+      <strong>Nanjing University</strong>, where my primary advisor is
+      <a href="https://www.yunligroup.org/">Prof. Yun Li</a>.
+      I also receive research supervision from <a href="https://changqiong.github.io/">Qiong Chang</a>,
+      an associate professor at Shenzhen University of Advanced Technology, and
+      <a href="https://www.lsc.comp.isct.ac.jp/en/miyazaki">Jun Miyazaki</a>,
+      a professor at the Institute of Science Tokyo.
+      I entered the Ph.D. program directly after earning my B.Eng. from Nanchang University.
     </p>
 
-    <p class="intro-text">
-      My research focuses on <span class="name-highlight">GPU-based high-performance parallel algorithm design</span> for computer vision, graph processing, and large-scale data processing, with a particular interest in architecture-aware optimization on mobile, server, and embedded GPU platforms.
-    </p>
-  </div>
+  <div class="about-details">
+    <section class="about-section" aria-labelledby="research-interests">
+      <h2 id="research-interests">Research Interests</h2>
+      <p class="research-summary">GPU-based parallel computing and intelligent computing systems.</p>
+      <ul class="research-directions">
+        <li>
+          <strong>Image processing.</strong> High-performance parallel algorithms for CPUs and GPUs, from servers to embedded devices.
+        </li>
+        <li>
+          <strong>Large-scale data processing.</strong> Parallel algorithms for processing large datasets.
+        </li>
+        <li>
+          <strong>Approximate nearest-neighbor search (ANNS).</strong> Scalable graph index construction for vector retrieval.
+        </li>
+        <li>
+          <strong>On-device AI and embodied intelligence.</strong> I am interested in extending this work to real-time perception on embedded devices.
+        </li>
+      </ul>
+    </section>
 
-  <h2 class="section-title"><ion-icon name="newspaper-outline"></ion-icon> News</h2>
-  <div class="section-card">
-    <table class="table-clean news-table">
-      <tr class="entry-row">
-        <td><span class="date-text">2026.11</span></td>
-        <td>
-          <ion-icon name="document-text-outline" class="item-icon icon-gray"></ion-icon>
+  <section class="about-section" aria-labelledby="news">
+    <h2 id="news"><ion-icon name="newspaper-outline" class="news-heading-icon" aria-hidden="true"></ion-icon> News</h2>
+    <ul class="about-news" role="list">
+      <li>
+        <time datetime="2026-11">2026.11</time>
+        <ion-icon name="document-text-outline" class="item-icon icon-gray" aria-hidden="true"></ion-icon>
+        <p>
           A paper “An Embedded GPU Execution Framework for Rectangular Window-Based Local Aggregation”
           is accepted for publication in <a href="https://dl.acm.org/journal/taco">TACO</a>.
-        </td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="date-text">2025.10</span></td>
-        <td>
-          <ion-icon name="airplane-outline" class="item-icon icon-blue"></ion-icon>
+        </p>
+      </li>
+      <li>
+        <time datetime="2025-10">2025.10</time>
+        <ion-icon name="airplane-outline" class="item-icon icon-blue" aria-hidden="true"></ion-icon>
+        <p>
           Join the <a href="https://www.lsc.c.titech.ac.jp/miyazaki">Miyazaki Lab</a>, Institute of Science Tokyo,
           as a Visiting Junior Fellow under the support of the China Scholarship Council
           (<a href="https://www.csc.edu.cn/">CSC</a>).
-        </td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="date-text">2025.6</span></td>
-        <td>
-          <ion-icon name="document-text-outline" class="item-icon icon-gray"></ion-icon>
+        </p>
+      </li>
+      <li>
+        <time datetime="2025-06">2025.6</time>
+        <ion-icon name="document-text-outline" class="item-icon icon-gray" aria-hidden="true"></ion-icon>
+        <p>
           A paper “3D GNLM: Efficient 3D Non-Local Means Kernel with Nested Reuse Strategies for Embedded GPUs”
           is accepted to <a href="https://dl.acm.org/doi/10.1145/3744909">TACO</a>.
-        </td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="date-text">2025.5</span></td>
-        <td>
-          <ion-icon name="trophy-outline" class="item-icon icon-red"></ion-icon>
+        </p>
+      </li>
+      <li>
+        <time datetime="2025-05">2025.5</time>
+        <ion-icon name="trophy-outline" class="item-icon icon-red" aria-hidden="true"></ion-icon>
+        <p>
           Receive a scholarship from the China Scholarship Council
           (<a href="https://www.csc.edu.cn/">CSC</a>) for joint Ph.D. training.
-        </td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="date-text">2025.2</span></td>
-        <td>
-          <ion-icon name="airplane-outline" class="item-icon icon-blue"></ion-icon>
+        </p>
+      </li>
+      <li>
+        <time datetime="2025-02">2025.2</time>
+        <ion-icon name="airplane-outline" class="item-icon icon-blue" aria-hidden="true"></ion-icon>
+        <p>
           Visit <a href="https://www.lsc.c.titech.ac.jp/miyazaki">Miyazaki Lab</a>, Institute of Science Tokyo,
           as a Visiting Junior Fellow.
-        </td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="date-text">2025.1</span></td>
-        <td>
-          <ion-icon name="document-text-outline" class="item-icon icon-gray"></ion-icon>
+        </p>
+      </li>
+      <li>
+        <time datetime="2025-01">2025.1</time>
+        <ion-icon name="document-text-outline" class="item-icon icon-gray" aria-hidden="true"></ion-icon>
+        <p>
           A paper “Efficient Parallel Implementation of Non-Local Means Algorithm on GPU” is accepted to
           <a href="https://dl.acm.org/doi/10.1145/3725798.3725807">GPGPU'25</a>.
-        </td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="date-text">2024.8</span></td>
-        <td>
-          <ion-icon name="document-text-outline" class="item-icon icon-gray"></ion-icon>
+        </p>
+      </li>
+      <li>
+        <time datetime="2024-08">2024.8</time>
+        <ion-icon name="document-text-outline" class="item-icon icon-gray" aria-hidden="true"></ion-icon>
+        <p>
           A paper “An Optimized GPU Implementation for GIST Descriptor” is accepted to
           <a href="https://dl.acm.org/doi/10.1145/3689339">TACO</a>.
-        </td>
-      </tr>
-      <tr class="entry-row">
-        <td><span class="date-text">2023.3</span></td>
-        <td>
-          <ion-icon name="document-text-outline" class="item-icon icon-gray"></ion-icon>
+        </p>
+      </li>
+      <li>
+        <time datetime="2023-03">2023.3</time>
+        <ion-icon name="document-text-outline" class="item-icon icon-gray" aria-hidden="true"></ion-icon>
+        <p>
           A paper “Multi-directional Sobel Operator Kernel on GPUs” is accepted to
           <a href="https://www.sciencedirect.com/science/article/pii/S0743731523000400">JPDC</a>.
-        </td>
-      </tr>
-    </table>
+        </p>
+      </li>
+    </ul>
+  </section>
   </div>
-
 </div>

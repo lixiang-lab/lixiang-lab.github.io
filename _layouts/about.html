@@ -1,0 +1,30 @@
+---
+layout: default
+---
+
+{% assign author = site.author %}
+<main id="main" class="about-editorial">
+  <header class="about-profile">
+    <div class="about-identity">
+      {% if author.avatar %}
+        {% if author.avatar contains '://' %}
+          {% assign avatar_url = author.avatar %}
+        {% else %}
+          {% assign avatar_url = author.avatar | prepend: '/images/' | relative_url %}
+        {% endif %}
+        <img src="{{ avatar_url }}" width="108" height="108" alt="">
+      {% endif %}
+      <div>
+        <h1 class="academic-title">{{ page.title | escape }} <span class="about-native-name">(<span lang="zh-Hans">李翔</span>)</span></h1>
+        <p>{{ author.bio | escape }}</p>
+      </div>
+    </div>
+    <ul class="about-contact" aria-label="Contact and profiles" role="list">
+      {% if author.email %}<li><a class="glass-control glass-option" href="mailto:{{ author.email }}">Email</a></li>{% endif %}
+      {% if author.googlescholar %}<li><a class="glass-control glass-option" href="{{ author.googlescholar }}">Google Scholar</a></li>{% endif %}
+      {% if author.orcid %}<li><a class="glass-control glass-option" href="{{ author.orcid }}">ORCID</a></li>{% endif %}
+      {% if author.github %}<li><a class="glass-control glass-option" href="https://github.com/{{ author.github }}">GitHub</a></li>{% endif %}
+    </ul>
+  </header>
+  {{ content }}
+</main>

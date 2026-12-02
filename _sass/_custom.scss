@@ -73,6 +73,11 @@ body {
 /* ===============================
    Link Styles
 ================================= */
+a {
+  text-underline-offset: 0.24em;
+  text-decoration-skip-ink: none;
+}
+
 .page__content a {
   color: var(--site-blue) !important;
   text-decoration: none;
@@ -166,6 +171,7 @@ h2.section-title ion-icon:hover {
    Publications
 ================================= */
 @include breakpoint($large) {
+  .page.wide,
   .page.publication-wide,
   .page.experience-wide {
     padding-right: 0;
@@ -191,35 +197,6 @@ h2.section-title ion-icon:hover {
   grid-template-columns: 4.8rem minmax(0, 1fr);
   align-items: start;
   column-gap: 0.85rem;
-}
-
-.pub-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: start;
-  min-width: 3rem;
-  min-height: 1.55rem;
-  padding: 0.22rem 0.45rem;
-  color: #fff;
-  background: #80b3ff;
-  border: 0;
-  border-radius: 6px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.035em;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.page__content a.pub-title {
-  color: var(--text-main) !important;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-.page__content a.pub-title:hover {
-  color: var(--site-blue) !important;
 }
 
 .pub-authors,
@@ -326,6 +303,7 @@ table.table-clean .entry-row:not(:last-child) td {
   justify-self: end;
   border-bottom: 0;
   line-height: 0;
+  text-decoration: none;
 }
 
 .institution-mark {
@@ -354,7 +332,11 @@ table.table-clean .entry-row:not(:last-child) td {
 }
 
 /* 日期列固定单行 */
-.news-table td:first-child,
+.news-table td:first-child {
+  width: 110px;
+  white-space: nowrap;
+}
+
 .meta-table td:first-child {
   width: 175px;
   white-space: nowrap;
@@ -471,7 +453,10 @@ table.table-clean .entry-row:not(:last-child) td {
     height: 2.4rem;
   }
 
-  .news-table td:first-child,
+  .news-table td:first-child {
+    width: 95px;
+  }
+
   .meta-table td:first-child {
     width: 145px;
   }
@@ -501,11 +486,6 @@ table.table-clean .entry-row:not(:last-child) td {
     row-gap: 0.7rem;
   }
 
-  .pub-badge {
-    width: fit-content;
-  }
-
-  .page__content a.pub-title,
   .pub-authors,
   .pub-meta {
     margin-left: 1rem;

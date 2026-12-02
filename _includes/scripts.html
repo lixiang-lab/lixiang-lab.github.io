@@ -1,3 +1,6 @@
 <script src="{{ base_path }}/assets/js/main.min.js"></script>
-
+<script defer src="{{ '/assets/js/glass-controls.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+{% if page.layout == "about" or page.layout == "academic" %}
+  <script defer src="{{ '/assets/js/optics.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+{% endif %}
 {% include analytics.html %}
