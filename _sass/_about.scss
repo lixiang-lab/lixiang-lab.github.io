@@ -56,6 +56,13 @@
     padding: 0;
     list-style: none;
     font-size: 0.9em;
+
+    button[data-copy-email] {
+      appearance: none;
+      background-color: transparent;
+      font: inherit;
+      cursor: pointer;
+    }
   }
 
   .about-bio {

@@ -20,7 +20,12 @@ layout: default
       </div>
     </div>
     <ul class="about-contact" aria-label="Contact and profiles" role="list">
-      {% if author.email %}<li><a class="glass-control glass-option" href="mailto:{{ author.email }}">Email</a></li>{% endif %}
+      {% if author.email %}
+        <li>
+          <button type="button" class="glass-control glass-option" data-copy-email="{{ author.email | escape }}" aria-label="Copy email address">Email</button>
+          <span id="email-copy-status" class="visually-hidden" role="status"></span>
+        </li>
+      {% endif %}
       {% if author.googlescholar %}<li><a class="glass-control glass-option" href="{{ author.googlescholar }}">Google Scholar</a></li>{% endif %}
       {% if author.orcid %}<li><a class="glass-control glass-option" href="{{ author.orcid }}">ORCID</a></li>{% endif %}
       {% if author.github %}<li><a class="glass-control glass-option" href="https://github.com/{{ author.github }}">GitHub</a></li>{% endif %}
