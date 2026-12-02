@@ -16,7 +16,6 @@ uniform vec4 uBox;
 uniform vec2 uViewport;
 uniform vec2 uPointer;
 uniform float uTime;
-uniform float uGlass;
 uniform float uScroll;
 
 const vec3 paper = vec3(246.0, 245.0, 241.0) / 255.0;
@@ -90,48 +89,11 @@ vec3 environment(vec2 pixels) {
   return min(color, 1.0);
 }
 
-vec4 renderGlass(vec2 local, vec2 screen) {
-  float radius = uBox.w * 0.5;
-  vec2 axis = vec2(clamp(local.x, radius, uBox.z - radius), radius);
-  vec2 radial = local - axis;
-  float lengthToAxis = length(radial);
-  float depth = lengthToAxis / radius;
-  if (depth > 1.0) return vec4(0.0);
-
-  vec2 direction = radial / max(lengthToAxis, 0.001);
-  float curvature = smoothstep(0.24, 1.0, depth);
-  vec3 normal = vec3(direction * curvature, sqrt(max(0.0, 1.0 - curvature * curvature)));
-  vec3 through = refract(vec3(0.0, 0.0, -1.0), normal, 1.0 / 1.46);
-  vec2 displaced = screen + through.xy * min(radius * 1.04, 28.0);
-  vec3 blurred = (environment(displaced + vec2(5.0, 1.0))
-    + environment(displaced - vec2(5.0, 1.0)) + environment(displaced)) / 3.0;
-
-  float fresnel = 0.04 + 0.96 * pow(1.0 - normal.z, 4.0);
-  float rim = bell((depth - 0.966) / 0.028);
-  float polish = bell((depth - 0.83) / 0.082);
-  float upper = smoothstep(0.02, 0.97, -direction.y);
-  float lower = smoothstep(0.15, 0.98, direction.y);
-  float pointerLight = bell((screen.x - uPointer.x * uViewport.x) / 128.0)
-    * bell((screen.y - uPointer.y * uViewport.y) / 185.0);
-  vec3 color = mix(blurred, vec3(1.0, 0.994, 0.97), 0.23);
-  color -= vec3(0.18, 0.23, 0.29) * polish * lower * (0.33 + fresnel * 0.32);
-  color += vec3(0.23, 0.22, 0.18) * (upper * polish * 0.36 + rim * (0.24 + upper * 0.22));
-  color += vec3(0.17, 0.15, 0.12) * pointerLight * (rim * 0.63 + polish * 0.32);
-  color += (grain(floor(gl_FragCoord.xy)) - 0.5) * (0.021 - 0.013 * rim);
-  float outline = 1.0 - smoothstep(0.961, 1.0, depth);
-  return vec4(clamp(color, 0.0, 1.0), outline * (0.29 + polish * 0.48 + rim * 0.19));
-}
-
 void main() {
-  vec2 local = vLocal * uBox.zw;
-  vec2 screen = local + uBox.xy;
-  if (uGlass > 0.5) {
-    gl_FragColor = renderGlass(local, screen);
-  } else {
-    float disappearance = (1.0 - smoothstep(0.67, 1.0, vLocal.y))
-      * (1.0 - smoothstep(75.0, 740.0, uScroll));
-    gl_FragColor = vec4(environment(screen), disappearance * 0.95);
-  }
+  vec2 screen = vLocal * uBox.zw + uBox.xy;
+  float disappearance = (1.0 - smoothstep(0.67, 1.0, vLocal.y))
+    * (1.0 - smoothstep(75.0, 740.0, uScroll));
+  gl_FragColor = vec4(environment(screen), disappearance * 0.95);
 }
 `;
 
@@ -183,9 +145,7 @@ function createOpticsPass(canvas) {
   const pointerUniform = gl.getUniformLocation(program, "uPointer");
   const timeUniform = gl.getUniformLocation(program, "uTime");
   const scrollUniform = gl.getUniformLocation(program, "uScroll");
-  const isGlass = canvas.dataset.opticsPass === "glass";
-  const pixelBudget = isGlass ? 72000 : 235000;
-  gl.uniform1f(gl.getUniformLocation(program, "uGlass"), Number(isGlass));
+  const pixelBudget = 235000;
 
   let box;
   let lost = false;
