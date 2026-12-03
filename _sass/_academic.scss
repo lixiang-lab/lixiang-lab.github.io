@@ -30,21 +30,23 @@
   --academic-paper: #f6f5f1;
 
   background: var(--academic-paper);
+  background-image: radial-gradient(ellipse at 92% 0, rgba(209, 181, 137, 0.1), transparent 65%);
+  background-repeat: no-repeat;
+  background-size: 100% clamp(33rem, 72vh, 54rem);
   scrollbar-gutter: stable;
 }
 
 .academic-layout {
   --academic-line: rgba(47, 43, 37, 0.17);
+  --academic-link: #235b8e;
   --academic-gutter: clamp(1.2rem, 6vw, 7rem);
   --academic-max-width: calc(74rem + 2 * var(--academic-gutter));
 
+  min-height: 100vh;
   padding-bottom: clamp(2rem, 4vw, 3.3rem);
   isolation: isolate;
   color: #000;
-  background: var(--academic-paper);
-  background-image: radial-gradient(ellipse at 92% 0, rgba(209, 181, 137, 0.1), transparent 65%);
-  background-repeat: no-repeat;
-  background-size: 100% 33rem;
+  background: transparent;
   font-family: "Linux Libertine", "Times New Roman", serif;
 
   .academic-atmosphere {
@@ -56,6 +58,8 @@
     height: clamp(22rem, 76vh, 46rem);
     opacity: 0;
     pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 80%, transparent);
+    mask-image: linear-gradient(#000 80%, transparent);
 
     &[data-optics-ready] {
       opacity: 1;
@@ -71,6 +75,20 @@
     line-height: 1.5;
     animation: none;
 
+    &.academic-page {
+      --academic-reading-width: 48rem;
+
+      max-width: calc(var(--academic-reading-width) + 2 * var(--academic-gutter));
+    }
+
+    &.academic-page--publications {
+      --academic-reading-width: 57rem;
+    }
+
+    &.academic-page--service {
+      --academic-reading-width: 44rem;
+    }
+
     &::before,
     &::after {
       display: none;
@@ -80,13 +98,13 @@
       margin: 0;
     }
 
-    a {
-      color: #000;
-      text-decoration-color: rgba(47, 43, 37, 0.42);
+    a:not(.glass-control) {
+      color: var(--academic-link);
+      text-decoration-color: currentColor;
 
       &:hover,
       &:focus-visible {
-        text-decoration-color: currentColor;
+        color: #17416a;
       }
     }
 
@@ -111,9 +129,19 @@
     letter-spacing: -0.015em;
   }
 
+  .academic-heading-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-inline-end: 0.14em;
+    color: var(--site-blue);
+    font-size: 0.8em;
+    vertical-align: -0.08em;
+  }
+
   .page__footer {
     margin-top: 0;
-    background: var(--academic-paper) !important;
+    background: transparent !important;
     border-top: 1px solid var(--academic-line);
     animation: none;
 
@@ -180,13 +208,6 @@
     margin-top: clamp(1.25rem, 2.7vw, 2rem);
   }
 
-  .academic-heading-icon {
-    margin-right: 0.14em;
-    color: var(--site-blue);
-    font-size: 0.8em;
-    vertical-align: -0.08em;
-  }
-
   .academic-list {
     margin: 0;
     padding: 0;
@@ -196,14 +217,10 @@
 
   .academic-row {
     display: grid;
-    grid-template-columns: 5.25rem minmax(0, 1fr);
+    grid-template-columns: 4.65rem minmax(0, 1fr);
     align-items: baseline;
     gap: 0.75rem;
     padding-block: 0.48rem;
-
-    + .academic-row {
-      border-top: 1px solid var(--academic-line);
-    }
   }
 
   .academic-row-meta {
@@ -213,32 +230,50 @@
     white-space: nowrap;
   }
 
+  &--service .academic-row-meta::before {
+    content: "";
+    display: inline-block;
+    width: 0.28em;
+    height: 0.28em;
+    margin-inline-end: 0.42em;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 0.15em;
+  }
+
   .academic-row--institution {
-    grid-template-columns: 7.75rem minmax(0, 1fr) auto;
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
     align-items: center;
     mix-blend-mode: multiply;
+
+    p {
+      line-height: 1.4;
+    }
   }
 
   .institution-logo-link {
-    display: block;
-    width: clamp(6rem, 12vw, 11.25rem);
-    height: 2.45rem;
+    display: grid;
+    place-items: center;
+    width: clamp(6.6rem, 14.5vw, 8.5rem);
+    min-height: 2.45rem;
     justify-self: end;
 
     img {
       display: block;
+      width: 91%;
+      height: auto;
+      opacity: 0.9;
+    }
+
+    // The Nanjing file has transparent space on the left and right.
+    &--nanjing img {
       width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: right center;
     }
   }
 
   .pub-list {
     --publication-badge-width: 4.7rem;
     --publication-badge-gap: 0.8rem;
-
-    border-top: 1px solid var(--academic-line);
   }
 
   .pub-item {
@@ -263,6 +298,7 @@
 
   .pub-title {
     font-weight: 700;
+    text-wrap: pretty;
   }
 
   .pub-authors,
@@ -270,6 +306,23 @@
     margin: 0.2rem 0 0 calc(var(--publication-badge-width) + var(--publication-badge-gap));
     font-size: 0.92em;
     line-height: 1.4;
+  }
+
+  .pub-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.3rem 0.8rem;
+  }
+
+  .pub-actions {
+    display: inline-flex;
+    gap: 0.3rem;
+
+    .pub-link {
+      margin-left: 0;
+    }
   }
 
   @media (max-width: 700px) {
@@ -285,7 +338,7 @@
       .institution-logo-link {
         grid-row: 1;
         grid-column: 2;
-        height: 1.9rem;
+        min-height: 1.9rem;
       }
     }
   }

@@ -1,11 +1,12 @@
 ---
 layout: academic
 title: "Academic Service"
+title_icon: ribbon-outline
 permalink: /service/
 ---
 
 <section class="academic-section" aria-labelledby="conferences">
-  <h2 id="conferences">Conferences</h2>
+  <h2 id="conferences"><ion-icon class="academic-heading-icon" name="people-outline" aria-hidden="true"></ion-icon> Conferences</h2>
   <ul class="academic-list" role="list">
     <li class="academic-row">
       <span class="academic-row-meta">Reviewer</span>
@@ -15,7 +16,7 @@ permalink: /service/
 </section>
 
 <section class="academic-section" aria-labelledby="journals">
-  <h2 id="journals">Journals</h2>
+  <h2 id="journals"><ion-icon class="academic-heading-icon" name="book-outline" aria-hidden="true"></ion-icon> Journals</h2>
   <ul class="academic-list" role="list">
     <li class="academic-row">
       <span class="academic-row-meta">Reviewer</span>

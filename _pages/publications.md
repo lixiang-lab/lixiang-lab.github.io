@@ -1,6 +1,7 @@
 ---
 layout: academic
 title: "Publications"
+title_icon: library-outline
 permalink: /publications/
 ---
 
@@ -21,10 +22,11 @@ permalink: /publications/
     </div>
 
     <div class="pub-meta">
-      <span class="pub-dot">•</span>
-      ACM Transactions on Architecture and Code Optimization (TACO), In Press, <strong>CCF A</strong>
-      <a class="pub-link glass-control glass-option" href="#"
-         onclick="copyBib(event, 'bib-taco26', this)">Bib</a>
+      <span><span class="pub-dot">•</span> ACM Transactions on Architecture and Code Optimization (TACO), In Press, <strong>CCF A</strong></span>
+      <span class="pub-actions">
+        <a class="pub-link glass-control glass-option" href="#"
+           onclick="copyBib(event, 'bib-taco26', this)">Bib</a>
+      </span>
     </div>
 
     <pre class="bibtex" id="bib-taco26" hidden>
@@ -53,16 +55,17 @@ permalink: /publications/
     </div>
 
     <div class="pub-meta">
-      <span class="pub-dot">•</span>
-      ACM Transactions on Architecture and Code Optimization (TACO), 2025, <strong>CCF A</strong>
-      <a class="pub-link glass-control glass-option"
-         href="https://dl.acm.org/doi/10.1145/3744909"
-         target="_blank" rel="noopener noreferrer">Paper</a>
-      <a class="pub-link glass-control glass-option" href="#"
-         onclick="copyBib(event, 'bib-taco25', this)">Bib</a>
-      <a class="pub-link glass-control glass-option"
-         href="https://github.com/lixiang-lab/3D-GNLM"
-         target="_blank" rel="noopener noreferrer">Code</a>
+      <span><span class="pub-dot">•</span> ACM Transactions on Architecture and Code Optimization (TACO), 2025, <strong>CCF A</strong></span>
+      <span class="pub-actions">
+        <a class="pub-link glass-control glass-option"
+           href="https://dl.acm.org/doi/10.1145/3744909"
+           target="_blank" rel="noopener noreferrer">Paper</a>
+        <a class="pub-link glass-control glass-option" href="#"
+           onclick="copyBib(event, 'bib-taco25', this)">Bib</a>
+        <a class="pub-link glass-control glass-option"
+           href="https://github.com/lixiang-lab/3D-GNLM"
+           target="_blank" rel="noopener noreferrer">Code</a>
+      </span>
     </div>
 
     <pre class="bibtex" id="bib-taco25" hidden>
@@ -102,16 +105,17 @@ permalink: /publications/
     </div>
 
     <div class="pub-meta">
-      <span class="pub-dot">•</span>
-      ACM Transactions on Embedded Computing Systems (TECS), 2025, CCF B
-      <a class="pub-link glass-control glass-option"
-         href="https://dl.acm.org/doi/10.1145/3725217"
-         target="_blank" rel="noopener noreferrer">Paper</a>
-      <a class="pub-link glass-control glass-option" href="#"
-         onclick="copyBib(event, 'bib-tecs25', this)">Bib</a>
-      <a class="pub-link glass-control glass-option"
-         href="https://github.com/changqiong/FasterThanFast"
-         target="_blank" rel="noopener noreferrer">Code</a>
+      <span><span class="pub-dot">•</span> ACM Transactions on Embedded Computing Systems (TECS), 2025, CCF B</span>
+      <span class="pub-actions">
+        <a class="pub-link glass-control glass-option"
+           href="https://dl.acm.org/doi/10.1145/3725217"
+           target="_blank" rel="noopener noreferrer">Paper</a>
+        <a class="pub-link glass-control glass-option" href="#"
+           onclick="copyBib(event, 'bib-tecs25', this)">Bib</a>
+        <a class="pub-link glass-control glass-option"
+           href="https://github.com/changqiong/FasterThanFast"
+           target="_blank" rel="noopener noreferrer">Code</a>
+      </span>
     </div>
 
     <pre class="bibtex" id="bib-tecs25" hidden>
@@ -151,16 +155,17 @@ permalink: /publications/
     </div>
 
     <div class="pub-meta">
-      <span class="pub-dot">•</span>
-      Workshop on General Purpose Processing Using GPU (GPGPU), 2025
-      <a class="pub-link glass-control glass-option"
-         href="https://dl.acm.org/doi/10.1145/3725798.3725807"
-         target="_blank" rel="noopener noreferrer">Paper</a>
-      <a class="pub-link glass-control glass-option" href="#"
-         onclick="copyBib(event, 'bib-gpgpu25', this)">Bib</a>
-      <a class="pub-link glass-control glass-option"
-         href="https://github.com/lixiang-lab/3D-GNLM/tree/main/2D%20NLM/11x11"
-         target="_blank" rel="noopener noreferrer">Code</a>
+      <span><span class="pub-dot">•</span> Workshop on General Purpose Processing Using GPU (GPGPU), 2025</span>
+      <span class="pub-actions">
+        <a class="pub-link glass-control glass-option"
+           href="https://dl.acm.org/doi/10.1145/3725798.3725807"
+           target="_blank" rel="noopener noreferrer">Paper</a>
+        <a class="pub-link glass-control glass-option" href="#"
+           onclick="copyBib(event, 'bib-gpgpu25', this)">Bib</a>
+        <a class="pub-link glass-control glass-option"
+           href="https://github.com/lixiang-lab/3D-GNLM/tree/main/2D%20NLM/11x11"
+           target="_blank" rel="noopener noreferrer">Code</a>
+      </span>
     </div>
 
     <pre class="bibtex" id="bib-gpgpu25" hidden>
@@ -195,13 +200,14 @@ permalink: /publications/
     </div>
 
     <div class="pub-meta">
-      <span class="pub-dot">•</span>
-      ACM Transactions on Architecture and Code Optimization (TACO), 2024, <strong>CCF A</strong>
-      <a class="pub-link glass-control glass-option"
-         href="https://dl.acm.org/doi/10.1145/3689339"
-         target="_blank" rel="noopener noreferrer">Paper</a>
-      <a class="pub-link glass-control glass-option" href="#"
-         onclick="copyBib(event, 'bib-taco24', this)">Bib</a>
+      <span><span class="pub-dot">•</span> ACM Transactions on Architecture and Code Optimization (TACO), 2024, <strong>CCF A</strong></span>
+      <span class="pub-actions">
+        <a class="pub-link glass-control glass-option"
+           href="https://dl.acm.org/doi/10.1145/3689339"
+           target="_blank" rel="noopener noreferrer">Paper</a>
+        <a class="pub-link glass-control glass-option" href="#"
+           onclick="copyBib(event, 'bib-taco24', this)">Bib</a>
+      </span>
     </div>
 
     <pre class="bibtex" id="bib-taco24" hidden>
@@ -241,16 +247,17 @@ permalink: /publications/
     </div>
 
     <div class="pub-meta">
-      <span class="pub-dot">•</span>
-      Journal of Parallel and Distributed Computing (JPDC), 2023, CCF B
-      <a class="pub-link glass-control glass-option"
-         href="https://www.sciencedirect.com/science/article/pii/S0743731523000400"
-         target="_blank" rel="noopener noreferrer">Paper</a>
-      <a class="pub-link glass-control glass-option" href="#"
-         onclick="copyBib(event, 'bib-jpdc23', this)">Bib</a>
-      <a class="pub-link glass-control glass-option"
-         href="https://github.com/changqiong/SobelGPU_5x5"
-         target="_blank" rel="noopener noreferrer">Code</a>
+      <span><span class="pub-dot">•</span> Journal of Parallel and Distributed Computing (JPDC), 2023, CCF B</span>
+      <span class="pub-actions">
+        <a class="pub-link glass-control glass-option"
+           href="https://www.sciencedirect.com/science/article/pii/S0743731523000400"
+           target="_blank" rel="noopener noreferrer">Paper</a>
+        <a class="pub-link glass-control glass-option" href="#"
+           onclick="copyBib(event, 'bib-jpdc23', this)">Bib</a>
+        <a class="pub-link glass-control glass-option"
+           href="https://github.com/changqiong/SobelGPU_5x5"
+           target="_blank" rel="noopener noreferrer">Code</a>
+      </span>
     </div>
 
     <pre class="bibtex" id="bib-jpdc23" hidden>
@@ -285,13 +292,14 @@ permalink: /publications/
     </div>
 
     <div class="pub-meta">
-      <span class="pub-dot">•</span>
-      IEEE International Conference on Robotics and Automation (ICRA), 2023, CCF B
-      <a class="pub-link glass-control glass-option"
-         href="https://ieeexplore.ieee.org/document/10160441/"
-         target="_blank" rel="noopener noreferrer">Paper</a>
-      <a class="pub-link glass-control glass-option" href="#"
-         onclick="copyBib(event, 'bib-icra23', this)">Bib</a>
+      <span><span class="pub-dot">•</span> IEEE International Conference on Robotics and Automation (ICRA), 2023, CCF B</span>
+      <span class="pub-actions">
+        <a class="pub-link glass-control glass-option"
+           href="https://ieeexplore.ieee.org/document/10160441/"
+           target="_blank" rel="noopener noreferrer">Paper</a>
+        <a class="pub-link glass-control glass-option" href="#"
+           onclick="copyBib(event, 'bib-icra23', this)">Bib</a>
+      </span>
     </div>
 
     <pre class="bibtex" id="bib-icra23" hidden>

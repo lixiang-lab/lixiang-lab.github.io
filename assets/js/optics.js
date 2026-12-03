@@ -17,6 +17,7 @@ uniform vec2 uViewport;
 uniform vec2 uPointer;
 uniform float uTime;
 uniform float uScroll;
+uniform float uPublicationHalfWidth;
 
 const vec3 paper = vec3(246.0, 245.0, 241.0) / 255.0;
 
@@ -89,11 +90,47 @@ vec3 environment(vec2 pixels) {
   return min(color, 1.0);
 }
 
+// The folds live in the space outside the publication list and taper into the paper.
+vec3 publicationMargins(vec2 pixels, vec3 color) {
+  float gutterWidth = uViewport.x * 0.5 - uPublicationHalfWidth;
+  float offset = pixels.x - uViewport.x * 0.5;
+  if (uPublicationHalfWidth <= 0.0 || gutterWidth <= 140.0 || abs(offset) <= uPublicationHalfWidth) return color;
+
+  float across = (abs(offset) - uPublicationHalfWidth) / gutterWidth;
+  float side = step(0.0, offset);
+  float height = pixels.y / uBox.w;
+  float vertical = height - mix(0.46, 0.37, side);
+  float fade = smoothstep(0.13, 0.38, across) * (1.0 - smoothstep(0.83, 1.0, across));
+  fade *= smoothstep(140.0, 330.0, gutterWidth) * smoothstep(0.09, 1.18, uTime);
+  fade *= smoothstep(0.05, 0.22, height) * bell(vertical / 0.30);
+
+  vec2 cursor = uPointer - vec2(0.72, 0.20);
+  vec2 nearPointer = (pixels - uPointer * uViewport) / vec2(230.0, 185.0);
+  float spotlight = exp(-dot(nearPointer, nearPointer));
+  float fold = 0.58 + 0.22 * sin(vertical * 4.7 + mix(0.2, 2.65, side));
+  fold += 0.055 * sin(vertical * 10.5 - uTime * 0.56 + side) + cursor.x * 0.12;
+  fold += spotlight * cursor.y * 0.13;
+  float distanceToFold = across - fold;
+
+  float strokeWidth = max(0.006, 4.0 / gutterWidth);
+  float threads = bell(distanceToFold / strokeWidth);
+  threads += 0.56 * bell((distanceToFold + 0.057 + 0.023 * height) / (strokeWidth * 0.82));
+  threads += 0.43 * bell((distanceToFold - 0.081) / (strokeWidth * 0.7)) * bell(vertical / 0.22);
+
+  vec3 ink = mix(vec3(0.37, 0.48, 0.59), vec3(0.57, 0.45, 0.31), side);
+  vec3 reflection = mix(vec3(0.93, 0.97, 1.0), vec3(1.0, 0.97, 0.86), side);
+  float shadow = 0.14 * bell((distanceToFold - 0.04) / 0.15) + threads * (0.19 + spotlight * 0.12);
+  color = mix(color, ink, fade * shadow);
+  float light = bell((distanceToFold + 0.035) / 0.032) * (0.36 + spotlight * 0.35);
+  float flecks = dust(pixels, 0.51, cursor) * bell(distanceToFold / 0.19);
+  return mix(color, reflection, fade * (light + 0.48 * flecks));
+}
+
 void main() {
   vec2 screen = vLocal * uBox.zw + uBox.xy;
   float disappearance = (1.0 - smoothstep(0.67, 1.0, vLocal.y))
     * (1.0 - smoothstep(75.0, 740.0, uScroll));
-  gl_FragColor = vec4(environment(screen), disappearance * 0.95);
+  gl_FragColor = vec4(publicationMargins(screen, environment(screen)), disappearance * 0.95);
 }
 `;
 
@@ -145,6 +182,8 @@ function createOpticsPass(canvas) {
   const pointerUniform = gl.getUniformLocation(program, "uPointer");
   const timeUniform = gl.getUniformLocation(program, "uTime");
   const scrollUniform = gl.getUniformLocation(program, "uScroll");
+  const publicationWidthUniform = gl.getUniformLocation(program, "uPublicationHalfWidth");
+  const publicationList = document.querySelector(".academic-page--publications .pub-list");
   const pixelBudget = 235000;
 
   let box;
@@ -162,6 +201,7 @@ function createOpticsPass(canvas) {
     canvas.height = Math.max(1, Math.round(box.height * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform4f(boxUniform, box.left, box.top, box.width, box.height);
+    gl.uniform1f(publicationWidthUniform, publicationList ? publicationList.getBoundingClientRect().width * 0.5 : 0);
   }
 
   return {

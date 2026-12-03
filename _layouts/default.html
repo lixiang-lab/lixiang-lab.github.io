@@ -24,12 +24,16 @@ layout: compress
 
     {{ content }}
 
-    <div class="page__footer">
-      <footer>
-        {% include footer/custom.html %}
-        {% include footer.html %}
-      </footer>
-    </div>
+    {% capture footer_content %}
+      {% include footer/custom.html %}
+      {% include footer.html %}
+    {% endcapture %}
+    {% assign footer_content = footer_content | strip %}
+    {% if footer_content != empty or academic_document == false %}
+      <div class="page__footer">
+        <footer>{{ footer_content }}</footer>
+      </div>
+    {% endif %}
 
     {% include scripts.html %}
 
