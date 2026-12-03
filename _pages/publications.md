@@ -6,68 +6,50 @@ permalink: /publications/
 ---
 
 <div class="pub-list">
-
-
-  <!-- TACO (In Press) -->
-  <div class="pub-item">
+  <article class="pub-item" id="embedded-gpu-aggregation" aria-labelledby="title-embedded-gpu-aggregation">
     <div class="pub-title-line">
-      <span class="pub-badge glass-option">TACO</span>
-      <span class="pub-title">
-        An Embedded GPU Execution Framework for Rectangular Window-Based Local Aggregation
-      </span>
+      <span class="pub-badge" aria-hidden="true">TACO</span>
+      <h2 class="pub-title" id="title-embedded-gpu-aggregation">An Embedded GPU Execution Framework for Rectangular Window-Based Local Aggregation</h2>
     </div>
-
-    <div class="pub-authors">
-      <strong>Xiang Li</strong>, Qiong Chang, Ziyang Yu, Yun Li, Jun Miyazaki
-    </div>
-
+    <p class="pub-authors"><strong>Xiang Li</strong>, Qiong Chang, Ziyang Yu, Yun Li, Jun Miyazaki</p>
+    <p class="pub-summary">Reuses partial sums across sliding windows to avoid building a full-image summed-area table.</p>
     <div class="pub-meta">
-      <span><span class="pub-dot">•</span> ACM Transactions on Architecture and Code Optimization (TACO), In Press, <strong>CCF A</strong></span>
-      <span class="pub-actions">
-        <a class="pub-link glass-control glass-option" href="#"
-           onclick="copyBib(event, 'bib-taco26', this)">Bib</a>
-      </span>
+      <p class="pub-citation"><span class="pub-venue-full">ACM Transactions on Architecture and Code Optimization</span><span class="pub-venue-short">TACO</span> · 2026 · Published online · <strong>CCF A</strong></p>
+      <div class="pub-actions">
+        <a class="pub-link glass-control glass-option" href="https://doi.org/10.1145/3871077" target="_blank" rel="noopener noreferrer" aria-describedby="title-embedded-gpu-aggregation">Paper</a>
+        <button type="button" class="pub-link glass-control glass-option" data-copy-bib="bib-taco26" aria-label="Copy BibTeX" aria-describedby="title-embedded-gpu-aggregation">Bib</button>
+      </div>
     </div>
-
     <pre class="bibtex" id="bib-taco26" hidden>
 @article{li2026nestagg,
   author    = {Li, Xiang and Chang, Qiong and Yu, Ziyang and Li, Yun and Miyazaki, Jun},
   title     = "An Embedded {GPU} Execution Framework for Rectangular Window-Based Local Aggregation",
   journal   = {ACM Transactions on Architecture and Code Optimization},
-  year      = {in press},
+  year      = {2026},
+  month     = dec,
+  doi       = {10.1145/3871077},
+  url       = {https://doi.org/10.1145/3871077},
+  note      = {Published online},
   publisher = {Association for Computing Machinery}
 }
     </pre>
-  </div>
+  </article>
 
-
-  <!-- TACO 2025 -->
-  <div class="pub-item">
+  <article class="pub-item" id="3d-gnlm" aria-labelledby="title-3d-gnlm">
     <div class="pub-title-line">
-      <span class="pub-badge glass-option">TACO</span>
-      <span class="pub-title">
-        3D GNLM: Efficient 3D Non-Local Means Kernel with Nested Reuse Strategies for Embedded GPUs
-      </span>
+      <span class="pub-badge" aria-hidden="true">TACO</span>
+      <h2 class="pub-title" id="title-3d-gnlm">3D GNLM: Efficient 3D Non-Local Means Kernel with Nested Reuse Strategies for Embedded GPUs</h2>
     </div>
-
-    <div class="pub-authors">
-      <strong>Xiang Li</strong>, Qiong Chang, Yun Li, Jun Miyazaki
-    </div>
-
+    <p class="pub-authors"><strong>Xiang Li</strong>, Qiong Chang, Yun Li, Jun Miyazaki</p>
+    <p class="pub-summary">Reuses computations across columns, rows, and channels to accelerate 3D denoising on embedded GPUs.</p>
     <div class="pub-meta">
-      <span><span class="pub-dot">•</span> ACM Transactions on Architecture and Code Optimization (TACO), 2025, <strong>CCF A</strong></span>
-      <span class="pub-actions">
-        <a class="pub-link glass-control glass-option"
-           href="https://dl.acm.org/doi/10.1145/3744909"
-           target="_blank" rel="noopener noreferrer">Paper</a>
-        <a class="pub-link glass-control glass-option" href="#"
-           onclick="copyBib(event, 'bib-taco25', this)">Bib</a>
-        <a class="pub-link glass-control glass-option"
-           href="https://github.com/lixiang-lab/3D-GNLM"
-           target="_blank" rel="noopener noreferrer">Code</a>
-      </span>
+      <p class="pub-citation"><span class="pub-venue-full">ACM Transactions on Architecture and Code Optimization</span><span class="pub-venue-short">TACO</span> · 2025 · <strong>CCF A</strong></p>
+      <div class="pub-actions">
+        <a class="pub-link glass-control glass-option" href="https://dl.acm.org/doi/10.1145/3744909" target="_blank" rel="noopener noreferrer" aria-describedby="title-3d-gnlm">Paper</a>
+        <button type="button" class="pub-link glass-control glass-option" data-copy-bib="bib-taco25" aria-label="Copy BibTeX" aria-describedby="title-3d-gnlm">Bib</button>
+        <a class="pub-link glass-control glass-option" href="https://github.com/lixiang-lab/3D-GNLM" target="_blank" rel="noopener noreferrer" aria-describedby="title-3d-gnlm">Code</a>
+      </div>
     </div>
-
     <pre class="bibtex" id="bib-taco25" hidden>
 @article{li2025gnlm,
   author    = {Li, Xiang and Chang, Qiong and Li, Yun and Miyazaki, Jun},
@@ -88,36 +70,22 @@ permalink: /publications/
   address   = {New York, NY, USA}
 }
     </pre>
-  </div>
+  </article>
 
-
-  <!-- TECS 2025 -->
-  <div class="pub-item">
+  <article class="pub-item" id="faster-than-fast" aria-labelledby="title-faster-than-fast">
     <div class="pub-title-line">
-      <span class="pub-badge glass-option">TECS</span>
-      <span class="pub-title">
-        Faster than Fast: Accelerating Oriented FAST Feature Detection on Low-end Embedded GPUs
-      </span>
+      <span class="pub-badge" aria-hidden="true">TECS</span>
+      <h2 class="pub-title" id="title-faster-than-fast">Faster than Fast: Accelerating Oriented FAST Feature Detection on Low-end Embedded GPUs</h2>
     </div>
-
-    <div class="pub-authors">
-      Qiong Chang, Xinyuan Chen, <strong>Xiang Li</strong>, Weimin Wang, Jun Miyazaki
-    </div>
-
+    <p class="pub-authors">Qiong Chang, Xinyuan Chen, <strong>Xiang Li</strong>, Weimin Wang, Jun Miyazaki</p>
     <div class="pub-meta">
-      <span><span class="pub-dot">•</span> ACM Transactions on Embedded Computing Systems (TECS), 2025, CCF B</span>
-      <span class="pub-actions">
-        <a class="pub-link glass-control glass-option"
-           href="https://dl.acm.org/doi/10.1145/3725217"
-           target="_blank" rel="noopener noreferrer">Paper</a>
-        <a class="pub-link glass-control glass-option" href="#"
-           onclick="copyBib(event, 'bib-tecs25', this)">Bib</a>
-        <a class="pub-link glass-control glass-option"
-           href="https://github.com/changqiong/FasterThanFast"
-           target="_blank" rel="noopener noreferrer">Code</a>
-      </span>
+      <p class="pub-citation"><span class="pub-venue-full">ACM Transactions on Embedded Computing Systems</span><span class="pub-venue-short">TECS</span> · 2025 · CCF B</p>
+      <div class="pub-actions">
+        <a class="pub-link glass-control glass-option" href="https://dl.acm.org/doi/10.1145/3725217" target="_blank" rel="noopener noreferrer" aria-describedby="title-faster-than-fast">Paper</a>
+        <button type="button" class="pub-link glass-control glass-option" data-copy-bib="bib-tecs25" aria-label="Copy BibTeX" aria-describedby="title-faster-than-fast">Bib</button>
+        <a class="pub-link glass-control glass-option" href="https://github.com/changqiong/FasterThanFast" target="_blank" rel="noopener noreferrer" aria-describedby="title-faster-than-fast">Code</a>
+      </div>
     </div>
-
     <pre class="bibtex" id="bib-tecs25" hidden>
 @article{chang2025fast,
   author    = {Chang, Qiong and Chen, Xinyuan and Li, Xiang and Wang, Weimin and Miyazaki, Jun},
@@ -138,36 +106,22 @@ permalink: /publications/
   address   = {New York, NY, USA}
 }
     </pre>
-  </div>
+  </article>
 
-
-  <!-- GPGPU 2025 -->
-  <div class="pub-item">
+  <article class="pub-item" id="non-local-means" aria-labelledby="title-non-local-means">
     <div class="pub-title-line">
-      <span class="pub-badge glass-option">GPGPU 25</span>
-      <span class="pub-title">
-        Efficient Parallel Implementation of Non-Local Means Algorithm on GPU
-      </span>
+      <span class="pub-badge" aria-hidden="true">GPGPU 25</span>
+      <h2 class="pub-title" id="title-non-local-means">Efficient Parallel Implementation of Non-Local Means Algorithm on GPU</h2>
     </div>
-
-    <div class="pub-authors">
-      <strong>Xiang Li</strong>, Qiong Chang, Yun Li, Jun Miyazaki
-    </div>
-
+    <p class="pub-authors"><strong>Xiang Li</strong>, Qiong Chang, Yun Li, Jun Miyazaki</p>
     <div class="pub-meta">
-      <span><span class="pub-dot">•</span> Workshop on General Purpose Processing Using GPU (GPGPU), 2025</span>
-      <span class="pub-actions">
-        <a class="pub-link glass-control glass-option"
-           href="https://dl.acm.org/doi/10.1145/3725798.3725807"
-           target="_blank" rel="noopener noreferrer">Paper</a>
-        <a class="pub-link glass-control glass-option" href="#"
-           onclick="copyBib(event, 'bib-gpgpu25', this)">Bib</a>
-        <a class="pub-link glass-control glass-option"
-           href="https://github.com/lixiang-lab/3D-GNLM/tree/main/2D%20NLM/11x11"
-           target="_blank" rel="noopener noreferrer">Code</a>
-      </span>
+      <p class="pub-citation"><span class="pub-venue-full">Workshop on General Purpose Processing Using GPU</span><span class="pub-venue-short">GPGPU</span> · 2025</p>
+      <div class="pub-actions">
+        <a class="pub-link glass-control glass-option" href="https://dl.acm.org/doi/10.1145/3725798.3725807" target="_blank" rel="noopener noreferrer" aria-describedby="title-non-local-means">Paper</a>
+        <button type="button" class="pub-link glass-control glass-option" data-copy-bib="bib-gpgpu25" aria-label="Copy BibTeX" aria-describedby="title-non-local-means">Bib</button>
+        <a class="pub-link glass-control glass-option" href="https://github.com/lixiang-lab/3D-GNLM/tree/main/2D%20NLM/11x11" target="_blank" rel="noopener noreferrer" aria-describedby="title-non-local-means">Code</a>
+      </div>
     </div>
-
     <pre class="bibtex" id="bib-gpgpu25" hidden>
 @inproceedings{li2025nlm,
   author    = {Li, Xiang and Chang, Qiong and Li, Yun and Miyazaki, Jun},
@@ -183,33 +137,21 @@ permalink: /publications/
   address   = {New York, NY, USA}
 }
     </pre>
-  </div>
+  </article>
 
-
-  <!-- TACO 2024 -->
-  <div class="pub-item">
+  <article class="pub-item" id="gist-descriptor" aria-labelledby="title-gist-descriptor">
     <div class="pub-title-line">
-      <span class="pub-badge glass-option">TACO</span>
-      <span class="pub-title">
-        An Optimized GPU Implementation for GIST Descriptor
-      </span>
+      <span class="pub-badge" aria-hidden="true">TACO</span>
+      <h2 class="pub-title" id="title-gist-descriptor">An Optimized GPU Implementation for GIST Descriptor</h2>
     </div>
-
-    <div class="pub-authors">
-      <strong>Xiang Li</strong>, Qiong Chang, Aolong Zha, Shijie Chang, Yun Li, Jun Miyazaki
-    </div>
-
+    <p class="pub-authors"><strong>Xiang Li</strong>, Qiong Chang, Aolong Zha, Shijie Chang, Yun Li, Jun Miyazaki</p>
     <div class="pub-meta">
-      <span><span class="pub-dot">•</span> ACM Transactions on Architecture and Code Optimization (TACO), 2024, <strong>CCF A</strong></span>
-      <span class="pub-actions">
-        <a class="pub-link glass-control glass-option"
-           href="https://dl.acm.org/doi/10.1145/3689339"
-           target="_blank" rel="noopener noreferrer">Paper</a>
-        <a class="pub-link glass-control glass-option" href="#"
-           onclick="copyBib(event, 'bib-taco24', this)">Bib</a>
-      </span>
+      <p class="pub-citation"><span class="pub-venue-full">ACM Transactions on Architecture and Code Optimization</span><span class="pub-venue-short">TACO</span> · 2024 · <strong>CCF A</strong></p>
+      <div class="pub-actions">
+        <a class="pub-link glass-control glass-option" href="https://dl.acm.org/doi/10.1145/3689339" target="_blank" rel="noopener noreferrer" aria-describedby="title-gist-descriptor">Paper</a>
+        <button type="button" class="pub-link glass-control glass-option" data-copy-bib="bib-taco24" aria-label="Copy BibTeX" aria-describedby="title-gist-descriptor">Bib</button>
+      </div>
     </div>
-
     <pre class="bibtex" id="bib-taco24" hidden>
 @article{li2024gist,
   author    = {Li, Xiang and Chang, Qiong and Zha, Aolong and Chang, Shijie and Li, Yun and Miyazaki, Jun},
@@ -230,36 +172,22 @@ permalink: /publications/
   address   = {New York, NY, USA}
 }
     </pre>
-  </div>
+  </article>
 
-
-  <!-- JPDC 2023 -->
-  <div class="pub-item">
+  <article class="pub-item" id="sobel-gpu" aria-labelledby="title-sobel-gpu">
     <div class="pub-title-line">
-      <span class="pub-badge glass-option">JPDC</span>
-      <span class="pub-title">
-        Multi-directional Sobel Operator Kernel on GPUs
-      </span>
+      <span class="pub-badge" aria-hidden="true">JPDC</span>
+      <h2 class="pub-title" id="title-sobel-gpu">Multi-directional Sobel Operator Kernel on GPUs</h2>
     </div>
-
-    <div class="pub-authors">
-      Qiong Chang, <strong>Xiang Li</strong>, Yun Li, Jun Miyazaki
-    </div>
-
+    <p class="pub-authors">Qiong Chang, <strong>Xiang Li</strong>, Yun Li, Jun Miyazaki</p>
     <div class="pub-meta">
-      <span><span class="pub-dot">•</span> Journal of Parallel and Distributed Computing (JPDC), 2023, CCF B</span>
-      <span class="pub-actions">
-        <a class="pub-link glass-control glass-option"
-           href="https://www.sciencedirect.com/science/article/pii/S0743731523000400"
-           target="_blank" rel="noopener noreferrer">Paper</a>
-        <a class="pub-link glass-control glass-option" href="#"
-           onclick="copyBib(event, 'bib-jpdc23', this)">Bib</a>
-        <a class="pub-link glass-control glass-option"
-           href="https://github.com/changqiong/SobelGPU_5x5"
-           target="_blank" rel="noopener noreferrer">Code</a>
-      </span>
+      <p class="pub-citation"><span class="pub-venue-full">Journal of Parallel and Distributed Computing</span><span class="pub-venue-short">JPDC</span> · 2023 · CCF B</p>
+      <div class="pub-actions">
+        <a class="pub-link glass-control glass-option" href="https://www.sciencedirect.com/science/article/pii/S0743731523000400" target="_blank" rel="noopener noreferrer" aria-describedby="title-sobel-gpu">Paper</a>
+        <button type="button" class="pub-link glass-control glass-option" data-copy-bib="bib-jpdc23" aria-label="Copy BibTeX" aria-describedby="title-sobel-gpu">Bib</button>
+        <a class="pub-link glass-control glass-option" href="https://github.com/changqiong/SobelGPU_5x5" target="_blank" rel="noopener noreferrer" aria-describedby="title-sobel-gpu">Code</a>
+      </div>
     </div>
-
     <pre class="bibtex" id="bib-jpdc23" hidden>
 @article{chang2023sobel,
   author    = {Chang, Qiong and Li, Xiang and Li, Yun and Miyazaki, Jun},
@@ -275,33 +203,21 @@ permalink: /publications/
   publisher = {Elsevier BV}
 }
     </pre>
-  </div>
+  </article>
 
-
-  <!-- ICRA 2023 -->
-  <div class="pub-item">
+  <article class="pub-item" id="stereovae" aria-labelledby="title-stereovae">
     <div class="pub-title-line">
-      <span class="pub-badge glass-option">ICRA 23</span>
-      <span class="pub-title">
-        StereoVAE: A Lightweight Stereo-Matching System Using Embedded GPUs
-      </span>
+      <span class="pub-badge" aria-hidden="true">ICRA 23</span>
+      <h2 class="pub-title" id="title-stereovae">StereoVAE: A Lightweight Stereo-Matching System Using Embedded GPUs</h2>
     </div>
-
-    <div class="pub-authors">
-      Qiong Chang, <strong>Xiang Li</strong>, Xin Xu, Xin Liu, Yun Li, Jun Miyazaki
-    </div>
-
+    <p class="pub-authors">Qiong Chang, <strong>Xiang Li</strong>, Xin Xu, Xin Liu, Yun Li, Jun Miyazaki</p>
     <div class="pub-meta">
-      <span><span class="pub-dot">•</span> IEEE International Conference on Robotics and Automation (ICRA), 2023, CCF B</span>
-      <span class="pub-actions">
-        <a class="pub-link glass-control glass-option"
-           href="https://ieeexplore.ieee.org/document/10160441/"
-           target="_blank" rel="noopener noreferrer">Paper</a>
-        <a class="pub-link glass-control glass-option" href="#"
-           onclick="copyBib(event, 'bib-icra23', this)">Bib</a>
-      </span>
+      <p class="pub-citation"><span class="pub-venue-full">IEEE International Conference on Robotics and Automation</span><span class="pub-venue-short">ICRA</span> · 2023 · CCF B</p>
+      <div class="pub-actions">
+        <a class="pub-link glass-control glass-option" href="https://ieeexplore.ieee.org/document/10160441/" target="_blank" rel="noopener noreferrer" aria-describedby="title-stereovae">Paper</a>
+        <button type="button" class="pub-link glass-control glass-option" data-copy-bib="bib-icra23" aria-label="Copy BibTeX" aria-describedby="title-stereovae">Bib</button>
+      </div>
     </div>
-
     <pre class="bibtex" id="bib-icra23" hidden>
 @inproceedings{chang2023stereovae,
   author    = {Chang, Qiong and Li, Xiang and Xu, Xin and Liu, Xin and Li, Yun and Miyazaki, Jun},
@@ -315,52 +231,6 @@ permalink: /publications/
   publisher = {IEEE}
 }
     </pre>
-  </div>
-
+  </article>
 </div>
-
-<script>
-  function copyBib(event, bibId, link) {
-    event.preventDefault();
-
-    var source = document.getElementById(bibId);
-    var bibtex = source.textContent.trim();
-
-    function showResult(label) {
-      var originalLabel = link.textContent;
-      link.textContent = label;
-      window.setTimeout(function () {
-        link.textContent = originalLabel;
-      }, 1200);
-    }
-
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(bibtex).then(function () {
-        showResult('Copied!');
-      }).catch(function () {
-        copyBibFallback(bibtex, showResult);
-      });
-    } else {
-      copyBibFallback(bibtex, showResult);
-    }
-  }
-
-  function copyBibFallback(bibtex, showResult) {
-    var textarea = document.createElement('textarea');
-    textarea.value = bibtex;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-
-    try {
-      document.execCommand('copy');
-      showResult('Copied!');
-    } catch (error) {
-      showResult('Copy failed');
-    }
-
-    document.body.removeChild(textarea);
-  }
-</script>
+<span id="publication-copy-status" class="visually-hidden" role="status"></span>

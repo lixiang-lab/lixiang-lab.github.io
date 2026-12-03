@@ -12,7 +12,7 @@ classes: about-editorial
       <a href="https://www.yunligroup.org/">Prof. Yun Li</a>.
       I also receive research supervision from <a href="https://changqiong.github.io/">Qiong Chang</a>,
       an associate professor at Shenzhen University of Advanced Technology, and
-      <a href="https://www.lsc.comp.isct.ac.jp/en/miyazaki">Jun Miyazaki</a>,
+      <a href="https://www.lsc.comp.isct.ac.jp/miyazaki">Jun Miyazaki</a>,
       a professor at the Institute of Science Tokyo.
       I entered the Ph.D. program directly after earning my B.Eng. from Nanchang University.
     </p>
@@ -43,59 +43,42 @@ classes: about-editorial
       <li>
         <time datetime="2026-11">2026.11</time>
         <p>
-          A paper “An Embedded GPU Execution Framework for Rectangular Window-Based Local Aggregation”
-          is accepted for publication in <a href="https://dl.acm.org/journal/taco">TACO</a>.
+          TACO accepted our work on <a href="https://doi.org/10.1145/3871077">rectangular-window aggregation on embedded GPUs</a>.
         </p>
       </li>
       <li>
         <time datetime="2025-10">2025.10</time>
         <p>
-          Join the <a href="https://www.lsc.c.titech.ac.jp/miyazaki">Miyazaki Lab</a>, Institute of Science Tokyo,
-          as a Visiting Junior Fellow under the support of the China Scholarship Council
-          (<a href="https://www.csc.edu.cn/">CSC</a>).
+          Joined <a href="https://www.lsc.comp.isct.ac.jp/miyazaki">Miyazaki Lab</a> at the Institute of Science Tokyo as a CSC-funded Visiting Junior Fellow.
         </p>
       </li>
       <li>
         <time datetime="2025-06">2025.6</time>
         <p>
-          A paper “3D GNLM: Efficient 3D Non-Local Means Kernel with Nested Reuse Strategies for Embedded GPUs”
-          is accepted to <a href="https://dl.acm.org/doi/10.1145/3744909">TACO</a>.
+          <a href="https://doi.org/10.1145/3744909">3D GNLM</a>, our embedded-GPU kernel for 3D image denoising, was accepted by TACO.
         </p>
       </li>
       <li>
         <time datetime="2025-05">2025.5</time>
         <p>
-          Receive a scholarship from the China Scholarship Council
-          (<a href="https://www.csc.edu.cn/">CSC</a>) for joint Ph.D. training.
+          Received a <a href="https://www.csc.edu.cn/">China Scholarship Council</a> scholarship for joint Ph.D. training.
         </p>
       </li>
       <li>
         <time datetime="2025-02">2025.2</time>
-        <p>
-          Visit <a href="https://www.lsc.c.titech.ac.jp/miyazaki">Miyazaki Lab</a>, Institute of Science Tokyo,
-          as a Visiting Junior Fellow.
-        </p>
+        <p>Started a Visiting Junior Fellowship with <a href="https://www.lsc.comp.isct.ac.jp/miyazaki">Miyazaki Lab</a> at the Institute of Science Tokyo.</p>
       </li>
       <li>
         <time datetime="2025-01">2025.1</time>
-        <p>
-          A paper “Efficient Parallel Implementation of Non-Local Means Algorithm on GPU” is accepted to
-          <a href="https://dl.acm.org/doi/10.1145/3725798.3725807">GPGPU'25</a>.
-        </p>
+        <p>GPGPU ’25 accepted our <a href="https://doi.org/10.1145/3725798.3725807">GPU implementation of non-local means</a>.</p>
       </li>
       <li>
         <time datetime="2024-08">2024.8</time>
-        <p>
-          A paper “An Optimized GPU Implementation for GIST Descriptor” is accepted to
-          <a href="https://dl.acm.org/doi/10.1145/3689339">TACO</a>.
-        </p>
+        <p>TACO accepted our <a href="https://doi.org/10.1145/3689339">GPU implementation of the GIST descriptor</a>.</p>
       </li>
       <li>
         <time datetime="2023-03">2023.3</time>
-        <p>
-          A paper “Multi-directional Sobel Operator Kernel on GPUs” is accepted to
-          <a href="https://www.sciencedirect.com/science/article/pii/S0743731523000400">JPDC</a>.
-        </p>
+        <p>Our <a href="https://doi.org/10.1016/j.jpdc.2023.03.004">multi-directional Sobel kernel for GPUs</a> was accepted by JPDC.</p>
       </li>
     </ul>
   </section>

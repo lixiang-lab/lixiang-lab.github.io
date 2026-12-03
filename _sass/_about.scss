@@ -3,7 +3,6 @@
   --about-column-gap: clamp(1.35rem, 3.2vw, 2.6rem);
 
   #main {
-    max-width: calc(57rem + 2 * var(--academic-gutter));
     padding-top: clamp(1.1rem, 2.3vw, 2rem);
   }
 
@@ -21,6 +20,15 @@
 
   .about-profile h1 {
     margin-bottom: 0.22rem;
+  }
+
+  .about-focus {
+    padding-top: 0.36rem;
+    font-size: 0.88em;
+
+    span {
+      white-space: nowrap;
+    }
   }
 
   .about-identity {

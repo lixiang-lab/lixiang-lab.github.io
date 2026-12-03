@@ -48,48 +48,60 @@ for (const control of document.querySelectorAll(".glass-control, .masthead--glas
   glassPointer.addEventListener("change", resetLight);
 }
 
-const emailButton = document.querySelector("[data-copy-email]");
-if (emailButton) {
-  const emailStatus = document.getElementById("email-copy-status");
-  const defaultLabel = emailButton.textContent;
+async function copyToClipboard(text, control) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Some browsers block the clipboard API even when a visitor clicks the button.
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.readOnly = true;
+    field.className = "visually-hidden";
+    field.style.position = "fixed";
+    document.body.appendChild(field);
+    field.select();
+
+    try {
+      return document.execCommand("copy");
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+      control.focus({ preventScroll: true });
+    }
+  }
+}
+
+const copyStatus = document.querySelector("#email-copy-status, #publication-copy-status");
+let statusTimer;
+
+for (const control of document.querySelectorAll("[data-copy-email], [data-copy-bib]")) {
+  const isEmail = control.hasAttribute("data-copy-email");
+  const text = isEmail ? control.dataset.copyEmail : document.getElementById(control.dataset.copyBib)?.textContent.trim();
+  if (!text) continue;
+  const defaultLabel = control.textContent;
+  const subject = isEmail ? "Email address" : "BibTeX citation";
   let feedbackTimer;
   let copying = false;
 
-  emailButton.addEventListener("click", async () => {
+  control.addEventListener("click", async () => {
     if (copying) return;
     copying = true;
-    let copied = false;
-
-    try {
-      await navigator.clipboard.writeText(emailButton.dataset.copyEmail);
-      copied = true;
-    } catch {
-      // Some browsers block the clipboard API even when a visitor clicks the button.
-      const field = document.createElement("textarea");
-      field.value = emailButton.dataset.copyEmail;
-      field.readOnly = true;
-      field.className = "visually-hidden";
-      field.style.position = "fixed";
-      document.body.appendChild(field);
-      field.select();
-
-      try {
-        copied = document.execCommand("copy");
-      } catch {
-        copied = false;
-      } finally {
-        field.remove();
-        emailButton.focus({ preventScroll: true });
-      }
-    }
+    const copied = await copyToClipboard(text, control);
 
     copying = false;
     window.clearTimeout(feedbackTimer);
-    emailButton.textContent = copied ? "Copied!" : "Copy failed";
-    emailStatus.textContent = copied ? "Email address copied to clipboard." : "Could not copy the email address.";
+    control.textContent = copied ? "Copied!" : "Copy failed";
     feedbackTimer = window.setTimeout(() => {
-      emailButton.textContent = defaultLabel;
-      emailStatus.textContent = "";
+      control.textContent = defaultLabel;
     }, 1600);
+    if (copyStatus) {
+      window.clearTimeout(statusTimer);
+      copyStatus.textContent = copied ? `${subject} copied to clipboard.` : `Copy failed. ${subject} could not be copied.`;
+      statusTimer = window.setTimeout(() => {
+        copyStatus.textContent = "";
+      }, 1600);
+    }
   });
 }
