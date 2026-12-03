@@ -2,9 +2,9 @@
   display: inline-block;
   padding: 0.16em 0.68em;
   color: #000;
-  background-image: radial-gradient(ellipse 78% 110% at var(--light-x, 24%) var(--light-y, 0%),
-      rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.12) 65%, transparent),
-    linear-gradient(164deg, rgba(255, 255, 255, 0.36), rgba(var(--glass-scene-tint, 232, 225, 213), 0.44));
+  background-image: radial-gradient(ellipse 80% 94% at var(--light-x, 24%) calc(var(--light-y, 0%) * 0.55),
+      rgba(255, 255, 255, 0.61), rgba(255, 255, 255, 0.16) 52%, transparent),
+    linear-gradient(164deg, rgba(255, 255, 255, 0.27), rgba(var(--glass-scene-tint, 232, 225, 213), 0.40));
   border: 1px solid;
   border-color: rgba(255, 255, 255, 0.86) rgba(76, 65, 49, 0.16) rgba(76, 65, 49, 0.23);
   border-radius: 100px;
@@ -85,9 +85,9 @@
   .greedy-nav {
     min-width: 0;
     padding: 0.21rem;
-    background: radial-gradient(ellipse 10rem 3rem at var(--light-x, 23%) 0,
-        rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.09) 72%, transparent),
-      linear-gradient(164deg, rgba(255, 255, 255, 0.31), rgba(var(--glass-scene-tint, 248, 246, 240), 0.38)) !important;
+    background: radial-gradient(ellipse 10rem 2.9rem at var(--light-x, 23%) calc(var(--light-y, 0%) * 0.38),
+        rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.15) 57%, transparent),
+      linear-gradient(164deg, rgba(255, 255, 255, 0.25), rgba(var(--glass-scene-tint, 248, 246, 240), 0.34)) !important;
     border: 1px solid rgba(76, 65, 49, 0.16);
     border-top-color: rgba(255, 255, 255, 0.85);
     border-radius: 100px;

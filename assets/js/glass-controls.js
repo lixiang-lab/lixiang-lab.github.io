@@ -3,12 +3,49 @@ const glassPointer = window.matchMedia(
 );
 
 for (const control of document.querySelectorAll(".glass-control, .masthead--glass .greedy-nav")) {
+  const restingX = control.matches(".greedy-nav") ? 23 : 24;
+  const light = { x: restingX, y: 0 };
+  const target = { ...light };
+  let frame = 0;
+  let lastPaint = -Infinity;
+
+  function scheduleLight() {
+    if (!frame) frame = requestAnimationFrame(paintLight);
+  }
+
+  function paintLight(now) {
+    frame = 0;
+    const elapsed = now - lastPaint;
+    const step = elapsed > 80 ? 1 / 60 : elapsed / 1000;
+    const easing = glassPointer.matches ? 1 - Math.exp(-16 * step) : 1;
+    lastPaint = now;
+
+    light.x += (target.x - light.x) * easing;
+    light.y += (target.y - light.y) * easing;
+    if (Math.abs(target.x - light.x) + Math.abs(target.y - light.y) > 0.12) {
+      scheduleLight();
+    } else {
+      Object.assign(light, target);
+    }
+    control.style.setProperty("--light-x", `${light.x}%`);
+    control.style.setProperty("--light-y", `${light.y}%`);
+  }
+
+  function resetLight() {
+    target.x = restingX;
+    target.y = 0;
+    scheduleLight();
+  }
+
   control.addEventListener("pointermove", (event) => {
-    if (!glassPointer.matches) return;
+    if (!glassPointer.matches || event.pointerType === "touch") return;
     const bounds = control.getBoundingClientRect();
-    control.style.setProperty("--light-x", `${event.clientX - bounds.left}px`);
-    control.style.setProperty("--light-y", `${event.clientY - bounds.top}px`);
+    target.x = 100 * (event.clientX - bounds.left) / bounds.width;
+    target.y = 100 * (event.clientY - bounds.top) / bounds.height;
+    scheduleLight();
   });
+  control.addEventListener("pointerleave", resetLight);
+  glassPointer.addEventListener("change", resetLight);
 }
 
 const emailButton = document.querySelector("[data-copy-email]");

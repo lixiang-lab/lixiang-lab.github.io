@@ -82,15 +82,13 @@ vec3 environment(vec2 pixels) {
   float volume = scatteredLight(point, sweep);
   float caustic = bell((diagonal - sweep + 0.047) / 0.018)
     + 0.36 * bell((diagonal - sweep - 0.066) / 0.024);
-  vec3 color = paper - area * shade * vec3(0.069, 0.093, 0.130);
-  color += area * volume * vec3(0.139, 0.125, 0.103);
-  color += area * caustic * vec3(0.052, 0.041, 0.026);
+  vec3 color = paper - area * shade * vec3(0.058, 0.078, 0.105);
 
   float focusedDust = dust(pixels, 0.44, cursor);
   float softDust = dust(pixels, 0.14, cursor) + dust(pixels, 0.89, cursor);
-  color = mix(color, vec3(0.68, 0.52, 0.32), focusedDust * area * 0.17);
-  color += vec3(0.18, 0.145, 0.095) * area * (softDust * 0.42 + focusedDust * 0.10);
-  return min(color, 1.0);
+  color = mix(color, vec3(0.68, 0.56, 0.38), focusedDust * area * 0.13);
+  float radiance = area * (volume * 1.54 + caustic * 0.35 + softDust * 0.61);
+  return mix(color, vec3(1.0, 0.98, 0.929), 1.0 - exp(-radiance));
 }
 
 // Bend the background through the existing glass pill without painting a second rim.
@@ -153,18 +151,23 @@ vec3 publicationFolds(vec2 pixels, vec3 color, Margin margin) {
   fold += margin.spotlight * cursor.y * 0.13;
   float distanceToFold = margin.across - fold;
 
-  float strokeWidth = max(0.006, 4.0 / margin.width);
-  float threads = bell(distanceToFold / strokeWidth);
-  threads += 0.56 * bell((distanceToFold + 0.057 + 0.023 * margin.height) / (strokeWidth * 0.82));
-  threads += 0.43 * bell((distanceToFold - 0.081) / (strokeWidth * 0.7)) * bell(vertical / 0.22);
+  float foldSurface = bell(distanceToFold / 0.15);
+  float slope = 2.1 * distanceToFold / 0.15 * foldSurface;
+  vec3 normal = normalize(vec3(slope, -0.22 * slope, 1.0));
+  vec2 ray = refract(vec3(0.0, 0.0, -1.0), normal, 1.0 / 1.46).xy;
+  float edgeShift = ray.x * min(0.13, 44.0 / margin.width);
 
   vec3 ink = mix(vec3(0.37, 0.48, 0.59), vec3(0.57, 0.45, 0.31), margin.side);
   vec3 reflection = mix(vec3(0.93, 0.97, 1.0), vec3(1.0, 0.97, 0.86), margin.side);
-  float shadow = 0.14 * bell((distanceToFold - 0.04) / 0.15) + threads * (0.19 + margin.spotlight * 0.12);
+  float edge = distanceToFold + edgeShift;
+  float shadow = 0.13 * bell((edge - 0.045) / 0.102) + 0.08 * foldSurface;
   color = mix(color, ink, fade * shadow);
-  float light = bell((distanceToFold + 0.035) / 0.032) * (0.36 + margin.spotlight * 0.35);
-  float flecks = dust(pixels, 0.51, cursor) * bell(distanceToFold / 0.19);
-  return mix(color, reflection, fade * (light + 0.48 * flecks));
+
+  float core = bell((edge + 0.023) / 0.018);
+  float spill = bell((edge + 0.068) / 0.065);
+  float light = core * (0.42 + margin.spotlight * 0.22) + spill * 0.22;
+  float flecks = dust(pixels, 0.51, cursor) * foldSurface;
+  return mix(color, reflection, fade * (light + 0.26 * flecks));
 }
 
 vec3 aboutMotes(vec2 pixels, vec3 color, Margin margin) {
@@ -177,47 +180,51 @@ vec3 aboutMotes(vec2 pixels, vec3 color, Margin margin) {
   float far = dust(pixels, 0.11, cursor);
 
   vec3 haze = mix(vec3(0.79, 0.82, 0.83), vec3(0.87, 0.76, 0.61), margin.side);
-  color = mix(color, haze, fade * 0.28);
-  vec3 gold = vec3(0.52, 0.40, 0.22);
-  color = mix(color, gold, fade * focus * (0.70 + margin.spotlight * 0.24));
-  return mix(color, vec3(1.0, 0.99, 0.89), fade * (0.88 * near + 0.32 * far));
+  color = mix(color, haze, fade * 0.24);
+  float sunbeam = bell((margin.across - trail + height * 0.29) / 0.17);
+  float glint = focus * sunbeam;
+  color = mix(color, vec3(0.61, 0.50, 0.34), fade * focus * 0.40);
+  return mix(color, vec3(1.0, 0.975, 0.87), fade * (0.70 * near + 0.22 * far + 0.41 * glint));
 }
 
-vec3 experienceContours(vec3 color, Margin margin) {
+vec3 experienceWindowLight(vec3 color, Margin margin) {
   vec2 cursor = uPointer - vec2(0.72, 0.20);
-  vec2 point = vec2(margin.across - mix(0.36, 0.77, margin.side), margin.height - mix(0.54, 0.27, margin.side));
-  point -= cursor * vec2(0.11, 0.09);
-  point.y += 0.18 * point.x + 0.044 * sin(point.x * 8.0 + uTime * 0.53);
-  float distanceFromLens = length(point / vec2(0.71, 0.43));
-  float contours = fract(distanceFromLens * 4.75 + 0.07 * sin(12.0 * point.x + point.y * 5.0));
-  float focus = bell((distanceFromLens - 0.80) / 0.43);
-  float line = bell((contours - 0.50) / mix(0.12, 0.055, focus));
-  float fade = margin.fade * bell(point.y / 0.31);
+  float height = margin.height - mix(0.40, 0.56, margin.side);
+  float diagonal = margin.across - mix(0.55, 0.66, margin.side) + height * mix(0.87, -0.58, margin.side);
+  diagonal += height * height * 0.21 - cursor.x * 0.09 + 0.021 * sin(uTime * 0.72);
 
-  vec3 ink = mix(vec3(0.40, 0.55, 0.58), vec3(0.54, 0.58, 0.64), margin.side);
-  color = mix(color, ink, fade * (0.13 * focus + 0.19 * line * focus));
-  return mix(color, vec3(0.94, 0.98, 0.98), fade * bell((contours - 0.66) / 0.11) * (0.35 + 0.22 * margin.spotlight));
+  // The penumbra widens as light travels farther from the window.
+  float softness = mix(0.09, 0.24, smoothstep(0.15, 0.77, margin.height));
+  float shadow = bell((diagonal - 0.13) / (softness + 0.08));
+  float lit = bell((diagonal + 0.05) / (softness * 0.84));
+  float bounce = bell((diagonal + 0.28) / (softness + 0.20));
+  float fade = margin.fade * bell(height / 0.34) * mix(1.0, 0.62, margin.side);
+  color = mix(color, vec3(0.56, 0.67, 0.68), fade * shadow * 0.23);
+  return mix(color, vec3(1.0, 0.986, 0.95), fade * (lit * (0.56 + 0.22 * margin.spotlight) + bounce * 0.18));
 }
 
 vec3 serviceCaustics(vec3 color, Margin margin) {
   vec2 cursor = uPointer - vec2(0.72, 0.20);
   float height = margin.height - mix(0.29, 0.51, margin.side);
-  vec2 point = vec2(margin.across, height) * vec2(5.9, 8.1) - cursor * 0.73;
-  float flicker = uTime * 0.43 + margin.side * 1.7;
-  point.x += 0.46 * sin(point.y * 0.83 + flicker);
-  point.y += 0.38 * sin(point.x * 1.16 - flicker);
-  float folds = sin(point.x + 0.76 * point.y) + 0.53 * sin(point.y * 1.58 - point.x);
-  float crossings = sin(point.x * 1.13 - point.y * 0.92 + flicker * 0.36)
-    - 0.44 * sin(point.x * 0.52 + point.y * 1.18);
-  float ridge = bell((folds - 0.32) / 0.085);
-  float crossing = bell((crossings + 0.18) / 0.105) * bell((margin.across - 0.62) / 0.23);
-  float glint = min(1.0, 0.73 * ridge + 0.57 * crossing + 0.42 * ridge * crossing);
-  float fog = bell((margin.across - 0.56) / 0.24) * bell(height / 0.28);
-  float fade = margin.fade * fog * mix(0.64, 1.0, margin.side);
+  vec2 point = vec2(margin.across, height) * vec2(6.7, 6.3) - cursor * 0.64;
+  float phase = uTime * 0.32 + margin.side * 1.2;
+  vec2 primary = vec2(0.83, 0.53);
+  vec2 secondary = vec2(-0.49, 0.91);
+  float first = 1.44 * sin(dot(point, primary) + phase);
+  float second = 1.09 * sin(dot(point, secondary) - phase * 0.73);
 
-  color = mix(color, vec3(0.64, 0.60, 0.46), fade * (0.14 + 0.06 * bell(folds / 0.71)));
-  vec3 warm = mix(vec3(1.0, 0.98, 0.84), vec3(1.0), margin.spotlight);
-  return mix(color, warm, fade * (glint * (0.73 + 0.22 * margin.spotlight) + 0.12 * bell((folds - 0.32) / 0.25)));
+  // The derivative of the ray mapping is its change in area. Small areas concentrate light.
+  vec2 diagonal = vec2(1.0) + first * primary * primary + second * secondary * secondary;
+  float shear = first * primary.x * primary.y + second * secondary.x * secondary.y;
+  float area = diagonal.x * diagonal.y - shear * shear;
+  float crest = bell(area / 0.115);
+  float scattered = bell(area / 0.35);
+  float fade = margin.fade * bell((margin.across - 0.57) / 0.26) * bell(height / 0.29);
+  fade *= mix(0.64, 1.0, margin.side);
+
+  color = mix(color, vec3(0.67, 0.62, 0.49), fade * 0.17);
+  vec3 warm = mix(vec3(1.0, 0.982, 0.87), vec3(1.0), margin.spotlight);
+  return mix(color, warm, fade * (crest * (0.63 + 0.20 * margin.spotlight) + 0.15 * scattered));
 }
 
 vec3 pageMargins(vec2 pixels, vec3 color) {
@@ -235,7 +242,7 @@ vec3 pageMargins(vec2 pixels, vec3 color) {
   vec2 pointerDistance = (pixels - uPointer * uViewport) / vec2(230.0, 185.0);
   Margin margin = Margin(across, side, height, gutterWidth, fade, exp(-dot(pointerDistance, pointerDistance)));
   if (uScene == 0) return aboutMotes(pixels, color, margin);
-  if (uScene == 1) return experienceContours(color, margin);
+  if (uScene == 1) return experienceWindowLight(color, margin);
   if (uScene == 3) return serviceCaustics(color, margin);
   return publicationFolds(pixels, color, margin);
 }
@@ -317,8 +324,10 @@ function createOpticsPass(canvas) {
     box = canvas.getBoundingClientRect();
     if (lost || !box.width || !box.height) return;
     const scale = Math.min(window.devicePixelRatio || 1, Math.sqrt(pixelBudget / (box.width * box.height)));
-    canvas.width = Math.max(1, Math.round(box.width * scale));
-    canvas.height = Math.max(1, Math.round(box.height * scale));
+    const width = Math.max(1, Math.round(box.width * scale));
+    const height = Math.max(1, Math.round(box.height * scale));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform4f(boxUniform, box.left, box.top, box.width, box.height);
 
@@ -373,18 +382,17 @@ if (opticsPasses.length) {
   function drawOptics(now) {
     frame = 0;
     if (document.hidden) return;
-    if (now - lastPaint < 31 && !still.matches) {
-      scheduleOptics();
-      return;
-    }
-    const easing = still.matches ? 1 : 0.17;
+    const elapsed = now - lastPaint;
+    const step = elapsed > 80 ? 1 / 60 : elapsed / 1000;
+    const easing = still.matches ? 1 : 1 - Math.exp(-9.5 * step);
     pointer.x += (target.x - pointer.x) * easing;
     pointer.y += (target.y - pointer.y) * easing;
-    const time = still.matches ? settleTime : Math.min((now - start) / 1000, settleTime);
+    const intro = Math.min((now - start) / (1000 * settleTime), 1);
+    const time = settleTime * (still.matches ? 1 : intro * (2 - intro));
     lastPaint = now;
     for (const pass of opticsPasses) pass.draw(time, pointer, viewport, window.scrollY);
     const pointerMoving = Math.abs(pointer.x - target.x) + Math.abs(pointer.y - target.y) > 0.001;
-    if (!still.matches && (time < settleTime || pointerMoving)) scheduleOptics();
+    if (!still.matches && (intro < 1 || pointerMoving)) scheduleOptics();
   }
 
   function resizeOptics() {

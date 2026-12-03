@@ -82,6 +82,10 @@
     -webkit-mask-image: linear-gradient(#000 80%, transparent);
     mask-image: linear-gradient(#000 80%, transparent);
 
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 360ms ease-out;
+    }
+
     &[data-optics-ready] {
       opacity: 1;
     }
