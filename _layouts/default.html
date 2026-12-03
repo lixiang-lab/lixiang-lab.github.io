@@ -6,10 +6,11 @@ layout: compress
 {% assign academic_document = false %}
 {% if page.layout == "about" or page.layout == "academic" %}
   {% assign academic_document = true %}
+  {% assign academic_scene = page.url | slugify | default: "about" %}
 {% endif %}
 
 <!doctype html>
-<html lang="{{ site.locale | slice: 0,2 }}" class="no-js{% if academic_document %} academic-document{% endif %}"{% if site.site_theme == "dark" %} data-theme="dark"{% endif %}>
+<html lang="{{ site.locale | slice: 0,2 }}" class="no-js{% if academic_document %} academic-document{% endif %}"{% if academic_document %} data-academic-scene="{{ academic_scene }}"{% endif %}{% if site.site_theme == "dark" %} data-theme="dark"{% endif %}>
   <head>
     {% include head.html %}
     {% include head/custom.html %}
