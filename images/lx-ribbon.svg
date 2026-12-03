@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>LX ribbon</title>
+  <defs>
+    <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="6" y1="12" x2="31" y2="61">
+      <stop stop-color="#88a5bb"/>
+      <stop offset=".5" stop-color="#4b6d88"/>
+      <stop offset=".8" stop-color="#748da1"/>
+      <stop offset="1" stop-color="#b7afa4"/>
+    </linearGradient>
+    <linearGradient id="rise" gradientUnits="userSpaceOnUse" x1="20" y1="54" x2="58" y2="7">
+      <stop stop-color="#8797a3"/>
+      <stop offset=".47" stop-color="#a1aeb7"/>
+      <stop offset=".78" stop-color="#c8bfaf"/>
+      <stop offset="1" stop-color="#e9dcc7"/>
+    </linearGradient>
+    <linearGradient id="join" gradientUnits="userSpaceOnUse" x1="19" y1="53" x2="34" y2="38">
+      <stop stop-color="black"/>
+      <stop offset=".62" stop-color="white"/>
+    </linearGradient>
+    <mask id="rise-join" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <rect width="64" height="64" fill="url(#join)"/>
+    </mask>
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="10" y1="4" x2="59" y2="56">
+      <stop stop-color="#80a0b9"/>
+      <stop offset=".26" stop-color="#b4c1c9"/>
+      <stop offset=".57" stop-color="#849eb2"/>
+      <stop offset="1" stop-color="#4d718e"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#base)" d="M10 16.6c-3.6 0-5.9 3.6-5.9 8.1v15.4c0 11 7.6 17.5 19.1 17.5H48c4.7 0 7.4-2.9 6.6-6.9-.7-3.5-3.4-5.2-7.5-4.7H23.8c-5.8 0-8.1-2.2-8.1-7.6V24.1c0-4.2-2.2-7.5-5.7-7.5Z"/>
+  <path fill="url(#rise)" mask="url(#rise-join)" d="M18.5 56.5c9-1.7 15.2-7.2 21.7-16.2l18.7-24.1c2.6-3.5 2.2-6.9-.6-8.5-2.7-1.5-5.5.1-7.4 2.7l-18 24.3c-5.6 7.6-9 11.5-14.9 11.7 5.2 3.1 4.8 7 .5 10.1Z"/>
+  <path fill="url(#fold)" d="M4.1 36c0-10.4-.4-19.8 8.3-25.8 8.3-5.8 17.3-4.4 23.1 2.7l24 34.9c2.7 3.8 2.5 7.8-.5 9.6-3.1 2-6.9.5-9.2-2.7L27.3 24.1c-4.7-6.6-8.5-7.7-12.1-4.5C10.6 23.6 6.7 30.3 4.1 36Z"/>
+</svg>

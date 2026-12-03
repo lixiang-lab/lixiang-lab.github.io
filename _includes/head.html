@@ -1,7 +1,12 @@
 {% include base_path %}
 
 <meta charset="utf-8">
-<link rel="icon" href="{{ '/images/favicon-48.png' | relative_url }}" type="image/png" sizes="48x48">
+{% assign icon_version = site.time | date: '%s' %}
+<link rel="icon" href="{{ '/images/lx-icon-16.png' | relative_url }}?v={{ icon_version }}" type="image/png" sizes="16x16">
+<link rel="icon" href="{{ '/images/lx-icon-32.png' | relative_url }}?v={{ icon_version }}" type="image/png" sizes="32x32">
+<link rel="icon" href="{{ '/images/lx-ribbon.svg' | relative_url }}?v={{ icon_version }}" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="{{ '/images/lx-icon-180.png' | relative_url }}?v={{ icon_version }}" sizes="180x180">
+<link rel="manifest" href="{{ '/images/manifest.json' | relative_url }}">
 
 {% include seo.html %}
 <meta name="description" content="{{ site.description | escape }}">
