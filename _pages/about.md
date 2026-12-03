@@ -9,10 +9,10 @@ classes: about-editorial
     <p class="about-bio">
       I am a fifth-year Ph.D. student in the School of Electronic Science and Engineering at
       <strong>Nanjing University</strong>, where my primary advisor is
-      <a href="https://www.yunligroup.org/">Prof. Yun Li</a>.
-      I also receive research supervision from <a href="https://changqiong.github.io/">Qiong Chang</a>,
+      <a href="https://www.yunligroup.org/" target="_blank" rel="noopener noreferrer">Prof. Yun Li</a>.
+      I also receive research supervision from <a href="https://changqiong.github.io/" target="_blank" rel="noopener noreferrer">Qiong Chang</a>,
       an associate professor at Shenzhen University of Advanced Technology, and
-      <a href="https://www.lsc.comp.isct.ac.jp/miyazaki">Jun Miyazaki</a>,
+      <a href="https://www.lsc.comp.isct.ac.jp/miyazaki" target="_blank" rel="noopener noreferrer">Jun Miyazaki</a>,
       a professor at the Institute of Science Tokyo.
       I entered the Ph.D. program directly after earning my B.Eng. from Nanchang University.
     </p>
@@ -58,7 +58,7 @@ classes: about-editorial
       <li>
         <time datetime="2025-05">2025.5</time>
         <ion-icon name="trophy-outline" aria-hidden="true"></ion-icon>
-        <p>Received a <a href="https://www.csc.edu.cn/">CSC</a> scholarship for joint Ph.D. training.</p>
+        <p>Received a <a href="https://www.csc.edu.cn/" target="_blank" rel="noopener noreferrer">CSC</a> scholarship for joint Ph.D. training.</p>
       </li>
       <li>
         <time datetime="2025-02">2025.2</time>

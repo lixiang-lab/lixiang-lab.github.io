@@ -27,9 +27,9 @@ layout: default
           <span id="email-copy-status" class="visually-hidden" role="status"></span>
         </li>
       {% endif %}
-      {% if author.googlescholar %}<li><a class="glass-control glass-option" href="{{ author.googlescholar }}">Google Scholar</a></li>{% endif %}
-      {% if author.orcid %}<li><a class="glass-control glass-option" href="{{ author.orcid }}">ORCID</a></li>{% endif %}
-      {% if author.github %}<li><a class="glass-control glass-option" href="https://github.com/{{ author.github }}">GitHub</a></li>{% endif %}
+      {% if author.googlescholar %}<li><a class="glass-control glass-option" href="{{ author.googlescholar }}" target="_blank" rel="noopener noreferrer">Google Scholar</a></li>{% endif %}
+      {% if author.orcid %}<li><a class="glass-control glass-option" href="{{ author.orcid }}" target="_blank" rel="noopener noreferrer">ORCID</a></li>{% endif %}
+      {% if author.github %}<li><a class="glass-control glass-option" href="https://github.com/{{ author.github }}" target="_blank" rel="noopener noreferrer">GitHub</a></li>{% endif %}
     </ul>
   </header>
   {{ content }}
