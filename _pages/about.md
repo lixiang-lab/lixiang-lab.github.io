@@ -18,8 +18,11 @@ classes: about-editorial
     </p>
 
   <div class="about-details">
-    <section class="about-section" aria-labelledby="research-interests">
-      <h2 id="research-interests"><ion-icon class="academic-heading-icon" name="bulb-outline" aria-hidden="true"></ion-icon> Research Interests</h2>
+    <section class="about-section" aria-labelledby="research-interests-label">
+      <h2 id="research-interests" class="heading-with-object" aria-labelledby="research-interests-label">
+        {% include heading-object.html object="lamp" label="Research lamp" toggle=true %}
+        <span id="research-interests-label" class="academic-heading-text">Research Interests</span>
+      </h2>
       <p class="research-summary">My research focuses on architecture-aware GPU computing.</p>
       <ul class="research-directions">
         <li>
@@ -37,8 +40,11 @@ classes: about-editorial
       </ul>
     </section>
 
-  <section class="about-section" aria-labelledby="news">
-    <h2 id="news"><ion-icon class="academic-heading-icon" name="newspaper-outline" aria-hidden="true"></ion-icon> News</h2>
+  <section class="about-section" aria-labelledby="news-label">
+    <h2 id="news" class="heading-with-object" aria-labelledby="news-label">
+      {% include heading-object.html object="newspaper" label="Unfold newspaper" toggle=true %}
+      <span id="news-label" class="academic-heading-text">News</span>
+    </h2>
     <ul class="about-news" role="list">
       <li>
         <time datetime="2026-11">2026.11</time>

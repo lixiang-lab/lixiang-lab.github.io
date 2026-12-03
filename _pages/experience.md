@@ -1,12 +1,13 @@
 ---
 layout: academic
 title: "Experience"
-title_icon: time-outline
+heading_object: clock
+heading_object_label: "Fast-forward the clock"
 permalink: /experience/
 ---
 
 <section class="academic-section" aria-labelledby="education">
-  <h2 id="education"><ion-icon class="academic-heading-icon" name="school-outline" aria-hidden="true"></ion-icon> Education</h2>
+  <h2 id="education"><ion-icon class="academic-heading-icon" name="school-outline" aria-hidden="true"></ion-icon> <span class="academic-heading-text">Education</span></h2>
   <ul class="academic-list" role="list">
     <li class="academic-row academic-row--institution">
       <span class="academic-row-meta">2022.9–Present</span>
@@ -26,7 +27,7 @@ permalink: /experience/
 </section>
 
 <section class="academic-section" aria-labelledby="visiting-experience">
-  <h2 id="visiting-experience"><ion-icon class="academic-heading-icon" name="briefcase-outline" aria-hidden="true"></ion-icon> Visiting Experience</h2>
+  <h2 id="visiting-experience"><ion-icon class="academic-heading-icon" name="briefcase-outline" aria-hidden="true"></ion-icon> <span class="academic-heading-text">Visiting Experience</span></h2>
   <ul class="academic-list" role="list">
     <li class="academic-row academic-row--institution">
       <div class="academic-row-meta">

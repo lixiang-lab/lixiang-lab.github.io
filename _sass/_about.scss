@@ -83,13 +83,16 @@
     padding-top: 0.14rem;
     line-height: 1.44;
     text-wrap: pretty;
+
+    a {
+      white-space: nowrap;
+    }
   }
 
   .about-details {
     grid-column: 1 / -1;
     margin-top: clamp(1rem, 1.9vw, 1.55rem);
     padding-top: 0.8rem;
-    border-top: 1px solid var(--academic-line);
   }
 
   .research-summary {
@@ -162,9 +165,17 @@
   }
 
   @media screen and (prefers-reduced-motion: no-preference) {
+    .about-focus,
     .about-contact {
       --academic-float-distance: 5px;
       --academic-float-opacity: 0.66;
+    }
+
+    .about-focus {
+      animation-delay: 22ms;
+    }
+
+    .about-contact {
       animation-delay: 44ms;
     }
 

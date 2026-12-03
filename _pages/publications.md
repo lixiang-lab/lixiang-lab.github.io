@@ -1,7 +1,9 @@
 ---
 layout: academic
 title: "Publications"
-title_icon: library-outline
+heading_object: book
+heading_object_label: "Open book"
+heading_object_toggle: true
 permalink: /publications/
 ---
 

@@ -157,14 +157,54 @@
     letter-spacing: -0.015em;
   }
 
+  .academic-heading-text {
+    font-kerning: normal;
+    letter-spacing: -0.012em;
+    -webkit-text-stroke: 0.011em currentColor;
+    text-shadow: 0 1px 0 rgba(255, 254, 249, 0.76), 0 -0.35px 0.45px rgba(71, 54, 36, 0.15);
+  }
+
   .academic-heading-icon {
     display: inline-block;
     width: 1em;
     height: 1em;
     margin-inline-end: 0.14em;
-    color: var(--site-blue);
+    color: #ac9b85;
     font-size: 0.8em;
     vertical-align: -0.08em;
+  }
+
+  .about-details,
+  .academic-list,
+  .pub-item:not(:last-child) {
+    position: relative;
+  }
+
+  .about-details::before,
+  .academic-list::before,
+  .pub-item:not(:last-child)::after {
+    position: absolute;
+    inset-inline: 0;
+    border-top: 1px solid var(--academic-line);
+    content: "";
+    pointer-events: none;
+  }
+
+  .about-details,
+  .academic-list {
+    border-top: 1px solid transparent;
+
+    &::before {
+      top: -1px;
+    }
+  }
+
+  .pub-item:not(:last-child) {
+    border-bottom-color: transparent;
+
+    &::after {
+      bottom: -1px;
+    }
   }
 
   .page__footer {
@@ -182,18 +222,22 @@
 
   @media screen and (prefers-reduced-motion: no-preference) {
     .about-identity,
+    .about-focus,
     .about-contact,
     .about-bio,
     .about-section h2,
+    .about-details::before,
     .research-summary,
     .research-directions li,
     .about-news li,
     .academic-page .academic-title,
     .academic-section h2,
+    .academic-list::before,
     .academic-row,
     .service-list li,
-    .pub-item {
-      animation: academic-float-in 640ms cubic-bezier(0.28, 0.1, 0.26, 1) backwards;
+    .pub-item,
+    .pub-item:not(:last-child)::after {
+      animation: academic-float-in 740ms cubic-bezier(0.28, 0.1, 0.26, 1) backwards;
     }
 
     .about-identity,
@@ -206,8 +250,22 @@
     }
 
     .about-section h2,
-    .academic-section h2 {
+    .academic-section h2,
+    .about-details::before,
+    .academic-list::before {
       animation-delay: calc(112ms + var(--academic-section-delay, 0ms));
+    }
+
+    .about-details::before,
+    .academic-list::before,
+    .pub-item:not(:last-child)::after {
+      --academic-float-opacity: 0;
+    }
+
+    .pub-item:not(:last-child)::after {
+      // The parent already carries the line through the vertical motion.
+      --academic-float-distance: 0px;
+      animation-delay: inherit;
     }
 
     .research-directions li,
@@ -242,7 +300,6 @@
   .academic-list {
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--academic-line);
     list-style: none;
   }
 
@@ -308,7 +365,6 @@
 
   .pub-item {
     padding-block: 0.64rem;
-    border-color: var(--academic-line);
     scroll-margin-top: 1.25rem;
   }
 
