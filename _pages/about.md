@@ -42,43 +42,43 @@ classes: about-editorial
     <ul class="about-news" role="list">
       <li>
         <time datetime="2026-11">2026.11</time>
-        <p>
-          TACO accepted our work on <a href="https://doi.org/10.1145/3871077">rectangular-window aggregation on embedded GPUs</a>.
-        </p>
+        <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+        <p>One TACO paper is accepted.</p>
       </li>
       <li>
         <time datetime="2025-10">2025.10</time>
-        <p>
-          Joined <a href="https://www.lsc.comp.isct.ac.jp/miyazaki">Miyazaki Lab</a> at the Institute of Science Tokyo as a CSC-funded Visiting Junior Fellow.
-        </p>
+        <ion-icon name="airplane-outline" aria-hidden="true"></ion-icon>
+        <p>Joined Miyazaki Lab at the Institute of Science Tokyo as a CSC-funded Visiting Junior Fellow.</p>
       </li>
       <li>
         <time datetime="2025-06">2025.6</time>
-        <p>
-          <a href="https://doi.org/10.1145/3744909">3D GNLM</a>, our embedded-GPU kernel for 3D image denoising, was accepted by TACO.
-        </p>
+        <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+        <p>One TACO paper is accepted.</p>
       </li>
       <li>
         <time datetime="2025-05">2025.5</time>
-        <p>
-          Received a <a href="https://www.csc.edu.cn/">China Scholarship Council</a> scholarship for joint Ph.D. training.
-        </p>
+        <ion-icon name="trophy-outline" aria-hidden="true"></ion-icon>
+        <p>Received a <a href="https://www.csc.edu.cn/">CSC</a> scholarship for joint Ph.D. training.</p>
       </li>
       <li>
         <time datetime="2025-02">2025.2</time>
-        <p>Started a Visiting Junior Fellowship with <a href="https://www.lsc.comp.isct.ac.jp/miyazaki">Miyazaki Lab</a> at the Institute of Science Tokyo.</p>
+        <ion-icon name="airplane-outline" aria-hidden="true"></ion-icon>
+        <p>Started a Visiting Junior Fellowship with Miyazaki Lab at the Institute of Science Tokyo.</p>
       </li>
       <li>
         <time datetime="2025-01">2025.1</time>
-        <p>GPGPU ’25 accepted our <a href="https://doi.org/10.1145/3725798.3725807">GPU implementation of non-local means</a>.</p>
+        <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+        <p>One GPGPU ’25 paper is accepted.</p>
       </li>
       <li>
         <time datetime="2024-08">2024.8</time>
-        <p>TACO accepted our <a href="https://doi.org/10.1145/3689339">GPU implementation of the GIST descriptor</a>.</p>
+        <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+        <p>One TACO paper is accepted.</p>
       </li>
       <li>
         <time datetime="2023-03">2023.3</time>
-        <p>Our <a href="https://doi.org/10.1016/j.jpdc.2023.03.004">multi-directional Sobel kernel for GPUs</a> was accepted by JPDC.</p>
+        <ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>
+        <p>One JPDC paper is accepted.</p>
       </li>
     </ul>
   </section>

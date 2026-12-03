@@ -113,7 +113,7 @@
 
     li {
       display: grid;
-      grid-template-columns: 0.5rem 3.2rem minmax(0, 1fr);
+      grid-template-columns: 0.5rem 3.2rem 0.9em minmax(0, 1fr);
       align-items: baseline;
       gap: 0.34rem;
       padding-block: 0.34rem;
@@ -132,6 +132,23 @@
         margin-block-start: 0.54em;
         border-radius: 50%;
         background: currentColor;
+      }
+    }
+
+    ion-icon {
+      align-self: start;
+      width: 1em;
+      height: 1em;
+      margin-block-start: 0.24em;
+      color: #7b8794;
+      font-size: 0.9em;
+
+      &[name="airplane-outline"] {
+        color: var(--site-blue);
+      }
+
+      &[name="trophy-outline"] {
+        color: var(--site-red);
       }
     }
 
@@ -179,7 +196,7 @@
 
   @media (max-width: 510px) {
     .about-news li {
-      grid-template-columns: 0.45rem 2.75rem minmax(0, 1fr);
+      grid-template-columns: 0.45rem 2.75rem 0.9em minmax(0, 1fr);
       gap: 0.3rem;
     }
   }
