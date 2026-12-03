@@ -101,6 +101,14 @@
     line-height: 1.5;
     animation: none;
 
+    &.academic-page--experience {
+      --academic-reading-width: 52rem;
+    }
+
+    &.academic-page--service {
+      --academic-reading-width: 44rem;
+    }
+
     &::before,
     &::after {
       display: none;
@@ -227,14 +235,6 @@
 }
 
 .academic-page {
-  &--experience .academic-section {
-    max-width: 52rem;
-  }
-
-  &--service .academic-section {
-    max-width: 44rem;
-  }
-
   .academic-section + .academic-section {
     margin-top: clamp(1.25rem, 2.7vw, 2rem);
   }
