@@ -234,5 +234,94 @@ permalink: /publications/
 }
     </pre>
   </article>
+  <article class="pub-item" id="iontronic-reservoir" aria-labelledby="title-iontronic-reservoir">
+    <div class="pub-title-line">
+      <span class="pub-badge" aria-hidden="true">Nat. Mater.</span>
+      <h2 class="pub-title" id="title-iontronic-reservoir">An iontronic reservoir for highly robust neuromorphic prosthesis</h2>
+    </div>
+    <p class="pub-authors">Mengjiao Pei, Tian Gao, Li Liu, Wenlong Li, Haotian Long, Yifei Luo, Zhaogang Teng, Hangyuan Cui, <strong>Xiang Li</strong>, Qinyong Dai, Kailu Shi, Lesheng Qiao, Baocheng Peng, Qianye Xing, Manhua Wen, Mengtao Han, Zhenhua Wan, Yun Li<sup>*</sup>, Bin Xue<sup>*</sup>, Yi Cao, Yi Shi<sup>*</sup>, Qing Wan<sup>*</sup>, Xiaodong Chen<sup>*</sup>, Changjin Wan<sup>*</sup></p>
+    <div class="pub-meta">
+      <p class="pub-citation"><span class="pub-venue-full">Nature Materials</span><span class="pub-venue-short">Nat. Mater.</span> · 2026 · 25, 1199–1208</p>
+      <div class="pub-actions">
+        <a class="pub-link glass-control glass-option" href="https://www.nature.com/articles/s41563-026-02532-7" target="_blank" rel="noopener noreferrer" aria-describedby="title-iontronic-reservoir">Paper</a>
+        <button type="button" class="pub-link glass-control glass-option" data-copy-bib="bib-natmat26" aria-label="Copy BibTeX" aria-describedby="title-iontronic-reservoir">Bib</button>
+      </div>
+    </div>
+    <pre class="bibtex" id="bib-natmat26" hidden>
+@article{pei2026iontronic,
+  author    = {Pei, Mengjiao and Gao, Tian and Liu, Li and Li, Wenlong and Long, Haotian and Luo, Yifei and Teng, Zhaogang and Cui, Hangyuan and Li, Xiang and Dai, Qinyong and Shi, Kailu and Qiao, Lesheng and Peng, Baocheng and Xing, Qianye and Wen, Manhua and Han, Mengtao and Wan, Zhenhua and Li, Yun and Xue, Bin and Cao, Yi and Shi, Yi and Wan, Qing and Chen, Xiaodong and Wan, Changjin},
+  title     = "An iontronic reservoir for highly robust neuromorphic prosthesis",
+  journal   = {Nature Materials},
+  year      = {2026},
+  month     = jul,
+  volume    = {25},
+  number    = {7},
+  pages     = {1199--1208},
+  doi       = {10.1038/s41563-026-02532-7},
+  url       = {https://doi.org/10.1038/s41563-026-02532-7},
+  publisher = {Springer Nature}
+}
+    </pre>
+  </article>
+
+  <article class="pub-item" id="organic-liquid-crystal-phototransistors" aria-labelledby="title-organic-liquid-crystal-phototransistors">
+    <div class="pub-title-line">
+      <span class="pub-badge" aria-hidden="true">Adv. Mater.</span>
+      <h2 class="pub-title" id="title-organic-liquid-crystal-phototransistors">Organic Liquid Crystals on Lewis-Acid Monopolar Polymer for Room-to-Low-Temperature High-Performance Phototransistors</h2>
+    </div>
+    <p class="pub-authors">Kuakua Lu, Yunfei Tian, Yiran Hou, Mengjiao Pei, Yating Li, Qingkai Zhang, Xiaoming Xu, Qinyong Dai, Xu Chen, <strong>Xiang Li</strong>, Gang Chen, Chunfeng Zhang, Qijing Wang<sup>*</sup>, Yi Shi, Yun Li<sup>*</sup></p>
+    <div class="pub-meta">
+      <p class="pub-citation"><span class="pub-venue-full">Advanced Materials</span><span class="pub-venue-short">Adv. Mater.</span> · 2026 · 38, e08498</p>
+      <div class="pub-actions">
+        <a class="pub-link glass-control glass-option" href="https://doi.org/10.1002/adma.202508498" target="_blank" rel="noopener noreferrer" aria-describedby="title-organic-liquid-crystal-phototransistors">Paper</a>
+        <button type="button" class="pub-link glass-control glass-option" data-copy-bib="bib-adma26" aria-label="Copy BibTeX" aria-describedby="title-organic-liquid-crystal-phototransistors">Bib</button>
+      </div>
+    </div>
+    <pre class="bibtex" id="bib-adma26" hidden>
+@article{lu2026phototransistors,
+  author    = {Lu, Kuakua and Tian, Yunfei and Hou, Yiran and Pei, Mengjiao and Li, Yating and Zhang, Qingkai and Xu, Xiaoming and Dai, Qinyong and Chen, Xu and Li, Xiang and Chen, Gang and Zhang, Chunfeng and Wang, Qijing and Shi, Yi and Li, Yun},
+  title     = "Organic Liquid Crystals on {Lewis}-Acid Monopolar Polymer for Room-to-Low-Temperature High-Performance Phototransistors",
+  journal   = {Advanced Materials},
+  year      = {2026},
+  month     = feb,
+  volume    = {38},
+  number    = {9},
+  pages     = {e08498},
+  doi       = {10.1002/adma.202508498},
+  url       = {https://doi.org/10.1002/adma.202508498},
+  publisher = {Wiley}
+}
+    </pre>
+  </article>
+
+  <article class="pub-item" id="cascaded-duplex-organic-memory" aria-labelledby="title-cascaded-duplex-organic-memory">
+    <div class="pub-title-line">
+      <span class="pub-badge" aria-hidden="true">AFM</span>
+      <h2 class="pub-title" id="title-cascaded-duplex-organic-memory">A Cascaded Duplex Organic Vertical Memory with Learning Rate Scheduling for Efficient Artificial Neural Network Training</h2>
+    </div>
+    <p class="pub-authors">Qinyong Dai, Mengjiao Pei, Ziqian Hao, <strong>Xiang Li</strong>, Chao Ai, Yating Li, Kuakua Lu, Xu Chen, Qijing Wang, Changjin Wan<sup>*</sup>, Yun Li<sup>*</sup></p>
+    <div class="pub-meta">
+      <p class="pub-citation"><span class="pub-venue-full">Advanced Functional Materials</span><span class="pub-venue-short">Adv. Funct. Mater.</span> · 2025 · 35, 2419179</p>
+      <div class="pub-actions">
+        <a class="pub-link glass-control glass-option" href="https://doi.org/10.1002/adfm.202419179" target="_blank" rel="noopener noreferrer" aria-describedby="title-cascaded-duplex-organic-memory">Paper</a>
+        <button type="button" class="pub-link glass-control glass-option" data-copy-bib="bib-adfm25" aria-label="Copy BibTeX" aria-describedby="title-cascaded-duplex-organic-memory">Bib</button>
+      </div>
+    </div>
+    <pre class="bibtex" id="bib-adfm25" hidden>
+@article{dai2025memory,
+  author    = {Dai, Qinyong and Pei, Mengjiao and Hao, Ziqian and Li, Xiang and Ai, Chao and Li, Yating and Lu, Kuakua and Chen, Xu and Wang, Qijing and Wan, Changjin and Li, Yun},
+  title     = "A Cascaded Duplex Organic Vertical Memory with Learning Rate Scheduling for Efficient Artificial Neural Network Training",
+  journal   = {Advanced Functional Materials},
+  year      = {2025},
+  month     = may,
+  volume    = {35},
+  number    = {20},
+  pages     = {2419179},
+  doi       = {10.1002/adfm.202419179},
+  url       = {https://doi.org/10.1002/adfm.202419179},
+  publisher = {Wiley}
+}
+    </pre>
+  </article>
 </div>
 <span id="publication-copy-status" class="visually-hidden" role="status"></span>
