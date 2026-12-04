@@ -1,48 +1,17 @@
 ---
-layout: compress
 ---
 
-{% include base_path %}
-{% assign academic_document = false %}
-{% if page.layout == "about" or page.layout == "academic" %}
-  {% assign academic_document = true %}
-  {% assign academic_scene = page.url | slugify | default: "about" %}
-{% endif %}
-
 <!doctype html>
-<html lang="{{ site.locale | slice: 0,2 }}" class="no-js{% if academic_document %} academic-document{% endif %}"{% if academic_document %} data-academic-scene="{{ academic_scene }}"{% endif %}{% if site.site_theme == "dark" %} data-theme="dark"{% endif %}>
+<html lang="{{ site.locale | slice: 0,2 }}" class="academic-document" data-academic-scene="{{ page.url | slugify | default: 'about' }}" data-academic-theme="day">
   <head>
     {% include head.html %}
-    {% include head/custom.html %}
   </head>
-
-  <body{% if academic_document %} class="academic-layout{% if page.layout == "about" %} about-editorial-layout{% endif %}"{% endif %}>
-    {% if academic_document %}
-      <canvas class="academic-atmosphere" data-optics-pass="atmosphere" aria-hidden="true"></canvas>
-    {% endif %}
-    {% include browser-upgrade.html %}
+  <body class="academic-layout{% if page.layout == 'about' %} about-editorial-layout{% endif %}">
+    <canvas class="academic-atmosphere" data-optics-pass="atmosphere" aria-hidden="true"></canvas>
     {% include masthead.html %}
-
-    {% if academic_document %}
-      <div class="academic-module-content">
-        {{ content }}
-      </div>
-    {% else %}
+    <div class="academic-module-content">
       {{ content }}
-    {% endif %}
-
-    {% capture footer_content %}
-      {% include footer/custom.html %}
-      {% include footer.html %}
-    {% endcapture %}
-    {% assign footer_content = footer_content | strip %}
-    {% if footer_content != empty or academic_document == false %}
-      <div class="page__footer">
-        <footer>{{ footer_content }}</footer>
-      </div>
-    {% endif %}
-
+    </div>
     {% include scripts.html %}
-
   </body>
 </html>

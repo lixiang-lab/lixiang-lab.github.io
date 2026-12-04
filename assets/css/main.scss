@@ -1,49 +1,48 @@
 ---
 ---
 
-/*
- * This file controls what is imported from /_sass
- *
- * Note that the files are processed in the order they are imported, so they are partly
-   sorted by the dependencies. Also, the first two lines of the file are required by Jekyll.
- */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
 
-@import
-    "vendor/breakpoint/breakpoint",
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
-    "themes",
-    "theme/default",
-//    "theme/dark",
-    "custom",
+@media (min-width: 768px) {
+  html { font-size: 18px; }
+}
 
-    "include/mixins",
-    "vendor/susy/susy",
+body, button { margin: 0; }
+button { font: inherit; }
+img { max-width: 100%; height: auto; }
+li { margin-block-end: 0.5em; }
 
-    "layout/reset",
-    "layout/base",
+::selection {
+  color: #fff;
+  background: #000;
+}
 
-    "include/utilities",
-    "layout/tables",
-    "layout/buttons",
-    "layout/notices",
-    "layout/masthead",
-    "layout/navigation",
-    "layout/footer",
-    "syntax",
+a {
+  text-underline-offset: 0.24em;
+  text-decoration-skip-ink: none;
 
-    "layout/forms",
+  &:focus-visible {
+    outline: 2px solid var(--academic-night-focus, #746b5d);
+    outline-offset: 2px;
+  }
+}
 
-    "layout/page",
-    "layout/archive",
-    "layout/sidebar",
-    "glass-controls",
-    "academic",
-    "about",
-    "heading-objects",
-    "academic-night",
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
-    "vendor/font-awesome/fontawesome",
-    "vendor/font-awesome/solid",
-    "vendor/font-awesome/brands",
-    "vendor/magnific-popup/magnific-popup"
-;
+@import "glass-controls", "academic", "about", "heading-objects", "academic-night";

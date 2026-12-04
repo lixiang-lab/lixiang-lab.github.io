@@ -1,6 +1,6 @@
 const academicThemeRoot = document.documentElement;
 const academicThemeSwitch = document.querySelector("[data-academic-theme-switch]");
-const academicThemeLabel = academicThemeSwitch?.querySelector(".theme-switch-label");
+const academicThemeColor = document.querySelector('meta[name="theme-color"]');
 const academicThemeMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let requestedNight = academicThemeRoot.dataset.academicTheme === "night";
 let themeRequest = 0;
@@ -8,11 +8,11 @@ let themeTransition;
 
 function showAcademicTheme(night) {
   academicThemeRoot.dataset.academicTheme = night ? "night" : "day";
+  academicThemeColor.content = night ? "#080a11" : "#f6f5f1";
   if (academicThemeSwitch) {
     const action = night ? "Switch to day mode" : "Switch to night mode";
     academicThemeSwitch.setAttribute("aria-label", action);
     academicThemeSwitch.title = action;
-    academicThemeLabel.textContent = night ? "Day" : "Night";
   }
   document.dispatchEvent(new Event("academic-theme-change"));
 }
@@ -105,20 +105,14 @@ function switchAcademicTheme(night, animate = false) {
 
 if (academicThemeSwitch) {
   showAcademicTheme(requestedNight);
-  academicThemeSwitch.hidden = false;
+  academicThemeSwitch.disabled = false;
 
   academicThemeSwitch.addEventListener("click", () => {
     const night = !requestedNight;
     switchAcademicTheme(night, true);
     try {
-      localStorage.setItem("academic-theme", night ? "night" : "day");
+      sessionStorage.setItem("academic-theme", night ? "night" : "day");
     } catch {}
-  });
-
-  window.addEventListener("storage", (event) => {
-    if (event.key === "academic-theme" || event.key === null) {
-      switchAcademicTheme(event.newValue === "night", true);
-    }
   });
 
   academicThemeMotion.addEventListener("change", () => {
@@ -128,7 +122,7 @@ if (academicThemeSwitch) {
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
     try {
-      const saved = localStorage.getItem("academic-theme") ?? "day";
+      const saved = sessionStorage.getItem("academic-theme") ?? "day";
       if (saved !== academicThemeRoot.dataset.academicTheme) {
         switchAcademicTheme(saved === "night");
       }

@@ -228,20 +228,20 @@
   }
 
   .theme-switch-sun {
-    display: block;
+    display: inline-block;
   }
 
-  .masthead--glass .greedy-nav {
+  .masthead--glass .glass-nav {
     background:
       radial-gradient(ellipse 10rem 3rem at var(--light-x, 23%) calc(var(--light-y, 0%) * 0.38),
         rgba(158, 181, 240, 0.2), transparent 84%),
       linear-gradient(160deg, rgba(127, 157, 224, 0.11), rgba(var(--glass-scene-tint), 0.27))
-      rgba(12, 17, 29, 0.86) !important;
+      rgba(12, 17, 29, 0.86);
     border-color: rgba(154, 178, 232, 0.29);
     border-top-color: rgba(170, 191, 242, 0.47);
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.46);
 
-    .visible-links a {
+    a {
       color: var(--academic-night-ink) !important;
 
       &::after {

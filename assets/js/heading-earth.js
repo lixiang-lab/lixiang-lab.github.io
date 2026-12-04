@@ -66,6 +66,8 @@ function prepareHeadingEarth(canvas) {
   let painter;
   let loading;
   let animation = 0;
+  let turns = 0;
+  let finish;
 
   function load() {
     if (!loading) {
@@ -83,14 +85,18 @@ function prepareHeadingEarth(canvas) {
   }
 
   function stop() {
-    if (!animation) return;
     cancelAnimationFrame(animation);
     animation = 0;
-    painter(0);
+    finish?.();
+    finish = undefined;
   }
 
   document.addEventListener("academic-theme-change", () => {
-    if (!night()) stop();
+    if (!night()) {
+      stop();
+      turns = 0;
+      painter?.(turns);
+    }
   });
   reducedMotion.addEventListener("change", () => {
     if (reducedMotion.matches) stop();
@@ -98,16 +104,23 @@ function prepareHeadingEarth(canvas) {
   load();
 
   return async () => {
-    if (reducedMotion.matches || animation) return;
+    if (reducedMotion.matches) return;
     await load();
-    if (!painter || !night() || reducedMotion.matches || animation) return;
+    if (!painter || !night() || reducedMotion.matches) return;
 
+    stop();
     const started = performance.now();
-    function advance(now) {
-      const turns = Math.min(1, Math.max(0, (now - started) / duration));
-      painter(turns);
-      animation = turns < 1 ? requestAnimationFrame(advance) : 0;
-    }
-    animation = requestAnimationFrame(advance);
+    const startingTurns = turns;
+    return new Promise((resolve) => {
+      finish = resolve;
+      function advance(now) {
+        const progress = Math.min(1, Math.max(0, (now - started) / duration));
+        turns = (startingTurns + progress) % 1;
+        painter(turns);
+        if (progress < 1) animation = requestAnimationFrame(advance);
+        else stop();
+      }
+      animation = requestAnimationFrame(advance);
+    });
   };
 }

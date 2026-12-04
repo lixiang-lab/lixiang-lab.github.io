@@ -2,8 +2,8 @@ const glassPointer = window.matchMedia(
   "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
 );
 
-for (const control of document.querySelectorAll(".glass-control, .masthead--glass .greedy-nav")) {
-  const restingX = control.matches(".greedy-nav") ? 23 : 24;
+for (const control of document.querySelectorAll(".glass-control, .glass-nav")) {
+  const restingX = control.matches(".glass-nav") ? 23 : 24;
   const light = { x: restingX, y: 0 };
   const target = { ...light };
   let frame = 0;

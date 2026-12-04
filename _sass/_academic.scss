@@ -60,8 +60,9 @@
     animation: academic-module-enter 280ms cubic-bezier(0.22, 0.61, 0.35, 1) both;
   }
 
-  .academic-document[data-academic-module-transition] .masthead--glass {
-    view-transition-name: academic-module-navigation;
+  // Animate the page content while leaving navigation available for another click.
+  .academic-document[data-academic-module-transition]:not([data-academic-theme-transition]) {
+    view-transition-name: none;
   }
 
   .academic-document[data-academic-module-transition] .academic-module-content {
@@ -72,9 +73,6 @@
     pointer-events: none;
   }
 
-  .academic-document[data-academic-module-transition]::view-transition-group(root),
-  .academic-document[data-academic-module-transition]::view-transition-old(root),
-  .academic-document[data-academic-module-transition]::view-transition-new(root),
   .academic-document[data-academic-module-transition]::view-transition-group(academic-module-content) {
     animation-duration: 300ms;
     animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1);
@@ -89,23 +87,16 @@
     animation: academic-module-reveal 230ms cubic-bezier(0.24, 0.66, 0.3, 1) 70ms both;
     mix-blend-mode: normal;
   }
-
-  .academic-document[data-academic-module-transition]::view-transition-group(academic-module-navigation),
-  .academic-document[data-academic-module-transition]::view-transition-new(academic-module-navigation) {
-    animation: none;
-    mix-blend-mode: normal;
-  }
-
-  .academic-document[data-academic-module-transition]::view-transition-old(academic-module-navigation) {
-    display: none;
-  }
 }
 
 .academic-document {
+  color-scheme: light;
   --academic-paper: #f6f5f1;
   --academic-warm-light: 92% 0%;
   --academic-cool-light: 12% 28%;
   --glass-scene-tint: 248, 246, 240;
+  --site-red: rgb(255, 128, 128);
+  --site-blue: rgb(88, 182, 233);
 
   background: var(--academic-paper);
   background-image: radial-gradient(ellipse at var(--academic-warm-light), rgba(209, 181, 137, 0.1), transparent 65%),
@@ -145,6 +136,7 @@
   color: #000;
   background: transparent;
   font-family: "Linux Libertine", "Times New Roman", serif;
+  line-height: 1.5;
 
   .academic-atmosphere {
     position: fixed;
@@ -182,11 +174,6 @@
 
     &.academic-page--service {
       --academic-reading-width: 44rem;
-    }
-
-    &::before,
-    &::after {
-      display: none;
     }
 
     p {
@@ -275,23 +262,10 @@
   }
 
   .pub-item:not(:last-child) {
-    border-bottom-color: transparent;
+    border-block-end: 1px solid transparent;
 
     &::after {
       bottom: -1px;
-    }
-  }
-
-  .page__footer {
-    margin-top: 0;
-    background: transparent !important;
-    border-top: 1px solid var(--academic-line);
-    animation: none;
-
-    > footer {
-      width: 100%;
-      max-width: var(--academic-max-width);
-      padding-inline: var(--academic-gutter);
     }
   }
 
@@ -449,6 +423,7 @@
   }
 
   .pub-title-line {
+    display: grid;
     grid-template-columns: var(--publication-badge-width) minmax(0, 1fr);
     align-items: baseline;
     gap: var(--publication-badge-gap);

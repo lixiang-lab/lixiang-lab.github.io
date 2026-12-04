@@ -339,7 +339,7 @@ void main() {
 
 const academicScenes = { about: 0, experience: 1, publications: 2, service: 3 };
 const readingArea = document.getElementById("main");
-const navigation = document.getElementById("site-nav");
+const navigation = document.querySelector(".glass-nav");
 
 function compileOpticsShader(gl, type, source) {
   const shader = gl.createShader(type);
@@ -354,6 +354,7 @@ function compileOpticsShader(gl, type, source) {
 }
 
 function createOpticsPass(canvas) {
+  if (!readingArea || !navigation) return null;
   const gl = canvas.getContext("webgl", {
     alpha: true,
     antialias: false,

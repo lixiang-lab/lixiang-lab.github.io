@@ -9,10 +9,12 @@ const headingButtons = Array.from(document.querySelectorAll("[data-heading-objec
 
 function updateHeadingTheme() {
   const night = isNight();
-  for (const { button, dayLabel, pressed, nightMotion } of headingButtons) {
+  for (const heading of headingButtons) {
+    const { button, dayLabel, pressed, nightMotion } = heading;
+    heading.playback = null;
     button.setAttribute("aria-label", night && button.dataset.nightLabel ? button.dataset.nightLabel : dayLabel);
-    if (nightMotion) {
-      button.removeAttribute("data-night-playing");
+    button.removeAttribute("data-night-playing");
+    if (pressed !== null && nightMotion) {
       if (night) button.removeAttribute("aria-pressed");
       else button.setAttribute("aria-pressed", pressed);
     }
@@ -34,8 +36,9 @@ const lampIgnition = [
   { offset: 1, opacity: 1 },
 ];
 
-function animateHeadingLamp(button, lighting) {
-  button.querySelectorAll(".heading-lamp-light").forEach((layer) => {
+function animateHeadingLamp(button, lighting, night) {
+  const art = night ? ".heading-night-art" : ".heading-object-art:not(.heading-night-art)";
+  button.querySelectorAll(`${art} .heading-lamp-light, .heading-lamp-glow`).forEach((layer) => {
     const brightness = Number(getComputedStyle(layer).opacity);
     layer.getAnimations().forEach((animation) => animation.cancel());
     if (headingMotion.matches) return;
@@ -51,101 +54,103 @@ function animateHeadingLamp(button, lighting) {
   });
 }
 
-for (const heading of headingButtons) {
-  if (heading.pressed === null) continue;
-  const { button, nightMotion } = heading;
-  const earth = nightMotion?.hasAttribute("data-earth-texture");
-  const spinEarth = earth && typeof prepareHeadingEarth === "function" ? prepareHeadingEarth(nightMotion) : null;
-  button.disabled = false;
-  if (nightMotion && !earth) {
-    nightMotion.addEventListener("animationend", (event) => {
-      if (event.target === nightMotion) button.removeAttribute("data-night-playing");
-    });
+const clockDuration = 3330;
+const clockTimeline = [
+  { time: 0, hours: 0, easing: "cubic-bezier(0.68, 0.04, 0.9, 0.6)" },
+  { time: 2350, hours: 3, easing: "linear" },
+  { time: 2940, hours: 6, easing: "cubic-bezier(0.33, 0.66, 0.67, 1)" },
+  { time: clockDuration, hours: 7, easing: "linear" },
+];
+
+function rotateHeadingArt(element, frames, duration) {
+  const transform = getComputedStyle(element).transform;
+  const matrix = new DOMMatrixReadOnly(transform === "none" ? undefined : transform);
+  const angle = Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+  element.getAnimations().forEach((animation) => animation.cancel());
+  element.style.transform = `rotate(${(angle + frames.at(-1).degrees) % 360}deg)`;
+
+  if (!headingMotion.matches) {
+    element.animate(frames.map(({ degrees, ...frame }) => ({
+      ...frame,
+      transform: `rotate(${angle + degrees}deg)`,
+    })), duration);
+  }
+}
+
+function playHeadingClock(button, night) {
+  if (night) {
+    rotateHeadingArt(button.querySelector(".heading-galaxy-rotor"), [
+      { degrees: 0, easing: "cubic-bezier(0.62, 0.025, 0.64, 1)" },
+      { degrees: 1130 },
+    ], 2730);
+    return;
   }
 
-  button.addEventListener("click", () => {
-    if (isNight() && nightMotion) {
-      if (earth) spinEarth?.();
-      else button.setAttribute("data-night-playing", "");
-      return;
+  for (const [selector, degreesPerHour] of [[".heading-clock-hour", 30], [".heading-clock-minute", 360]]) {
+    const frames = clockTimeline.map(({ time, hours, easing }) => ({
+      offset: time / clockDuration,
+      degrees: hours * degreesPerHour,
+      easing,
+    }));
+    rotateHeadingArt(button.querySelector(selector), frames, clockDuration);
+  }
+}
+
+function playHeadingObject(heading) {
+  const { button, nightMotion, spinEarth } = heading;
+  const night = isNight();
+  const object = button.dataset.headingObject;
+  let earthPlayback;
+
+  if (object === "clock") {
+    playHeadingClock(button, night);
+  } else if (night && nightMotion) {
+    if (spinEarth) {
+      earthPlayback = spinEarth();
+    } else {
+      if (button.hasAttribute("data-night-playing")) {
+        button.removeAttribute("data-night-playing");
+        // Flush the CSS animation cancellation before restarting it on a click.
+        nightMotion.getAnimations();
+      }
+      button.setAttribute("data-night-playing", "");
     }
+  } else {
     const pressed = heading.pressed !== "true";
-    if (button.dataset.headingObject === "lamp") animateHeadingLamp(button, pressed);
+    if (object === "lamp") animateHeadingLamp(button, pressed, night);
     heading.pressed = String(pressed);
     button.setAttribute("aria-pressed", heading.pressed);
+  }
+
+  const animations = button.getAnimations({ subtree: true }).filter((animation) => {
+    const { target } = animation.effect;
+    const currentArt = target.matches(".heading-lamp-glow") || Boolean(target.closest(".heading-night-art")) === night;
+    return currentArt && animation.transitionProperty !== "translate" &&
+      Number.isFinite(animation.effect.getComputedTiming().endTime);
+  });
+  const finished = animations.map((animation) => animation.finished);
+  if (earthPlayback) finished.push(earthPlayback);
+
+  const playback = Promise.allSettled(finished);
+  heading.playback = playback;
+  playback.then(() => {
+    if (heading.playback !== playback) return;
+    heading.playback = null;
+    button.removeAttribute("data-night-playing");
   });
 }
 
-const headingClock = document.querySelector('[data-heading-object="clock"]');
-
-if (headingClock) {
-  const timeline = [
-    { time: 0, hours: 0, easing: "cubic-bezier(0.68, 0.04, 0.9, 0.6)" },
-    { time: 2350, hours: 3, easing: "linear" },
-    { time: 2940, hours: 6, easing: "cubic-bezier(0.33, 0.66, 0.67, 1)" },
-    { time: 3330, hours: 7, easing: "linear" },
-  ];
-  const end = timeline.at(-1);
-  const hands = [
-    { element: headingClock.querySelector(".heading-clock-hour"), angle: 0, degreesPerHour: 30 },
-    { element: headingClock.querySelector(".heading-clock-minute"), angle: 0, degreesPerHour: 360 },
-  ];
-  const galaxy = headingClock.querySelector(".heading-galaxy-rotor");
-  let running = false;
-  let spinningGalaxy = false;
-  let galaxyAngle = 0;
-
-  async function spinHeadingGalaxy() {
-    if (spinningGalaxy) return;
-    spinningGalaxy = true;
-    try {
-      if (!headingMotion.matches && galaxy.animate) {
-        const spin = galaxy.animate([
-          { transform: `rotate(${galaxyAngle}deg)` },
-          { transform: `rotate(${galaxyAngle + 1130}deg)` },
-        ], {
-          duration: 2730,
-          easing: "cubic-bezier(0.62, 0.025, 0.64, 1)",
-          fill: "forwards",
-        });
-        await spin.finished;
-        spin.cancel();
-      }
-      galaxyAngle = (galaxyAngle + 50) % 360;
-      galaxy.style.transform = `rotate(${galaxyAngle}deg)`;
-    } finally {
-      spinningGalaxy = false;
-    }
+for (const heading of headingButtons) {
+  const { button, nightMotion } = heading;
+  if (nightMotion?.hasAttribute("data-earth-texture") && typeof prepareHeadingEarth === "function") {
+    heading.spinEarth = prepareHeadingEarth(nightMotion);
   }
+  button.disabled = false;
 
-  headingClock.disabled = false;
-  headingClock.addEventListener("click", async () => {
-    if (isNight() && headingClock.dataset.nightLabel && galaxy) return spinHeadingGalaxy();
-    if (running) return;
-    running = true;
-
-    try {
-      if (!headingMotion.matches) {
-        const animations = hands.map(({ element, angle, degreesPerHour }) =>
-          element.animate(
-            timeline.map(({ time, hours, easing }) => ({
-              offset: time / end.time,
-              transform: `rotate(${angle + hours * degreesPerHour}deg)`,
-              easing,
-            })),
-            { duration: end.time, fill: "forwards" }
-          )
-        );
-        await Promise.all(animations.map((animation) => animation.finished));
-        animations.forEach((animation) => animation.cancel());
-      }
-
-      hands.forEach((hand) => {
-        hand.angle = (hand.angle + end.hours * hand.degreesPerHour) % 360;
-        hand.element.style.transform = `rotate(${hand.angle}deg)`;
-      });
-    } finally {
-      running = false;
+  button.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse" && !event.buttons && !headingMotion.matches && !heading.playback) {
+      playHeadingObject(heading);
     }
   });
+  button.addEventListener("click", () => playHeadingObject(heading));
 }

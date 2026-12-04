@@ -145,7 +145,7 @@
 
     li {
       display: grid;
-      grid-template-columns: 0.5rem 3.2rem 0.9em minmax(0, 1fr);
+      grid-template-columns: 0.5rem 3.4rem 0.9em minmax(0, 1fr);
       align-items: baseline;
       gap: 0.34rem;
       padding-block: 0.34rem;
@@ -236,7 +236,7 @@
 
   @media (max-width: 510px) {
     .about-news li {
-      grid-template-columns: 0.45rem 2.75rem 0.9em minmax(0, 1fr);
+      grid-template-columns: 0.45rem 3.15rem 0.9em minmax(0, 1fr);
       gap: 0.3rem;
     }
   }

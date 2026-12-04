@@ -1,6 +1,6 @@
-{% include base_path %}
-
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6f5f1">
 {% assign icon_version = site.time | date: '%s' %}
 <link rel="icon" href="{{ '/images/lx-icon-16.png' | relative_url }}?v={{ icon_version }}" type="image/png" sizes="16x16">
 <link rel="icon" href="{{ '/images/lx-icon-32.png' | relative_url }}?v={{ icon_version }}" type="image/png" sizes="32x32">
@@ -9,34 +9,19 @@
 <link rel="manifest" href="{{ '/images/manifest.json' | relative_url }}">
 
 {% include seo.html %}
-<meta name="description" content="{{ site.description | escape }}">
 
-<link href="{% if site.atom_feed.path %}{{ site.atom_feed.path }}{% else %}{{ base_path }}/feed.xml{% endif %}" type="application/atom+xml" rel="alternate" title="{{ site.title }} Feed">
+<link href="{{ '/feed.xml' | relative_url }}" type="application/atom+xml" rel="alternate" title="{{ site.title }} Feed">
 
-<!-- http://t.co/dKP3o1e -->
-<meta name="HandheldFriendly" content="True">
-<meta name="MobileOptimized" content="320">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="hpyM3qqbuimpvoNFC5jj1PZUTo7lMTphrRSDs3hRR_I" />
 
-{% if academic_document %}
 <style>
   @view-transition { navigation: auto; }
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*) { animation: none; }
   }
 </style>
-{% endif %}
 
 <script>
-  document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
-  {% if academic_document %}
-    try {
-      if (localStorage.getItem('academic-theme') === 'night') {
-        document.documentElement.dataset.academicTheme = 'night';
-      }
-    } catch {}
-
     (() => {
       const root = document.documentElement;
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -48,8 +33,19 @@
       ];
       const previous = new URL(document.referrer || location.href);
       const navigation = performance.getEntriesByType('navigation')[0];
-      if (previous.origin === location.origin && previous.pathname !== location.pathname &&
-          modules.includes(previous.pathname) && navigation?.type !== 'reload') {
+      const fromModule = document.referrer && previous.origin === location.origin && modules.includes(previous.pathname);
+      const resumeVisit = fromModule || navigation?.type === 'reload' || navigation?.type === 'back_forward';
+
+      try {
+        if (resumeVisit && sessionStorage.getItem('academic-theme') === 'night') {
+          root.dataset.academicTheme = 'night';
+          document.querySelector('meta[name="theme-color"]').content = '#080a11';
+        } else if (!resumeVisit) {
+          sessionStorage.removeItem('academic-theme');
+        }
+      } catch {}
+
+      if (fromModule && previous.pathname !== location.pathname && navigation?.type !== 'reload') {
         root.dataset.academicModuleEntry = 'fallback';
       }
 
@@ -70,15 +66,8 @@
       window.addEventListener('pageswap', prepareModuleTransition);
       window.addEventListener('pagereveal', prepareModuleTransition);
     })();
-  {% endif %}
 </script>
 
-<!-- ✅ Ionicons Script -->
 <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
-
-<!-- For all browsers -->
-<link rel="stylesheet" href="{{ base_path }}/assets/css/main.css?v={{ site.time | date: '%s' }}">
-
-<meta http-equiv="cleartype" content="on">
+<link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <meta name="keywords" content="南京大学电子科学与工程学院李翔, 东京科学大学情报理工学院李翔">
