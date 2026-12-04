@@ -23,7 +23,13 @@ layout: compress
     {% include browser-upgrade.html %}
     {% include masthead.html %}
 
-    {{ content }}
+    {% if academic_document %}
+      <div class="academic-module-content">
+        {{ content }}
+      </div>
+    {% else %}
+      {{ content }}
+    {% endif %}
 
     {% capture footer_content %}
       {% include footer/custom.html %}

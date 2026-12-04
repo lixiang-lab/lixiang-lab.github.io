@@ -19,6 +19,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="hpyM3qqbuimpvoNFC5jj1PZUTo7lMTphrRSDs3hRR_I" />
 
+{% if academic_document %}
+<style>
+  @view-transition { navigation: auto; }
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*) { animation: none; }
+  }
+</style>
+{% endif %}
+
 <script>
   document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
   {% if academic_document %}
@@ -27,6 +36,40 @@
         document.documentElement.dataset.academicTheme = 'night';
       }
     } catch {}
+
+    (() => {
+      const root = document.documentElement;
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const modules = [
+        {{ '/' | relative_url | jsonify }},
+        {% for link in site.data.navigation.main %}
+          {{ link.url | relative_url | jsonify }},
+        {% endfor %}
+      ];
+      const previous = new URL(document.referrer || location.href);
+      const navigation = performance.getEntriesByType('navigation')[0];
+      if (previous.origin === location.origin && previous.pathname !== location.pathname &&
+          modules.includes(previous.pathname) && navigation?.type !== 'reload') {
+        root.dataset.academicModuleEntry = 'fallback';
+      }
+
+      function prepareModuleTransition(event) {
+        const transition = event.viewTransition;
+        if (!transition) return;
+        if (reduceMotion.matches) {
+          transition.skipTransition();
+          return;
+        }
+        if (event.type === 'pagereveal') root.dataset.academicModuleEntry = 'native';
+        root.setAttribute('data-academic-module-transition', '');
+        const cleanup = () => root.removeAttribute('data-academic-module-transition');
+        transition.ready.catch(() => {});
+        transition.finished.then(cleanup, cleanup);
+      }
+
+      window.addEventListener('pageswap', prepareModuleTransition);
+      window.addEventListener('pagereveal', prepareModuleTransition);
+    })();
   {% endif %}
 </script>
 

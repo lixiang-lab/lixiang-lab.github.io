@@ -26,6 +26,81 @@
   }
 }
 
+@keyframes academic-module-enter {
+  from {
+    opacity: 0.68;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes academic-module-exit {
+  to {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes academic-module-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .academic-document[data-academic-module-entry] {
+    --academic-float-name: none;
+  }
+
+  .academic-document[data-academic-module-entry="fallback"] .academic-layout #main {
+    animation: academic-module-enter 280ms cubic-bezier(0.22, 0.61, 0.35, 1) both;
+  }
+
+  .academic-document[data-academic-module-transition] .masthead--glass {
+    view-transition-name: academic-module-navigation;
+  }
+
+  .academic-document[data-academic-module-transition] .academic-module-content {
+    view-transition-name: academic-module-content;
+  }
+
+  .academic-document[data-academic-module-transition]::view-transition {
+    pointer-events: none;
+  }
+
+  .academic-document[data-academic-module-transition]::view-transition-group(root),
+  .academic-document[data-academic-module-transition]::view-transition-old(root),
+  .academic-document[data-academic-module-transition]::view-transition-new(root),
+  .academic-document[data-academic-module-transition]::view-transition-group(academic-module-content) {
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1);
+  }
+
+  .academic-document[data-academic-module-transition]::view-transition-old(academic-module-content) {
+    animation: academic-module-exit 120ms ease-out both;
+    mix-blend-mode: normal;
+  }
+
+  .academic-document[data-academic-module-transition]::view-transition-new(academic-module-content) {
+    animation: academic-module-reveal 230ms cubic-bezier(0.24, 0.66, 0.3, 1) 70ms both;
+    mix-blend-mode: normal;
+  }
+
+  .academic-document[data-academic-module-transition]::view-transition-group(academic-module-navigation),
+  .academic-document[data-academic-module-transition]::view-transition-new(academic-module-navigation) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  .academic-document[data-academic-module-transition]::view-transition-old(academic-module-navigation) {
+    display: none;
+  }
+}
+
 .academic-document {
   --academic-paper: #f6f5f1;
   --academic-warm-light: 92% 0%;
@@ -237,7 +312,7 @@
     .service-list li,
     .pub-item,
     .pub-item:not(:last-child)::after {
-      animation: academic-float-in 740ms cubic-bezier(0.28, 0.1, 0.26, 1) backwards;
+      animation: var(--academic-float-name, academic-float-in) 740ms cubic-bezier(0.28, 0.1, 0.26, 1) backwards;
     }
 
     .about-identity,
