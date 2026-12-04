@@ -1,4 +1,30 @@
 const headingMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const isNight = () => document.documentElement.dataset.academicTheme === "night";
+const headingButtons = Array.from(document.querySelectorAll("[data-heading-object]"), (button) => ({
+  button,
+  dayLabel: button.getAttribute("aria-label"),
+  pressed: button.getAttribute("aria-pressed"),
+  nightMotion: button.querySelector("[data-night-motion]"),
+}));
+
+function updateHeadingTheme() {
+  const night = isNight();
+  for (const { button, dayLabel, pressed, nightMotion } of headingButtons) {
+    button.setAttribute("aria-label", night && button.dataset.nightLabel ? button.dataset.nightLabel : dayLabel);
+    if (nightMotion) {
+      button.removeAttribute("data-night-playing");
+      if (night) button.removeAttribute("aria-pressed");
+      else button.setAttribute("aria-pressed", pressed);
+    }
+    if (button.dataset.nightCredit) {
+      if (night) button.title = button.dataset.nightCredit;
+      else button.removeAttribute("title");
+    }
+  }
+}
+
+updateHeadingTheme();
+document.addEventListener("academic-theme-change", updateHeadingTheme);
 
 const lampIgnition = [
   { offset: 0.14, opacity: 0.42, easing: "ease-out" },
@@ -25,14 +51,30 @@ function animateHeadingLamp(button, lighting) {
   });
 }
 
-document.querySelectorAll("[data-heading-object][aria-pressed]").forEach((button) => {
+for (const heading of headingButtons) {
+  if (heading.pressed === null) continue;
+  const { button, nightMotion } = heading;
+  const earth = nightMotion?.hasAttribute("data-earth-texture");
+  const spinEarth = earth && typeof prepareHeadingEarth === "function" ? prepareHeadingEarth(nightMotion) : null;
   button.disabled = false;
+  if (nightMotion && !earth) {
+    nightMotion.addEventListener("animationend", (event) => {
+      if (event.target === nightMotion) button.removeAttribute("data-night-playing");
+    });
+  }
+
   button.addEventListener("click", () => {
-    const pressed = button.getAttribute("aria-pressed") !== "true";
+    if (isNight() && nightMotion) {
+      if (earth) spinEarth?.();
+      else button.setAttribute("data-night-playing", "");
+      return;
+    }
+    const pressed = heading.pressed !== "true";
     if (button.dataset.headingObject === "lamp") animateHeadingLamp(button, pressed);
-    button.setAttribute("aria-pressed", String(pressed));
+    heading.pressed = String(pressed);
+    button.setAttribute("aria-pressed", heading.pressed);
   });
-});
+}
 
 const headingClock = document.querySelector('[data-heading-object="clock"]');
 
@@ -48,10 +90,37 @@ if (headingClock) {
     { element: headingClock.querySelector(".heading-clock-hour"), angle: 0, degreesPerHour: 30 },
     { element: headingClock.querySelector(".heading-clock-minute"), angle: 0, degreesPerHour: 360 },
   ];
+  const galaxy = headingClock.querySelector(".heading-galaxy-rotor");
   let running = false;
+  let spinningGalaxy = false;
+  let galaxyAngle = 0;
+
+  async function spinHeadingGalaxy() {
+    if (spinningGalaxy) return;
+    spinningGalaxy = true;
+    try {
+      if (!headingMotion.matches && galaxy.animate) {
+        const spin = galaxy.animate([
+          { transform: `rotate(${galaxyAngle}deg)` },
+          { transform: `rotate(${galaxyAngle + 1130}deg)` },
+        ], {
+          duration: 2730,
+          easing: "cubic-bezier(0.62, 0.025, 0.64, 1)",
+          fill: "forwards",
+        });
+        await spin.finished;
+        spin.cancel();
+      }
+      galaxyAngle = (galaxyAngle + 50) % 360;
+      galaxy.style.transform = `rotate(${galaxyAngle}deg)`;
+    } finally {
+      spinningGalaxy = false;
+    }
+  }
 
   headingClock.disabled = false;
   headingClock.addEventListener("click", async () => {
+    if (isNight() && headingClock.dataset.nightLabel && galaxy) return spinHeadingGalaxy();
     if (running) return;
     running = true;
 

@@ -1,4 +1,12 @@
-<button class="heading-object heading-object--{{ include.object }}" type="button" data-heading-object="{{ include.object }}" aria-label="{{ include.label | escape }}"{% if include.toggle %} aria-pressed="false"{% endif %} disabled>
+{% case include.object %}
+  {% when "lamp" %}{% assign night_label = "Light the star" %}
+  {% when "newspaper" %}{% assign night_label = "Watch the comet descend" %}
+  {% when "book" %}{% assign night_label = "Spin the Earth" %}
+  {% when "clock" %}{% assign night_label = "Spin the Milky Way" %}
+  {% when "seal" %}{% assign night_label = "Send a deep-space signal" %}
+  {% else %}{% assign night_label = include.label %}
+{% endcase %}
+<button class="heading-object heading-object--{{ include.object }}" type="button" data-heading-object="{{ include.object }}" aria-label="{{ include.label | escape }}" data-night-label="{{ night_label | escape }}"{% if include.object == "clock" %} data-night-credit="Milky Way concept · NASA/JPL-Caltech/R. Hurt"{% elsif include.object == "book" %} data-night-credit="Blue Marble and cloud composite · NASA/GSFC"{% endif %}{% if include.toggle %} aria-pressed="false"{% endif %} disabled>
   {% case include.object %}
     {% when "lamp" %}
       <span class="heading-lamp-glow heading-lamp-light" aria-hidden="true"></span>
@@ -75,80 +83,82 @@
         </span>
       </span>
     {% when "clock" %}
-      <svg class="heading-object-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <svg class="heading-object-art heading-clock-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="heading-clock-metal" x1="0" y1="0" x2="1" y2="1">
-            <stop stop-color="#8d7a5b"/>
-            <stop offset=".25" stop-color="#efe0bd"/>
-            <stop offset=".53" stop-color="#ab9571"/>
-            <stop offset=".76" stop-color="#75664e"/>
-            <stop offset="1" stop-color="#c5ae85"/>
+            <stop stop-color="#75838f"/>
+            <stop offset=".23" stop-color="#f5f8fa"/>
+            <stop offset=".48" stop-color="#b4c0c9"/>
+            <stop offset=".73" stop-color="#788995"/>
+            <stop offset="1" stop-color="#dfe7eb"/>
           </linearGradient>
           <radialGradient id="heading-clock-face" cx="34%" cy="24%" r="82%">
-            <stop stop-color="#fffdf5"/>
-            <stop offset=".83" stop-color="#efe7d6"/>
-            <stop offset="1" stop-color="#cbbda3"/>
+            <stop stop-color="#fffefa"/>
+            <stop offset=".79" stop-color="#f1f3f2"/>
+            <stop offset="1" stop-color="#cdd7de"/>
           </radialGradient>
           <linearGradient id="heading-clock-glass" x1="0" y1="0" x2="0" y2="1">
             <stop stop-color="#fff" stop-opacity=".7"/>
             <stop offset="1" stop-color="#fff" stop-opacity="0"/>
           </linearGradient>
         </defs>
-        <circle cx="24" cy="26" r="18" fill="#514530" opacity=".2"/>
-        <circle cx="24" cy="24" r="18.3" fill="url(#heading-clock-metal)" stroke="#746247" stroke-width=".65"/>
-        <circle cx="24" cy="24" r="15.5" fill="url(#heading-clock-face)" stroke="#827257" stroke-width="1"/>
-        <path d="M24 11.6v2.6m0 19.6v2.6M11.6 24h2.6m19.6 0h2.6" stroke="#544938" stroke-width="1" stroke-linecap="round"/>
-        <path d="m18.1 13.8.9 1.6m10-1.6-.9 1.6m6.2 2.7-1.6.9m1.6 10-1.6-.9M30 34.2l-.9-1.6m-10.1 0-.9 1.6m-2.7-6.2-1.6.9m1.6-9.9-1.6-.9" fill="none" stroke="#6d6252" stroke-width=".65" stroke-linecap="round"/>
-        <path class="heading-clock-hour" d="m24 24-5.8-3.3" stroke="#343b3d" stroke-width="1.65" stroke-linecap="round"/>
-        <path class="heading-clock-minute" d="m24 24 7.9-4.6" stroke="#343b3d" stroke-width="1.2" stroke-linecap="round"/>
-        <circle cx="24" cy="24" r="1.65" fill="#8e603b" stroke="#f6e7c9" stroke-width=".55"/>
+        <circle cx="24" cy="26" r="18" fill="#465461" opacity=".18"/>
+        <circle cx="24" cy="24" r="18.3" fill="url(#heading-clock-metal)" stroke="#71808b" stroke-width=".65"/>
+        <circle cx="24" cy="24" r="17.5" fill="none" stroke="url(#heading-clock-glass)" stroke-width=".6"/>
+        <circle cx="24" cy="24" r="15.5" fill="url(#heading-clock-face)" stroke="#8797a2" stroke-width=".8"/>
+        <path d="M24 11.6v2.6m0 19.6v2.6M11.6 24h2.6m19.6 0h2.6" stroke="#4d5d6a" stroke-width="1" stroke-linecap="round"/>
+        <path d="m18.1 13.8.9 1.6m10-1.6-.9 1.6m6.2 2.7-1.6.9m1.6 10-1.6-.9M30 34.2l-.9-1.6m-10.1 0-.9 1.6m-2.7-6.2-1.6.9m1.6-9.9-1.6-.9" fill="none" stroke="#647580" stroke-width=".65" stroke-linecap="round"/>
+        <path class="heading-clock-hour" d="m24 24-5.8-3.3" stroke="#334754" stroke-width="1.65" stroke-linecap="round"/>
+        <path class="heading-clock-minute" d="m24 24 7.9-4.6" stroke="#334754" stroke-width="1.2" stroke-linecap="round"/>
+        <circle cx="24" cy="24" r="1.65" fill="#697e8e" stroke="#edf3f5" stroke-width=".55"/>
         <path d="M11 20a13.5 13.5 0 0 1 26-1.1c-7.6-1.4-18 .4-26 1.1Z" fill="url(#heading-clock-glass)"/>
       </svg>
     {% when "seal" %}
       <svg class="heading-object-art" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="heading-seal-paper" x2="1" y2="1">
-            <stop stop-color="#fffdf3"/>
-            <stop offset="1" stop-color="#dfcfb0"/>
+            <stop stop-color="#fffdf7"/>
+            <stop offset="1" stop-color="#e3e7e7"/>
           </linearGradient>
-          <linearGradient id="heading-seal-wood">
-            <stop stop-color="#674837"/>
-            <stop offset=".3" stop-color="#a57c55"/>
-            <stop offset=".51" stop-color="#896247"/>
-            <stop offset="1" stop-color="#583d2e"/>
+          <linearGradient id="heading-seal-handle">
+            <stop stop-color="#556770"/>
+            <stop offset=".3" stop-color="#a1afb5"/>
+            <stop offset=".51" stop-color="#7b8c94"/>
+            <stop offset="1" stop-color="#4a5a63"/>
           </linearGradient>
-          <linearGradient id="heading-seal-brass">
-            <stop stop-color="#8e704c"/>
-            <stop offset=".31" stop-color="#e1c593"/>
-            <stop offset=".56" stop-color="#b99764"/>
-            <stop offset="1" stop-color="#745535"/>
+          <linearGradient id="heading-seal-metal">
+            <stop stop-color="#818f96"/>
+            <stop offset=".31" stop-color="#edf3f4"/>
+            <stop offset=".56" stop-color="#b6c4c9"/>
+            <stop offset="1" stop-color="#6a7b84"/>
           </linearGradient>
           <radialGradient id="heading-seal-wax" cx="32%" cy="26%" r="76%">
-            <stop stop-color="#c39372"/>
-            <stop offset=".67" stop-color="#a96e52"/>
-            <stop offset="1" stop-color="#84553f"/>
+            <stop stop-color="#a6b9c4"/>
+            <stop offset=".67" stop-color="#79909c"/>
+            <stop offset="1" stop-color="#586f7d"/>
           </radialGradient>
         </defs>
         <g transform="rotate(-10 20 28)">
-          <path d="M9 12h17l6 6v23H9Z" fill="url(#heading-seal-paper)" stroke="#b5a388" stroke-width=".7"/>
-          <path d="M11 14h14l5 5v20" fill="none" stroke="#fff9e7" stroke-width=".8"/>
-          <path d="M26 12v6h6" fill="#ded1b6" stroke="#b5a388" stroke-width=".6" stroke-linejoin="round"/>
-          <path d="M13 19h8m-8 3.3h14m-14 3.2h12m-12 11.8h4" fill="none" stroke="#89785e" stroke-width=".7" stroke-linecap="round"/>
+          <path d="M9 12h17l6 6v23H9Z" fill="url(#heading-seal-paper)" stroke="#a4afb1" stroke-width=".7"/>
+          <path d="M11 14h14l5 5v20" fill="none" stroke="#fffef9" stroke-width=".8"/>
+          <path d="M26 12v6h6" fill="#dce3e3" stroke="#a4afb1" stroke-width=".6" stroke-linejoin="round"/>
+          <path d="M13 19h8m-8 3.3h14m-14 3.2h12m-12 11.8h4" fill="none" stroke="#819098" stroke-width=".7" stroke-linecap="round"/>
           <g class="heading-seal-impression">
-            <path d="M20 28.1c1.5-.9 2.7-.6 3.9.1 1.9-.4 3.3 1.1 3.2 2.9 1.4 1.5.9 3.3-.6 4.2-.2 2-2.6 2.7-4 1.9-1.5.8-3.4.5-4.2-1.1-1.9-.2-2.8-2.1-1.9-3.5-.5-1.7.8-3.4 2.5-3.4Z" fill="url(#heading-seal-wax)" stroke="#875940" stroke-width=".52"/>
-            <ellipse cx="21.9" cy="32.8" rx="3.65" ry="3.4" fill="none" stroke="#784731" stroke-width=".59"/>
-            <path d="m20.1 32.8 1.2 1.2 2.4-2.5" fill="none" stroke="#f1cc9e" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M20 28.1c1.5-.9 2.7-.6 3.9.1 1.9-.4 3.3 1.1 3.2 2.9 1.4 1.5.9 3.3-.6 4.2-.2 2-2.6 2.7-4 1.9-1.5.8-3.4.5-4.2-1.1-1.9-.2-2.8-2.1-1.9-3.5-.5-1.7.8-3.4 2.5-3.4Z" fill="url(#heading-seal-wax)" stroke="#536b77" stroke-width=".52"/>
+            <ellipse cx="21.9" cy="32.8" rx="3.65" ry="3.4" fill="none" stroke="#536b77" stroke-width=".59"/>
+            <path d="m20.1 32.8 1.2 1.2 2.4-2.5" fill="none" stroke="#edf5f6" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round"/>
           </g>
         </g>
         <g class="heading-seal-stamp">
           <g transform="rotate(12 34 20)">
-            <ellipse cx="34" cy="29.7" rx="7.6" ry="2" fill="#6b5035" opacity=".2"/>
-            <path d="M26.5 25.6c0-1.5 3.4-2.6 7.5-2.6s7.5 1.1 7.5 2.6v2.1c0 1.5-3.4 2.7-7.5 2.7s-7.5-1.2-7.5-2.7Z" fill="url(#heading-seal-brass)" stroke="#735437" stroke-width=".7"/>
-            <ellipse cx="34" cy="25.4" rx="7.4" ry="2.5" fill="#c4a371" stroke="#997951" stroke-width=".65"/>
-            <path d="M30.4 24.6c1.3-2.4 1.6-5.7.3-8.3-1.3-2.5-2.5-3.7-2.5-5.8 0-2.8 2.3-5 5.8-5s5.8 2.2 5.8 5c0 2.1-1.2 3.3-2.5 5.8-1.2 2.6-1 5.9.3 8.3-.6 1-6.6 1-7.2 0Z" fill="url(#heading-seal-wood)" stroke="#60432f" stroke-width=".65"/>
-            <path d="M30 10.5c.2-1.5 1.5-2.8 3.4-3.1" fill="none" stroke="#dcb38a" stroke-width=".85" stroke-linecap="round"/>
+            <ellipse cx="34" cy="29.7" rx="7.6" ry="2" fill="#4d5c63" opacity=".2"/>
+            <path d="M26.5 25.6c0-1.5 3.4-2.6 7.5-2.6s7.5 1.1 7.5 2.6v2.1c0 1.5-3.4 2.7-7.5 2.7s-7.5-1.2-7.5-2.7Z" fill="url(#heading-seal-metal)" stroke="#667982" stroke-width=".7"/>
+            <ellipse cx="34" cy="25.4" rx="7.4" ry="2.5" fill="#bdcacf" stroke="#7e9099" stroke-width=".65"/>
+            <path d="M30.4 24.6c1.3-2.4 1.6-5.7.3-8.3-1.3-2.5-2.5-3.7-2.5-5.8 0-2.8 2.3-5 5.8-5s5.8 2.2 5.8 5c0 2.1-1.2 3.3-2.5 5.8-1.2 2.6-1 5.9.3 8.3-.6 1-6.6 1-7.2 0Z" fill="url(#heading-seal-handle)" stroke="#51636d" stroke-width=".65"/>
+            <path d="M30 10.5c.2-1.5 1.5-2.8 3.4-3.1" fill="none" stroke="#dce7e9" stroke-width=".85" stroke-linecap="round"/>
           </g>
         </g>
       </svg>
   {% endcase %}
+  {% include heading-night-art.html object=include.object %}
 </button>

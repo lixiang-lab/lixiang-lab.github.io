@@ -18,6 +18,7 @@ uniform vec2 uPointer;
 uniform float uTime;
 uniform float uScroll;
 uniform int uScene;
+uniform bool uNight;
 uniform vec2 uReadingEdges;
 uniform vec4 uNavigation;
 
@@ -247,11 +248,91 @@ vec3 pageMargins(vec2 pixels, vec3 color) {
   return publicationFolds(pixels, color, margin);
 }
 
+float nebulaNoise(vec2 point) {
+  vec2 cell = floor(point);
+  vec2 weight = fract(point);
+  weight = weight * weight * (3.0 - 2.0 * weight);
+  return mix(mix(grain(cell), grain(cell + vec2(1.0, 0.0)), weight.x),
+    mix(grain(cell + vec2(0.0, 1.0)), grain(cell + vec2(1.0)), weight.x), weight.y);
+}
+
+// Slow parallax and a wider circle of confusion separate the distant stars from the foreground.
+float nightStars(vec2 pixels, vec2 pointer, float depth) {
+  float spacing = mix(34.0, 100.0, depth);
+  vec2 coords = (pixels + pointer * mix(4.0, 20.0, depth)
+    + vec2(-1.8, 0.93) * uTime * depth) / spacing;
+  vec2 tile = floor(coords) + depth * 97.3;
+  float seed = grain(tile + 23.7);
+  if (seed < 0.42) return 0.0;
+
+  vec2 jitter = vec2(grain(tile + 32.2), grain(tile + 61.1));
+  vec2 delta = (fract(coords) - (0.13 + 0.74 * jitter)) * spacing;
+  float size = mix(1.15, 1.75, depth) + 0.65 * smoothstep(0.7, 1.0, seed);
+  float distance = length(delta);
+  float core = bell(distance / size);
+  float halo = bell(distance / (size * mix(1.35, 3.2, depth)));
+  float flicker = 0.85 + 0.15 * sin(seed * 583.0 + uTime * 0.55);
+  return (core + halo * depth * 0.15) * mix(0.33, 1.0, seed) * flicker;
+}
+
+vec3 nightSky(vec2 screen, vec2 pixels) {
+  vec2 pointer = uPointer - vec2(0.72, 0.20);
+  vec2 center = vec2(0.75, 0.37);
+  vec3 cloud = vec3(0.19, 0.27, 0.52);
+  vec3 haze = vec3(0.34, 0.21, 0.45);
+  float slope = 0.53;
+  if (uScene == 1) {
+    center = vec2(0.22, 0.40);
+    cloud = vec3(0.16, 0.32, 0.47);
+    haze = vec3(0.27, 0.21, 0.46);
+    slope = -0.72;
+  } else if (uScene == 2) {
+    center = vec2(0.86, 0.47);
+    cloud = vec3(0.19, 0.29, 0.47);
+    haze = vec3(0.31, 0.20, 0.40);
+    slope = -0.42;
+  } else if (uScene == 3) {
+    center = vec2(0.81, 0.36);
+    cloud = vec3(0.16, 0.34, 0.41);
+    haze = vec3(0.22, 0.26, 0.45);
+    slope = 0.79;
+  }
+
+  vec2 point = (pixels - uBox.zw * center) / uBox.w - pointer * 0.032;
+  float tide = 0.027 * uTime;
+  float grainCloud = nebulaNoise(point * 5.4 + vec2(tide, 7.8));
+  float wisps = nebulaNoise(point * 13.1 + vec2(grainCloud * 3.4, tide));
+  float across = point.y + point.x * slope + (grainCloud - 0.5) * 0.17;
+  float extent = bell(point.x / 0.78);
+  float veil = bell((across + 0.05) / 0.33) * extent;
+  float lane = bell((across - 0.04 * (wisps - 0.5)) / 0.12) * extent;
+  float laneShadow = 1.0 - 0.68 * bell((across + (wisps - 0.5) * 0.10 - 0.035) / 0.026);
+  float fromInk = max(uReadingEdges.x - screen.x, screen.x - uReadingEdges.y);
+  float margins = smoothstep(-90.0, 60.0, fromInk);
+  float header = 1.0 - smoothstep(55.0, 170.0, screen.y);
+  float clarity = mix(0.4, 1.0, max(margins, header * 0.78));
+
+  vec3 color = vec3(8.0, 10.0, 17.0) / 255.0;
+  color += veil * haze * (0.10 + grainCloud * 0.13);
+  color += lane * laneShadow * cloud * (0.11 + 0.27 * wisps) * mix(0.65, 1.0, margins);
+  float far = nightStars(pixels, pointer, 0.15);
+  float near = nightStars(pixels + vec2(21.0, 9.0), pointer, 0.86);
+  color += vec3(0.52, 0.63, 0.87) * far * clarity * (0.17 + lane * 0.18);
+  color += vec3(0.70, 0.79, 1.0) * near * clarity * 0.56;
+  return color;
+}
+
 void main() {
   vec2 screen = vLocal * uBox.zw + uBox.xy;
   vec2 transmitted = throughNavigation(screen);
+  float fade = 1.0 - smoothstep(0.67, 1.0, vLocal.y);
+  if (uNight) {
+    float scrollFade = 1.0 - smoothstep(75.0, 900.0, uScroll) * 0.24;
+    gl_FragColor = vec4(nightSky(screen, transmitted), fade * scrollFade * 0.97);
+    return;
+  }
   vec3 color = ambientDepth(transmitted, environment(transmitted));
-  float disappearance = (1.0 - smoothstep(0.67, 1.0, vLocal.y)) * (1.0 - smoothstep(75.0, 740.0, uScroll));
+  float disappearance = fade * (1.0 - smoothstep(75.0, 740.0, uScroll));
   gl_FragColor = vec4(pageMargins(screen, color), disappearance * 0.95);
 }
 `;
@@ -308,6 +389,7 @@ function createOpticsPass(canvas) {
   const pointerUniform = gl.getUniformLocation(program, "uPointer");
   const timeUniform = gl.getUniformLocation(program, "uTime");
   const scrollUniform = gl.getUniformLocation(program, "uScroll");
+  const nightUniform = gl.getUniformLocation(program, "uNight");
   const readingEdgesUniform = gl.getUniformLocation(program, "uReadingEdges");
   const navigationUniform = gl.getUniformLocation(program, "uNavigation");
   gl.uniform1i(gl.getUniformLocation(program, "uScene"), academicScenes[document.documentElement.dataset.academicScene] ?? 0);
@@ -343,10 +425,11 @@ function createOpticsPass(canvas) {
   return {
     canvas,
     resize,
-    draw(time, pointer, viewport, scrollY) {
+    draw(time, pointer, viewport, scrollY, night) {
       if (lost || !box?.width || !box.height) return;
       gl.uniform1f(timeUniform, time);
       gl.uniform1f(scrollUniform, scrollY);
+      gl.uniform1i(nightUniform, night ? 1 : 0);
       gl.uniform2f(pointerUniform, pointer.x, pointer.y);
       gl.uniform2f(viewportUniform, viewport.width, viewport.height);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -370,7 +453,8 @@ if (opticsPasses.length) {
   const viewport = { width: 1, height: 1 };
   const target = { x: 0.72, y: 0.20 };
   const pointer = { ...target };
-  const start = performance.now();
+  let start = performance.now();
+  let night = document.documentElement.dataset.academicTheme === "night";
   const settleTime = 3.8;
   let lastPaint = -Infinity;
   let frame = 0;
@@ -390,7 +474,7 @@ if (opticsPasses.length) {
     const intro = Math.min((now - start) / (1000 * settleTime), 1);
     const time = settleTime * (still.matches ? 1 : intro * (2 - intro));
     lastPaint = now;
-    for (const pass of opticsPasses) pass.draw(time, pointer, viewport, window.scrollY);
+    for (const pass of opticsPasses) pass.draw(time, pointer, viewport, window.scrollY, night);
     const pointerMoving = Math.abs(pointer.x - target.x) + Math.abs(pointer.y - target.y) > 0.001;
     if (!still.matches && (intro < 1 || pointerMoving)) scheduleOptics();
   }
@@ -409,6 +493,12 @@ if (opticsPasses.length) {
   window.addEventListener("resize", resizeOptics, { passive: true });
   window.addEventListener("scroll", scheduleOptics, { passive: true });
   document.addEventListener("visibilitychange", scheduleOptics);
+  document.addEventListener("academic-theme-change", () => {
+    night = document.documentElement.dataset.academicTheme === "night";
+    start = performance.now();
+    if (frame) window.cancelAnimationFrame(frame);
+    drawOptics(start);
+  });
   function resetOpticsPointer() {
     target.x = 0.72;
     target.y = 0.20;

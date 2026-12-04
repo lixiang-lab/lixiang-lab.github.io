@@ -169,7 +169,7 @@
     width: 1em;
     height: 1em;
     margin-inline-end: 0.14em;
-    color: #ac9b85;
+    color: #828b92;
     font-size: 0.8em;
     vertical-align: -0.08em;
   }
@@ -355,6 +355,11 @@
     &--nanjing img {
       transform: scale(1.1);
     }
+  }
+
+  .institution-logo-filters {
+    position: absolute;
+    pointer-events: none;
   }
 
   .pub-list {

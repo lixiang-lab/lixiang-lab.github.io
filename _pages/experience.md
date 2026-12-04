@@ -6,6 +6,16 @@ heading_object_label: "Fast-forward the clock"
 permalink: /experience/
 ---
 
+<svg class="institution-logo-filters" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="institution-logo-silver" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values="0 0 0 0 .84
+                                        0 0 0 0 .88
+                                        0 0 0 0 .95
+                                        -.2126 -.7152 -.0722 0 1"/>
+    <feComposite in2="SourceAlpha" operator="in"/>
+  </filter>
+</svg>
+
 <section class="academic-section" aria-labelledby="education">
   <h2 id="education"><ion-icon class="academic-heading-icon" name="school-outline" aria-hidden="true"></ion-icon> <span class="academic-heading-text">Education</span></h2>
   <ul class="academic-list" role="list">

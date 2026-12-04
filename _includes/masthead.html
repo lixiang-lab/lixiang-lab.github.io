@@ -7,6 +7,20 @@
 
 <div class="masthead{% if glass_navigation %} masthead--glass{% endif %}">
   <div class="masthead__inner-wrap">
+    {% if glass_navigation %}
+      <button class="theme-switch glass-option glass-control" data-academic-theme-switch
+              type="button" aria-label="Switch to night mode" title="Switch to night mode" hidden>
+        <svg viewBox="0 0 24 24" class="theme-switch-moon" aria-hidden="true">
+          <path d="M20.8 14.3A8.8 8.8 0 0 1 9.7 3.2a8.9 8.9 0 1 0 11.1 11.1Z"/>
+          <path d="M17.2 4.2v4.6m-2.3-2.3h4.6"/>
+        </svg>
+        <svg viewBox="0 0 24 24" class="theme-switch-sun" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2.5v2m0 15v2m9.5-9.5h-2m-15 0h-2M18.7 5.3l-1.4 1.4m-10.6 10.6-1.4 1.4m13.4 0-1.4-1.4M6.7 6.7 5.3 5.3"/>
+        </svg>
+        <span class="theme-switch-label" aria-hidden="true">Night</span>
+      </button>
+    {% endif %}
     <div class="masthead__menu">
       <nav id="site-nav" class="greedy-nav" aria-label="Primary navigation">
         <button type="button" aria-label="More navigation links"{% if glass_navigation %} class="hidden"{% endif %}><div class="navicon"></div></button>
@@ -24,13 +38,6 @@
               <a href="{{ domain }}{{ link.url }}"{% if page.url == link.url %} aria-current="page"{% endif %}>{{ link.title }}</a>
             </li>
           {% endfor %}
-
-          {%- comment -%}
-          <!-- Theme toggle button removed -->
-          <li id="theme-toggle" class="masthead__menu-item persist tail">
-            <a><i id="theme-icon" class="fa-solid fa-sun" aria-hidden="true" title="toggle theme"></i></a>
-          </li>
-          {%- endcomment -%}
 
         </ul>
         <ul class="hidden-links hidden"></ul>

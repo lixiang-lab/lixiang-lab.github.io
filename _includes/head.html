@@ -21,6 +21,13 @@
 
 <script>
   document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
+  {% if academic_document %}
+    try {
+      if (localStorage.getItem('academic-theme') === 'night') {
+        document.documentElement.dataset.academicTheme = 'night';
+      }
+    } catch {}
+  {% endif %}
 </script>
 
 <!-- ✅ Ionicons Script -->
