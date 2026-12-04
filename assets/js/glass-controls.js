@@ -91,11 +91,13 @@ for (const control of document.querySelectorAll("[data-copy-email], [data-copy-b
     const copied = await copyToClipboard(text, control);
 
     copying = false;
-    window.clearTimeout(feedbackTimer);
-    control.textContent = copied ? "Copied!" : "Copy failed";
-    feedbackTimer = window.setTimeout(() => {
-      control.textContent = defaultLabel;
-    }, 1600);
+    if (!isEmail) {
+      window.clearTimeout(feedbackTimer);
+      control.textContent = copied ? "Copied!" : "Copy failed";
+      feedbackTimer = window.setTimeout(() => {
+        control.textContent = defaultLabel;
+      }, 1600);
+    }
     if (copyStatus) {
       window.clearTimeout(statusTimer);
       copyStatus.textContent = copied ? `${subject} copied to clipboard.` : `Copy failed. ${subject} could not be copied.`;

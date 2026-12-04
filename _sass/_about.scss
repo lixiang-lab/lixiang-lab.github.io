@@ -64,11 +64,40 @@
   .about-contact {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.34rem;
+    gap: 0.22rem;
     margin: 0.52rem 0 0;
     padding: 0;
     list-style: none;
-    font-size: 0.9em;
+    font-size: 0.8em;
+    line-height: 1.35;
+
+    .glass-control {
+      display: inline-flex;
+      align-items: center;
+      min-height: 1.75rem;
+      padding: 0.16em 0.36em;
+    }
+
+    > li {
+      position: relative;
+      margin-bottom: 0;
+    }
+
+    .about-copy-status {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: calc(100% + 0.3rem);
+      inset-inline-start: 0;
+      inline-size: max-content;
+      max-inline-size: min(19rem, calc(100vw - 2 * var(--academic-gutter)));
+      background-color: rgba(249, 247, 241, 0.94);
+      pointer-events: none;
+      white-space: normal;
+
+      &:empty {
+        opacity: 0;
+      }
+    }
 
     button[data-copy-email] {
       appearance: none;
@@ -215,6 +244,15 @@
   @media (max-width: 365px) {
     .about-profile h1 {
       font-size: 1.44rem;
+    }
+
+    .about-contact {
+      gap: 0.16rem;
+      font-size: 0.77em;
+
+      .glass-control {
+        padding-inline: 0.25em;
+      }
     }
   }
 }

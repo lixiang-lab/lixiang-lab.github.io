@@ -24,7 +24,7 @@ layout: default
       {% if author.email %}
         <li>
           <button type="button" class="glass-control glass-option" data-copy-email="{{ author.email | escape }}" aria-label="Copy email address">Email</button>
-          <span id="email-copy-status" class="visually-hidden" role="status"></span>
+          <span id="email-copy-status" class="about-copy-status glass-option" role="status"></span>
         </li>
       {% endif %}
       {% if author.googlescholar %}<li><a class="glass-control glass-option" href="{{ author.googlescholar }}" target="_blank" rel="noopener noreferrer">Google Scholar</a></li>{% endif %}
