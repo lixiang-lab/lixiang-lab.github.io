@@ -12,7 +12,6 @@ function showAcademicTheme(night) {
   if (academicThemeSwitch) {
     const action = night ? "Switch to day mode" : "Switch to night mode";
     academicThemeSwitch.setAttribute("aria-label", action);
-    academicThemeSwitch.title = action;
   }
   document.dispatchEvent(new Event("academic-theme-change"));
 }

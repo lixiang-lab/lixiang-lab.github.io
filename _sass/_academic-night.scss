@@ -50,20 +50,13 @@
   view-transition-name: academic-vortices;
 }
 
-.academic-document[data-academic-theme-transition] .theme-switch-label {
-  view-transition-name: academic-theme-label;
-}
-
 .academic-document[data-academic-theme-transition]::view-transition-group(academic-vortices),
-.academic-document[data-academic-theme-transition]::view-transition-new(academic-vortices),
-.academic-document[data-academic-theme-transition]::view-transition-group(academic-theme-label),
-.academic-document[data-academic-theme-transition]::view-transition-new(academic-theme-label) {
+.academic-document[data-academic-theme-transition]::view-transition-new(academic-vortices) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-.academic-document[data-academic-theme-transition]::view-transition-old(academic-vortices),
-.academic-document[data-academic-theme-transition]::view-transition-old(academic-theme-label) {
+.academic-document[data-academic-theme-transition]::view-transition-old(academic-vortices) {
   display: none;
 }
 
