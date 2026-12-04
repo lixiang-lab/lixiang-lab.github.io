@@ -141,6 +141,12 @@
     radial-gradient(ellipse at var(--academic-cool-light), rgba(42, 67, 114, 0.23), transparent 62%),
     radial-gradient(ellipse at var(--academic-warm-light), rgba(77, 57, 115, 0.18), transparent 54%);
 
+  ::selection {
+    color: #0c162c;
+    background-color: #b5c9f3;
+    text-shadow: none;
+  }
+
   .academic-layout {
     --academic-line: rgba(158, 173, 212, 0.24);
     --academic-link: #abc9f6;
@@ -293,18 +299,12 @@
     overflow: visible;
   }
 
-  .heading-comet {
-    transform-box: view-box;
-    transform-origin: 30px 29px;
-  }
-
-  .heading-comet-tail {
-    transform-box: view-box;
-    transform-origin: 30px 29px;
-  }
-
-  .heading-comet-embers {
+  .heading-comet-flow {
     opacity: 0;
+  }
+
+  .heading-comet-stream {
+    stroke-dasharray: 9 19;
   }
 
   .heading-earth {
@@ -354,16 +354,15 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .heading-object[data-night-playing] {
-      .heading-comet {
-        animation: night-comet-fall 2150ms linear;
+      .heading-comet-flow {
+        animation: night-comet-flow 3200ms ease-in-out;
       }
 
-      .heading-comet-tail {
-        animation: night-comet-tail 2150ms ease-out;
-      }
+      .heading-comet-stream {
+        animation: night-comet-stream 710ms linear infinite;
 
-      .heading-comet-embers {
-        animation: night-comet-embers 1180ms ease-out 650ms both;
+        &:nth-child(2) { animation-duration: 900ms; animation-delay: -460ms; }
+        &:nth-child(3) { animation-duration: 1150ms; animation-delay: -240ms; }
       }
 
       .heading-dish-pivot {
@@ -392,6 +391,10 @@
         animation: night-cue-highlight 620ms ease-in-out;
       }
 
+      .heading-comet-flow[data-night-motion] {
+        animation: night-comet-glow 620ms ease-in-out;
+      }
+
       .heading-dish-waves [data-night-motion] {
         opacity: 0.55;
         transform: scale(1.55);
@@ -400,46 +403,18 @@
   }
 }
 
-@keyframes night-comet-fall {
-  0% {
-    transform: translate(-14px, -43px) rotate(-6deg) scale(0.4);
-    opacity: 0;
-    animation-timing-function: cubic-bezier(0.42, 0, 0.65, 0.7);
-  }
-
-  14% { opacity: 0.82; }
-
-  52% {
-    transform: translate(-3px, 4px) rotate(2deg) scale(1.07);
-    opacity: 1;
-  }
-
-  77% {
-    transform: translate(4px, 40px) rotate(8deg) scale(0.67);
-    opacity: 0;
-  }
-
-  79% {
-    transform: scale(0.93);
-    opacity: 0;
-  }
-
-  100% {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@keyframes night-comet-tail {
-  0% { transform: scale(0.65); }
-  50% { transform: scale(1.32); }
-  82%, 100% { transform: none; }
-}
-
-@keyframes night-comet-embers {
+@keyframes night-comet-flow {
   0%, 100% { opacity: 0; }
-  26% { opacity: 0.55; }
-  100% { transform: translate(1px, 8px); }
+  14%, 78% { opacity: 0.92; }
+}
+
+@keyframes night-comet-stream {
+  to { stroke-dashoffset: -28; }
+}
+
+@keyframes night-comet-glow {
+  0%, 100% { opacity: 0; }
+  45% { opacity: 0.52; }
 }
 
 @keyframes night-dish-aim {
