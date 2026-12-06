@@ -45,6 +45,7 @@ const cases = [
 for (const art of cases) {
   test(art.kind + " preserves its two authored actions", async ({ page }) => {
     await page.goto(art.route);
+    await expect(page.locator("html")).toHaveAttribute("data-rendering", "", { timeout: 15000 });
     const button = page.locator('[data-heading-object="' + art.kind + '"]');
     await expect(button).toBeEnabled();
     await button.hover();
@@ -59,8 +60,18 @@ for (const art of cases) {
           el.getAnimations().map((a) => a.effect?.getTiming().duration),
         );
     await button.focus();
+    // Capture the actual animations in the input event. A busy CI renderer can
+    // finish a short transition before the next Playwright round trip.
+    await button.evaluate((node, selector) => {
+      const layer = node.querySelector(selector)!;
+      node.addEventListener("click", () => {
+        const times = layer.getAnimations().map(a => a.effect?.getTiming().duration);
+        node.setAttribute("data-test-day-durations", JSON.stringify(times));
+      }, { once: true });
+    }, art.day);
     await page.keyboard.press("Space");
-    await expect.poll(() => duration(art.day)).toContain(art.dayMs);
+    const dayDurations = await button.getAttribute("data-test-day-durations");
+    expect(JSON.parse(dayDurations ?? "[]")).toContain(art.dayMs);
     await page.locator(".switch").click();
     await expect(page.locator("html")).toHaveAttribute(
       "data-academic-theme",
