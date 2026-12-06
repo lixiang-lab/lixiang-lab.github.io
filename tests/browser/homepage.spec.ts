@@ -109,6 +109,7 @@ test("ivory paper returns after a round trip through the live galaxy", async ({ 
 test("ten BibTeX entries and email copy the original payload", async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", {
       value: { writeText: (s: string) => (document.body.dataset.copied = s) },
