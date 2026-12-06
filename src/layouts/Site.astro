@@ -15,17 +15,31 @@ const routes=[['/','About'],['/experience/','Experience'],['/publications/','Pub
 <html lang="en" class="academic-document" data-academic-scene={page} data-page={page} data-academic-theme="day">
 <head>
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#f7f5f1" data-night="#101a30"/>
+  <style is:inline>
+    :root { --day-paper: #f7f5f1; color-scheme: light; background-color: var(--day-paper); }
+    :root[data-academic-theme="night"] { color-scheme: dark; background-color: #0e1b2b; }
+  </style>
+  <script is:inline>
+    try {
+      if (sessionStorage.getItem('academic-theme') === 'night') {
+        document.documentElement.dataset.academicTheme = 'night';
+        const bar = document.querySelector('meta[name="theme-color"]');
+        bar.content = bar.dataset.night;
+      }
+    } catch {}
+    document.documentElement.classList.add('js');
+  </script>
   <title>{info.title}</title><meta name="description" content={info.description}/>
   <link rel="preload" href="/assets/fonts/LinLibertine_R.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
   <link rel="preload" href="/assets/fonts/LinLibertine_RB.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
   <link rel="canonical" href={canonical}/><meta property="og:url" content={canonical.href}/>
   <meta property="og:locale" content="en-US"/><meta property="og:site_name" content="Xiang Li"/>
   <meta property="og:title" content={info.ogTitle}/><meta property="og:description" content={info.description}/>
-  <meta name="theme-color" content="#f7f5f1"/><meta name="google-site-verification" content="hpyM3qqbuimpvoNFC5jj1PZUTo7lMTphrRSDs3hRR_I"/>
+  <meta name="google-site-verification" content="hpyM3qqbuimpvoNFC5jj1PZUTo7lMTphrRSDs3hRR_I"/>
   <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="About Feed"/>
   <link rel="icon" href="/images/LX.svg?v=30e9d235"/><link rel="apple-touch-icon" href="/images/LX-192.png?v=30e9d235"/><link rel="manifest" href="/images/manifest.json?v=30e9d235"/>
   {info.schema && <script type="application/ld+json" set:html={JSON.stringify(info.schema)}/>}
-  <script is:inline>try{document.documentElement.dataset.academicTheme=sessionStorage.getItem('academic-theme')==='night'?'night':'day'}catch{}document.documentElement.classList.add('js')</script>
   <ClientRouter fallback="swap"/>
 </head>
 <body class:list={['academic-layout',{'about-editorial-layout':page==='about'}]}>

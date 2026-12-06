@@ -1,7 +1,5 @@
 /* Geometry and type come from original-layout.css. Light is continuous across the viewport. */
 .academic-document {
-  --day-paper: #f7f5f1;
-  --academic-paper: var(--day-paper);
   --academic-float-name: none;
   --glass-night: 0%;
   --glass-surface: color-mix(in srgb, rgb(123 162 167 / 5%), rgb(32 41 54 / 27%) var(--glass-night));
@@ -15,12 +13,7 @@
   --glass-shade: color-mix(in srgb, rgb(43 51 52 / 22%), rgb(2 6 12 / 32%) var(--glass-night));
 }
 .academic-document[data-academic-theme="night"] {
-  --academic-paper: #0e1b2b;
   --glass-night: 100%;
-  background: var(--academic-paper);
-}
-.academic-document[data-rendering] {
-  background-image: none;
 }
 #sky {
   position: fixed;
@@ -29,8 +22,8 @@
   pointer-events: none;
   overflow: hidden;
 }
-[data-academic-theme="night"]:not([data-rendering]) #sky {
-  background: #152234 url("/sky/night.webp") center/cover no-repeat;
+[data-academic-theme="night"][data-quality="static"] #sky {
+  background: url("/sky/night.webp") center/cover no-repeat;
 }
 #sky canvas {
   display: block;
@@ -40,6 +33,9 @@
 }
 [data-rendering] #sky canvas {
   opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-rendering] #sky canvas { transition: opacity 160ms ease-out; }
 }
 .academic-document[data-academic-theme="night"] .academic-layout {
   color: #e8eef3;
@@ -171,8 +167,11 @@ details pre {
   color: #b0c6db;
 }
 @media (prefers-reduced-motion: reduce) {
+  [data-academic-theme="night"] #sky {
+    background: url("/sky/night.webp") center/cover no-repeat;
+  }
   #sky canvas {
-    opacity: 0;
+    display: none;
   }
 }
 ::view-transition-old(root),

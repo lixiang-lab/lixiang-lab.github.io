@@ -459,6 +459,7 @@ export async function start(canvas: HTMLCanvasElement) {
   canvas.addEventListener("webglcontextlost", (ev) => {
     ev.preventDefault();
     gone = true;
+    root().dataset.quality = "static";
     root().style.removeProperty("--glass-night");
     clearFold();
     delete root().dataset.rendering;

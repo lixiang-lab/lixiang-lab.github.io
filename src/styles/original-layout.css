@@ -398,41 +398,18 @@ a:focus-visible {
   }
 }
 .academic-document {
-  color-scheme: light;
-  --academic-paper: #f6f5f1;
-  --academic-warm-light: 92% 0%;
-  --academic-cool-light: 12% 28%;
   --glass-scene-tint: 248, 246, 240;
   --site-red: rgb(255, 128, 128);
   --site-blue: rgb(88, 182, 233);
-  background: var(--academic-paper);
-  background-image:
-    radial-gradient(
-      ellipse at var(--academic-warm-light),
-      rgba(185, 184, 182, 0.1),
-      transparent 65%
-    ),
-    radial-gradient(
-      ellipse at var(--academic-cool-light),
-      rgba(166, 177, 184, 0.09),
-      transparent 60%
-    );
-  background-repeat: no-repeat;
-  background-size: 100% clamp(33rem, 72vh, 54rem);
   scrollbar-gutter: stable;
 }
 .academic-document[data-academic-scene="experience"] {
-  --academic-warm-light: 18% 0%;
-  --academic-cool-light: 4% 38%;
   --glass-scene-tint: 234, 242, 241;
 }
 .academic-document[data-academic-scene="publications"] {
-  --academic-cool-light: 3% 41%;
   --glass-scene-tint: 239, 243, 248;
 }
 .academic-document[data-academic-scene="service"] {
-  --academic-warm-light: 83% 24%;
-  --academic-cool-light: 17% 5%;
   --glass-scene-tint: 246, 243, 232;
 }
 .academic-layout {
@@ -1122,27 +1099,10 @@ a:focus-visible {
   display: none;
 }
 .academic-document[data-academic-theme="night"] {
-  --academic-paper: #080a11;
   --academic-night-ink: #e0e3eb;
   --academic-night-light: #f0f3fc;
   --academic-night-focus: #a4bcee;
   --glass-scene-tint: 37, 45, 68;
-  color-scheme: dark;
-  background-image:
-    radial-gradient(circle at 12% 9%, #6d7a9a, transparent 1.2px),
-    radial-gradient(circle at 89% 29%, #8595bd, transparent 1.25px),
-    radial-gradient(circle at 7% 48%, #4b6686, transparent 1.2px),
-    radial-gradient(circle at 93% 68%, #69789d, transparent 1.4px),
-    radial-gradient(
-      ellipse at var(--academic-cool-light),
-      rgba(42, 67, 114, 0.23),
-      transparent 62%
-    ),
-    radial-gradient(
-      ellipse at var(--academic-warm-light),
-      rgba(77, 57, 115, 0.18),
-      transparent 54%
-    );
 }
 .academic-document[data-academic-theme="night"] ::selection {
   color: #0c162c;

@@ -54,6 +54,39 @@ test("daytime inline links and glass controls keep their own typography", async 
   }
 });
 
+for (const theme of ["day", "night"] as const) {
+  test("reload keeps the " + theme + " background while the sky starts", async ({ page }) => {
+    await page.goto("/robots.txt");
+    await page.evaluate(value => sessionStorage.setItem("academic-theme", value), theme);
+    await page.goto("/publications/");
+    await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
+
+    const requests: string[] = [];
+    page.on("request", request => requests.push(new URL(request.url()).pathname));
+    let releaseScene!: () => void;
+    const held = new Promise<void>(resolve => { releaseScene = resolve; });
+    await page.route(/\/_astro\/engine\..*\.js$/, async route => {
+      await held;
+      await route.continue();
+    });
+    try {
+      await page.reload({waitUntil: "domcontentloaded"});
+      const root = page.locator("html");
+      await expect(root).toHaveAttribute("data-academic-theme", theme);
+      await expect(root).toHaveCSS("background-color", theme === "night" ? "rgb(14, 27, 43)" : "rgb(247, 245, 241)");
+      await expect(root).toHaveCSS("background-image", "none");
+      await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", theme === "night" ? "#101a30" : "#f7f5f1");
+      await expect(page.locator("#sky")).toHaveCSS("background-image", "none");
+      await expect(page.locator("#sky canvas")).toHaveCSS("opacity", "0");
+    } finally {
+      releaseScene();
+    }
+    await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
+    await expect(page.locator("#sky canvas")).toHaveCSS("opacity", "1");
+    expect(requests).not.toContain("/sky/night.webp");
+  });
+}
+
 test("ivory paper returns after a round trip through the live galaxy", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", request => requests.push(new URL(request.url()).pathname));
