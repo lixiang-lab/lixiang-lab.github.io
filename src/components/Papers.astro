@@ -8,7 +8,6 @@ import papers from '../data/publications.json';
       <h2 class="pub-title" id={'title-'+paper.id}>{paper.title}</h2>
     </div>
     <p class="pub-authors" set:html={paper.authors}/>
-    {paper.summary && <p class="pub-summary">{paper.summary}</p>}
     <div class="pub-meta">
       <p class="pub-citation" set:html={paper.citation}/>
       <div class="pub-actions" set:html={paper.actions}/>
