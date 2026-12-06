@@ -1,0 +1,16 @@
+{
+	"name": "Xiang Li",
+	"short_name": "LX",
+	"icons": [
+		{
+			"src": "LX-192.png?v=30e9d235",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "LX-512.png?v=30e9d235",
+			"sizes": "512x512",
+			"type": "image/png"
+		}
+	]
+}

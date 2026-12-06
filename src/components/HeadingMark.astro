@@ -1,0 +1,17 @@
+---
+import lamp from './artwork/lamp.html?raw';
+import newspaper from './artwork/newspaper.html?raw';
+import book from './artwork/book.html?raw';
+import clock from './artwork/clock.html?raw';
+import seal from './artwork/seal.html?raw';
+
+const artwork = { lamp, newspaper, book, clock, seal };
+interface Props { kind: keyof typeof artwork; day: string; night: string }
+const { kind, day, night } = Astro.props;
+const credit = kind === 'book' ? 'Blue Marble and cloud composite · NASA/GSFC'
+  : kind === 'clock' ? 'Milky Way concept · NASA/JPL-Caltech/R. Hurt' : undefined;
+---
+<button type="button" class={`heading-object heading-object--${kind} object`}
+  data-heading-object={kind} data-day-label={day} data-night-label={night}
+  data-night-credit={credit} aria-label={day} aria-pressed={kind === 'clock' ? undefined : 'false'}
+  disabled><span class="heading-art-frame" aria-hidden="true" set:html={artwork[kind]} /></button>

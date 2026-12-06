@@ -1,0 +1,50 @@
+---
+import {ClientRouter} from 'astro:transitions';
+import meta from '../data/metadata.json';
+import '../styles/original-layout.css';
+import '../styles/heading-art.css';
+import '../styles/site.css';
+interface Props {page: keyof typeof meta | 'missing'}
+const {page}=Astro.props;
+const info=page==='missing'?{title:'Page not found · Xiang Li',description:'Page not found',ogTitle:'Page not found',schema:null}:meta[page];
+const path=Astro.url.pathname;
+const canonical=new URL(path,Astro.site);
+const routes=[['/','About'],['/experience/','Experience'],['/publications/','Publications'],['/service/','Academic Service']];
+---
+<!doctype html>
+<html lang="en" class="academic-document" data-academic-scene={page} data-page={page} data-academic-theme="day">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{info.title}</title><meta name="description" content={info.description}/>
+  <link rel="preload" href="/assets/fonts/LinLibertine_R.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+  <link rel="preload" href="/assets/fonts/LinLibertine_RB.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+  <link rel="canonical" href={canonical}/><meta property="og:url" content={canonical.href}/>
+  <meta property="og:locale" content="en-US"/><meta property="og:site_name" content="Xiang Li"/>
+  <meta property="og:title" content={info.ogTitle}/><meta property="og:description" content={info.description}/>
+  <meta name="theme-color" content="#f7f5f1"/><meta name="google-site-verification" content="hpyM3qqbuimpvoNFC5jj1PZUTo7lMTphrRSDs3hRR_I"/>
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="About Feed"/>
+  <link rel="icon" href="/images/LX.svg?v=30e9d235"/><link rel="apple-touch-icon" href="/images/LX-192.png?v=30e9d235"/><link rel="manifest" href="/images/manifest.json?v=30e9d235"/>
+  {info.schema && <script type="application/ld+json" set:html={JSON.stringify(info.schema)}/>}
+  <script is:inline>try{document.documentElement.dataset.academicTheme=sessionStorage.getItem('academic-theme')==='night'?'night':'day'}catch{}document.documentElement.classList.add('js')</script>
+  <ClientRouter fallback="swap"/>
+</head>
+<body class:list={['academic-layout',{'about-editorial-layout':page==='about'}]}>
+  <a class="skip" href="#main">Skip to content</a>
+  <svg id="glass-lenses" transition:persist="glass-lens-definitions" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none;overflow:hidden"><defs/></svg>
+  <div id="sky" transition:persist="space"><canvas aria-hidden="true"></canvas></div>
+  <header class="masthead--glass mast">
+    <div class="masthead__inner-wrap">
+      <button class="theme-switch glass-option glass-control switch" type="button" data-academic-theme-switch aria-label="Switch to night mode">
+        <svg viewBox="0 0 24 24" class="theme-switch-moon" aria-hidden="true"><path d="M20.8 14.3A8.8 8.8 0 0 1 9.7 3.2a8.9 8.9 0 1 0 11.1 11.1Z"/><path d="M17.2 4.2v4.6m-2.3-2.3h4.6"/></svg>
+        <svg viewBox="0 0 24 24" class="theme-switch-sun" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2m0 15v2m9.5-9.5h-2m-15 0h-2M18.7 5.3l-1.4 1.4m-10.6 10.6-1.4 1.4m13.4 0-1.4-1.4M6.7 6.7 5.3 5.3"/></svg>
+      </button>
+      <nav class="glass-nav" aria-label="Primary navigation"><ul>
+        {routes.map(([url,label])=><li><a href={url} aria-current={path===url?'page':undefined}>{label}</a></li>)}
+      </ul></nav>
+    </div>
+  </header>
+  <div class="academic-module-content"><slot/></div>
+  <aside class="sky-credit" aria-label="Milky Way image credit"><a href="https://www.eso.org/public/images/eso0932a/">ESO/S. Brunier</a></aside>
+  <div role="status" aria-live="polite" class="visually-hidden" id="status"></div>
+  <script>import '../interaction';</script>
+</body></html>

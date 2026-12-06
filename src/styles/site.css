@@ -1,0 +1,181 @@
+/* Geometry and type come from original-layout.css. Light is continuous across the viewport. */
+.academic-document {
+  --day-paper: #f7f5f1;
+  --academic-paper: var(--day-paper);
+  --academic-float-name: none;
+  --glass-night: 0%;
+  --glass-surface: color-mix(in srgb, rgb(123 162 167 / 5%), rgb(32 41 54 / 27%) var(--glass-night));
+  --glass-nav-surface: color-mix(in srgb, rgb(123 162 167 / 7%), rgb(17 25 38 / 56%) var(--glass-night));
+  --glass-wash: color-mix(in srgb, rgb(255 252 245 / 6%), rgb(202 220 241 / 14%) var(--glass-night));
+  --glass-reflection: color-mix(in srgb, rgb(255 255 255 / 54%), rgb(196 218 244 / 22%) var(--glass-night));
+  --glass-rim: color-mix(in srgb, rgb(255 255 255 / 92%), rgb(221 235 250 / 53%) var(--glass-night));
+  --glass-edge: color-mix(in srgb, rgb(77 99 102 / 31%), rgb(144 165 192 / 18%) var(--glass-night));
+  --glass-caustic: color-mix(in srgb, rgb(255 255 255 / 85%), transparent var(--glass-night));
+  --glass-bevel: color-mix(in srgb, rgb(81 113 119 / 22%), transparent var(--glass-night));
+  --glass-shade: color-mix(in srgb, rgb(43 51 52 / 22%), rgb(2 6 12 / 32%) var(--glass-night));
+}
+.academic-document[data-academic-theme="night"] {
+  --academic-paper: #0e1b2b;
+  --glass-night: 100%;
+  background: var(--academic-paper);
+}
+.academic-document[data-rendering] {
+  background-image: none;
+}
+#sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+[data-academic-theme="night"]:not([data-rendering]) #sky {
+  background: #152234 url("/sky/night.webp") center/cover no-repeat;
+}
+#sky canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+[data-rendering] #sky canvas {
+  opacity: 1;
+}
+.academic-document[data-academic-theme="night"] .academic-layout {
+  color: #e8eef3;
+}
+.academic-document[data-academic-theme="night"] .academic-layout .academic-heading-text {
+  text-shadow: none;
+}
+.academic-layout .academic-module-content {
+  background: transparent;
+}
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 40;
+  background: white;
+  color: #172b3c;
+  padding: 0.35rem 0.7rem;
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.sky-credit {
+  display: none;
+}
+[data-academic-theme="night"] .sky-credit {
+  display: block;
+  margin: 1.2rem var(--academic-gutter) 0;
+  text-align: right;
+  font-size: 0.65rem;
+}
+.sky-credit a {
+  color: #b8ccdc;
+}
+.js .about-copy-status:empty {
+  display: none;
+}
+html:not(.js) :is([data-copy-email], [data-copy-bib]) {
+  display: none;
+}
+.bibtex:not([hidden]),
+noscript pre,
+details pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* The DOM lens refracts its own backdrop and follows the control during a press. */
+.academic-document .academic-layout :is(.masthead--glass .glass-nav, .glass-control) {
+  --light-x: 30%;
+  --light-y: 0%;
+  --glass-blur: 1.4px;
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background:
+    radial-gradient(ellipse 28% 4px at calc(100% - var(--light-x)) 100%,
+      var(--glass-caustic), transparent),
+    radial-gradient(ellipse 38% 66% at var(--light-x) -24%,
+      var(--glass-reflection), transparent 90%),
+    linear-gradient(to top, transparent, var(--glass-bevel) 1.5px, transparent 5px),
+    radial-gradient(ellipse 80% 115% at var(--light-x) var(--light-y),
+      var(--glass-wash), transparent 82%),
+    var(--glass-surface);
+  box-shadow: 0 2px 5px -2px var(--glass-shade);
+  -webkit-backdrop-filter: var(--lens, brightness(1)) saturate(1.08) blur(var(--glass-blur));
+  backdrop-filter: var(--lens, brightness(1)) saturate(1.08) blur(var(--glass-blur));
+}
+.academic-document .academic-layout .masthead--glass .glass-nav {
+  --glass-surface: var(--glass-nav-surface);
+  --glass-blur: 2.8px;
+}
+.academic-document .academic-layout :is(.glass-nav, .glass-control)::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 43% 82% at var(--light-x) var(--light-y),
+      var(--glass-rim), transparent 85%),
+    linear-gradient(153deg, var(--glass-rim), var(--glass-edge) 42%,
+      var(--glass-edge) 77%, var(--glass-rim));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.academic-document .academic-layout .glass-control:is(:hover, :focus-visible) {
+  box-shadow: 0 3px 7px -2px var(--glass-shade);
+}
+.academic-document .academic-layout .glass-control:active {
+  box-shadow: 0 1px 3px -1px var(--glass-shade);
+}
+/* Change the label near the luminance crossover; the lens itself follows the scene. */
+@media (prefers-reduced-motion: no-preference) {
+  .academic-document .academic-layout .glass-control {
+    transition: color 120ms ease, box-shadow 180ms ease, transform 160ms ease;
+  }
+  .academic-document .masthead--glass .glass-nav ul a {
+    transition: color 120ms ease, transform 210ms cubic-bezier(.2,.78,.24,1),
+      background-color 180ms ease, box-shadow 180ms ease;
+  }
+}
+.academic-document .academic-layout .theme-switch svg {
+  display: block;
+  grid-area: 1 / 1;
+}
+.theme-switch .theme-switch-moon { opacity: calc(100% - var(--glass-night)); }
+.theme-switch .theme-switch-sun { opacity: var(--glass-night); }
+.about-news .news-glyph {
+  align-self: start;
+  width: 1em;
+  height: 1em;
+  margin-block-start: 0.24em;
+  color: #667d8e;
+  font-size: 0.9em;
+}
+.about-news [data-glyph="airplane"] {
+  color: #397998;
+}
+.about-news [data-glyph="trophy"] {
+  color: #997047;
+}
+[data-academic-theme="night"] .news-glyph {
+  color: #b0c6db;
+}
+@media (prefers-reduced-motion: reduce) {
+  #sky canvas {
+    opacity: 0;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}

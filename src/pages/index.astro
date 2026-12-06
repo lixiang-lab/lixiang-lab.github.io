@@ -1,0 +1,121 @@
+---
+import HeadingMark from '../components/HeadingMark.astro';
+import InlineIcon from '../components/InlineIcon.astro';
+import Layout from '../layouts/Site.astro';
+---
+<Layout page="about">
+<main class="about-editorial" id="main">
+<header class="about-profile">
+<div class="about-identity">
+<img alt="" height="108" src="/images/portrait-224.png" width="108"/>
+<div>
+<h1 class="academic-title">Xiang Li <span class="about-native-name">(<span lang="zh-Hans">李翔</span>)</span></h1>
+<p>Ph.D. Student</p>
+</div>
+</div>
+<p class="about-focus">GPU Parallel Computing · <span>High-Performance Computing</span></p>
+<ul aria-label="Contact and profiles" class="about-contact" role="list">
+<li>
+<button aria-label="Copy email address" class="glass-control glass-option" data-copy-email="652022230010@smail.nju.edu.cn" type="button">Email</button>
+<noscript><a href="mailto:652022230010@smail.nju.edu.cn">Email</a></noscript>
+<span class="about-copy-status glass-option" id="email-copy-status" role="status"></span>
+</li>
+<li><a class="glass-control glass-option" href="https://scholar.google.com/citations?user=36TlszoAAAAJ&amp;hl=en" rel="noopener noreferrer" target="_blank">Google Scholar</a></li>
+<li><a class="glass-control glass-option" href="https://orcid.org/0000-0001-6933-6491" rel="noopener noreferrer" target="_blank">ORCID</a></li>
+<li><a class="glass-control glass-option" href="https://dblp.org/pid/40/1491-110.html" rel="noopener noreferrer" target="_blank">DBLP</a></li>
+<li><a class="glass-control glass-option" href="https://github.com/lixiang-lab" rel="noopener noreferrer" target="_blank">GitHub</a></li>
+</ul>
+</header>
+<div class="about-content">
+<p class="about-bio">
+      I am a fifth-year Ph.D. student in the School of Electronic Science and Engineering at
+      <strong>Nanjing University</strong>, where my primary advisor is
+      <a href="https://www.yunligroup.org/" rel="noopener noreferrer" target="_blank">Prof. Yun Li</a>.
+      I also receive research supervision from <a href="https://changqiong.github.io/" rel="noopener noreferrer" target="_blank">Qiong Chang</a>,
+      an associate professor at Shenzhen University of Advanced Technology, and
+      <a href="https://www.lsc.comp.isct.ac.jp/miyazaki" rel="noopener noreferrer" target="_blank">Jun Miyazaki</a>,
+      a professor at the Institute of Science Tokyo.
+      I entered the Ph.D. program directly after earning my B.Eng. from Nanchang University.
+    </p>
+<div class="about-details">
+<section aria-labelledby="research-interests-label" class="about-section">
+<h2 aria-labelledby="research-interests-label" class="heading-with-object" id="research-interests">
+<HeadingMark kind="lamp" day="Research lamp" night="Light the star"/>
+<span class="academic-heading-text" id="research-interests-label">Research Interests</span>
+</h2>
+<p class="research-summary">My research focuses on architecture-aware GPU computing.</p>
+<ul class="research-directions">
+<li>
+<strong>High-performance image processing.</strong> Algorithms and kernels designed for embedded and mobile GPUs.
+        </li>
+<li>
+<strong>Large-scale data processing.</strong> GPU-parallel algorithms for data-intensive workloads.
+        </li>
+<li>
+<strong>Approximate nearest-neighbor search (ANNS).</strong> Scalable graph index construction for vector retrieval.
+        </li>
+<li>
+<strong>On-device AI and embodied intelligence.</strong> Exploring real-time perception on resource-constrained devices.
+        </li>
+</ul>
+</section>
+<section aria-labelledby="news-label" class="about-section">
+<h2 aria-labelledby="news-label" class="heading-with-object" id="news">
+<HeadingMark kind="newspaper" day="Unfold newspaper" night="Animate the comet tail"/>
+<span class="academic-heading-text" id="news-label">News</span>
+</h2>
+<ul class="about-news" role="list">
+<li>
+<time datetime="2026-11">2026.11</time>
+<InlineIcon name="document" news/>
+
+<p>One TACO paper is accepted.</p>
+</li>
+<li>
+<time datetime="2025-10">2025.10</time>
+<InlineIcon name="airplane" news/>
+
+<p>Joined Miyazaki Lab at the Institute of Science Tokyo as a CSC-funded Visiting Junior Fellow.</p>
+</li>
+<li>
+<time datetime="2025-06">2025.06</time>
+<InlineIcon name="document" news/>
+
+<p>One TACO paper is accepted.</p>
+</li>
+<li>
+<time datetime="2025-05">2025.05</time>
+<InlineIcon name="trophy" news/>
+
+<p>Received a <a href="https://www.csc.edu.cn/" rel="noopener noreferrer" target="_blank">CSC</a> scholarship for joint Ph.D. training.</p>
+</li>
+<li>
+<time datetime="2025-02">2025.02</time>
+<InlineIcon name="airplane" news/>
+
+<p>Started a Visiting Junior Fellowship with Miyazaki Lab at the Institute of Science Tokyo.</p>
+</li>
+<li>
+<time datetime="2025-01">2025.01</time>
+<InlineIcon name="document" news/>
+
+<p>One GPGPU ’25 paper is accepted.</p>
+</li>
+<li>
+<time datetime="2024-08">2024.08</time>
+<InlineIcon name="document" news/>
+
+<p>One TACO paper is accepted.</p>
+</li>
+<li>
+<time datetime="2023-03">2023.03</time>
+<InlineIcon name="document" news/>
+
+<p>One JPDC paper is accepted.</p>
+</li>
+</ul>
+</section>
+</div>
+</div>
+</main>
+</Layout>

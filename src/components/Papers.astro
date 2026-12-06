@@ -1,0 +1,19 @@
+---
+import papers from '../data/publications.json';
+---
+<div class="pub-list">
+  {papers.map(paper => <article class="pub-item" id={paper.id} aria-labelledby={'title-'+paper.id}>
+    <div class="pub-title-line">
+      <span class="pub-badge" aria-hidden="true">{paper.badge}</span>
+      <h2 class="pub-title" id={'title-'+paper.id}>{paper.title}</h2>
+    </div>
+    <p class="pub-authors" set:html={paper.authors}/>
+    {paper.summary && <p class="pub-summary">{paper.summary}</p>}
+    <div class="pub-meta">
+      <p class="pub-citation" set:html={paper.citation}/>
+      <div class="pub-actions" set:html={paper.actions}/>
+    </div>
+    <pre class="bibtex" id={paper.bibId} hidden>{paper.bib}</pre>
+    <noscript><details><summary>BibTeX</summary><pre>{paper.bib}</pre></details></noscript>
+  </article>)}
+</div>

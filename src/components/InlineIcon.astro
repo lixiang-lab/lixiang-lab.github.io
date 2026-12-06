@@ -1,0 +1,14 @@
+---
+interface Props {name:string;news?:boolean}
+const {name,news}=Astro.props;
+const paths:Record<string,string>={
+  school:'m2 9 10-5 10 5-10 5z M6 11v5c3 3 9 3 12 0v-5 M22 9v7',
+  briefcase:'M3 8h18v12H3z M8 8V5h8v3 M3 12q9 5 18 0 M12 13v2',
+  people:'M3 20c0-5 2-8 7-8s7 3 7 8 M13 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0 M16 5a3 3 0 0 1 0 6 M18 14c2 .6 3.2 2.2 3.5 4.5',
+  book:'M2 5q5-1 10 2 5-3 10-2v14q-5-1-10 2-5-3-10-2z M12 7v14',
+  document:'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6',
+  airplane:'m2.5 12.7 7.1-.7 3.2-7.3 2.3-.4-.5 7.2 5.7-1c1.7-.3 2.4 1.6.8 2.2l-6.7 2.2-1.2 5.3-1.6.3-.4-4.9-5.6 1z',
+  trophy:'M7 3h10v6c0 4-2 6-5 6s-5-2-5-6z M7 5H3v3c0 3 2 4 5 4 M17 5h4v3c0 3-2 4-5 4 M12 15v4 M8 21h8 M10 19h4'
+};
+---
+<svg viewBox="0 0 24 24" class={news?'news-glyph':'academic-heading-icon'} data-glyph={name} fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>

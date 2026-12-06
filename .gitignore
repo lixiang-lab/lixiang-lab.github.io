@@ -11,7 +11,16 @@ Gemfile.lock
 
 # Ignore files created by npm
 node_modules
-package-lock.json
+dist/
+.astro/
+test-results/
+reports/**/*.png
+reports/**/*.webm
+reports/**/*.exr
+reports/**/*.blend*
+reports/retired-assets/
+reports/**/lighthouse/*.html
+playwright-report/
 
 # Ignore the vendor file and bundle for alternative installation
 vendor/

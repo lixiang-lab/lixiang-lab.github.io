@@ -1,0 +1,29 @@
+---
+import HeadingMark from '../components/HeadingMark.astro';
+import InlineIcon from '../components/InlineIcon.astro';
+import Layout from '../layouts/Site.astro';
+---
+<Layout page="service">
+<main class="academic-page academic-page--service" id="main">
+<h1 aria-labelledby="academic-page-title" class="academic-title heading-with-object">
+<HeadingMark kind="seal" day="Stamp the review seal" night="Send a deep-space signal"/>
+<span class="academic-heading-text" id="academic-page-title">Academic Service</span>
+</h1>
+<section aria-labelledby="conferences" class="academic-section">
+<h2 id="conferences"><InlineIcon name="people"/> <span class="academic-heading-text">Conference Reviewing</span></h2>
+<ul class="academic-list service-list">
+<li>IEEE International Conference on Robotics and Automation (<a href="https://2026.ieee-icra.org/" rel="noopener noreferrer" target="_blank">ICRA</a>), 2026</li>
+</ul>
+</section>
+<section aria-labelledby="journals" class="academic-section">
+<h2 id="journals"><InlineIcon name="book"/> <span class="academic-heading-text">Journal Reviewing</span></h2>
+<ul class="academic-list service-list">
+<li>ACM Transactions on Architecture and Code Optimization (<a href="https://dl.acm.org/journal/taco" rel="noopener noreferrer" target="_blank">TACO</a>)</li>
+<li>ACM Transactions on Embedded Computing Systems (<a href="https://dl.acm.org/journal/tecs" rel="noopener noreferrer" target="_blank">TECS</a>)</li>
+<li>ACM Transactions on Parallel Computing (<a href="https://dl.acm.org/journal/topc" rel="noopener noreferrer" target="_blank">TOPC</a>)</li>
+<li>The Journal of Supercomputing (<a href="https://link.springer.com/journal/11227" rel="noopener noreferrer" target="_blank">TJSC</a>)</li>
+<li><a href="https://link.springer.com/journal/530" rel="noopener noreferrer" target="_blank">Multimedia Systems</a></li>
+</ul>
+</section>
+</main>
+</Layout>

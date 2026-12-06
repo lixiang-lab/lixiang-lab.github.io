@@ -1,0 +1,56 @@
+---
+import HeadingMark from '../components/HeadingMark.astro';
+import InlineIcon from '../components/InlineIcon.astro';
+import Layout from '../layouts/Site.astro';
+---
+<Layout page="experience">
+<main class="academic-page academic-page--experience" id="main">
+<h1 aria-labelledby="academic-page-title" class="academic-title heading-with-object">
+<HeadingMark kind="clock" day="Fast-forward the clock" night="Spin the Milky Way"/>
+<span class="academic-heading-text" id="academic-page-title">Experience</span>
+</h1>
+<svg aria-hidden="true" class="institution-logo-filters" focusable="false" height="0" width="0">
+<filter color-interpolation-filters="sRGB" height="100%" id="institution-logo-silver" width="100%" x="0" y="0">
+<feColorMatrix type="matrix" values="0 0 0 0 .84
+                                        0 0 0 0 .88
+                                        0 0 0 0 .95
+                                        -.2126 -.7152 -.0722 0 1"></feColorMatrix>
+<feComposite in2="SourceAlpha" operator="in"></feComposite>
+</filter>
+</svg>
+<section aria-labelledby="education" class="academic-section">
+<h2 id="education"><InlineIcon name="school"/> <span class="academic-heading-text">Education</span></h2>
+<ul class="academic-list" role="list">
+<li class="academic-row academic-row--institution">
+<span class="academic-row-meta">2022.9–Present</span>
+<p><strong>Ph.D. Student</strong><br/>School of Electronic Science and Engineering, Nanjing University, China.</p>
+<a aria-label="Nanjing University official website" class="institution-logo-link institution-logo-link--nanjing" href="https://www.nju.edu.cn/" rel="noopener noreferrer" target="_blank">
+<img alt="Nanjing University logo" height="64" src="/images/institutions/nanjing-university.png" width="256"/>
+</a>
+</li>
+<li class="academic-row academic-row--institution">
+<span class="academic-row-meta">2018.9–2022.6</span>
+<p><strong>B.E.</strong><br/>Institute for Advanced Study, Nanchang University, China.</p>
+<a aria-label="Nanchang University official website" class="institution-logo-link" href="https://www.ncu.edu.cn/" rel="noopener noreferrer" target="_blank">
+<img alt="Nanchang University logo" height="180" src="/images/institutions/nanchang-university.png" width="640"/>
+</a>
+</li>
+</ul>
+</section>
+<section aria-labelledby="visiting-experience" class="academic-section">
+<h2 id="visiting-experience"><InlineIcon name="briefcase"/> <span class="academic-heading-text">Visiting Experience</span></h2>
+<ul class="academic-list" role="list">
+<li class="academic-row academic-row--institution">
+<div class="academic-row-meta">
+<div>2025.10–Present</div>
+<div>2025.2–2025.4</div>
+</div>
+<p><strong>Visiting Junior Fellow</strong><br/>School of Computing, Institute of Science Tokyo, Japan.</p>
+<a aria-label="Institute of Science Tokyo official website" class="institution-logo-link" href="https://www.isct.ac.jp/en" rel="noopener noreferrer" target="_blank">
+<img alt="Institute of Science Tokyo logo" height="100" src="/images/institutions/science-tokyo-480.png" width="480"/>
+</a>
+</li>
+</ul>
+</section>
+</main>
+</Layout>
