@@ -3,16 +3,16 @@
   <title id="title1">LX ribbon</title>
   <defs id="defs14">
     <linearGradient id="base" gradientUnits="userSpaceOnUse" x1="6" y1="12" x2="31" y2="61">
-      <stop stop-color="#809bb9" id="stop1" />
-      <stop offset=".5" stop-color="#536e95" id="stop2" />
-      <stop offset=".8" stop-color="#7290ae" id="stop3" />
-      <stop offset="1" stop-color="#8ba8c0" id="stop4" />
+      <stop stop-color="#4C789A" id="stop1" />
+      <stop offset=".48" stop-color="#2C5477" id="stop2" />
+      <stop offset=".81" stop-color="#3B678D" id="stop3" />
+      <stop offset="1" stop-color="#517D97" id="stop4" />
     </linearGradient>
     <linearGradient id="rise" gradientUnits="userSpaceOnUse" x1="20" y1="54" x2="58" y2="7">
-      <stop stop-color="#809cba" id="stop5" />
-      <stop offset=".47" stop-color="#a0b7cd" id="stop6" />
-      <stop offset=".78" stop-color="#b6cbd7" id="stop7" />
-      <stop offset="1" stop-color="#c6d8df" id="stop8" />
+      <stop stop-color="#557B98" id="stop5" />
+      <stop offset=".46" stop-color="#43879C" id="stop6" />
+      <stop offset=".79" stop-color="#45989F" id="stop7" />
+      <stop offset="1" stop-color="#6BB2AA" id="stop8" />
     </linearGradient>
     <linearGradient id="join" gradientUnits="userSpaceOnUse" x1="19" y1="53" x2="34" y2="38">
       <stop stop-color="black" id="stop9" />
@@ -22,10 +22,10 @@
       <rect width="64" height="64" fill="url(#join)" id="rect10" />
     </mask>
     <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="10" y1="4" x2="59" y2="56">
-      <stop stop-color="#7e9cc1" id="stop11" />
-      <stop offset=".26" stop-color="#a4bddd" id="stop12" />
-      <stop offset=".57" stop-color="#86a6cc" id="stop13" />
-      <stop offset="1" stop-color="#6487af" id="stop14" />
+      <stop stop-color="#477EA5" id="stop11" />
+      <stop offset=".28" stop-color="#7EAEC7" id="stop12" />
+      <stop offset=".60" stop-color="#548FB3" id="stop13" />
+      <stop offset="1" stop-color="#3C6F9B" id="stop14" />
     </linearGradient>
   </defs>
   <path fill="url(#base)" d="M10 16.6c-3.6 0-5.9 3.6-5.9 8.1v15.4c0 11 7.6 17.5 19.1 17.5H48c4.7 0 7.4-2.9 6.6-6.9-.7-3.5-3.4-5.2-7.5-4.7H23.8c-5.8 0-8.1-2.2-8.1-7.6V24.1c0-4.2-2.2-7.5-5.7-7.5Z" id="path14" />
