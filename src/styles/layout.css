@@ -1,4 +1,4 @@
-/* Layout, controls and typography from the frozen production build 24db222. */
+/* Shared layout, control geometry and typography. */
 *,
 *::before,
 *::after {
@@ -53,42 +53,18 @@ a:focus-visible {
   display: inline-block;
   padding: 0.16em 0.68em;
   color: #000;
-  background-image:
-    radial-gradient(
-      ellipse 80% 94% at var(--light-x, 24%) calc(var(--light-y, 0%) * 0.55),
-      rgba(255, 255, 255, 0.61),
-      rgba(255, 255, 255, 0.16) 52%,
-      transparent
-    ),
-    linear-gradient(
-      164deg,
-      rgba(255, 255, 255, 0.27),
-      rgba(var(--glass-scene-tint, 232, 225, 213), 0.4)
-    );
-  border: 1px solid;
-  border-color: rgba(255, 255, 255, 0.86) rgba(76, 65, 49, 0.16)
-    rgba(76, 65, 49, 0.23);
+  border: 1px solid transparent;
   border-radius: 100px;
-  box-shadow: 0 2px 6px rgba(51, 44, 37, 0.13);
-  -webkit-backdrop-filter: blur(13px) saturate(1.22);
-  backdrop-filter: blur(13px) saturate(1.22);
   text-decoration: none;
   white-space: nowrap;
-}
-.glass-control {
-  transition:
-    box-shadow 180ms ease,
-    transform 160ms ease;
 }
 .glass-control:hover,
 .glass-control:focus-visible {
   color: #000 !important;
-  box-shadow: 0 4px 10px rgba(51, 44, 37, 0.15);
   transform: translateY(-1px);
 }
 .glass-control:active {
   transform: scale(0.96);
-  box-shadow: 0 1px 3px rgba(51, 44, 37, 0.09);
 }
 .glass-control:focus-visible {
   outline: 2px solid #746b5d;
@@ -124,7 +100,6 @@ a:focus-visible {
   padding: 0;
   appearance: none;
   border-radius: 50%;
-  background-color: rgba(249, 247, 241, 0.44);
   cursor: pointer;
 }
 .theme-switch:disabled {
@@ -138,9 +113,6 @@ a:focus-visible {
   stroke-width: 1.45;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.theme-switch .theme-switch-sun {
-  display: none;
 }
 .masthead--glass {
   position: sticky;
@@ -163,37 +135,11 @@ a:focus-visible {
   justify-self: end;
 }
 .masthead--glass .glass-nav {
-  --nav-glass-base: rgba(231, 227, 218, 0.82);
   grid-column: 2;
   min-width: 0;
   padding: 0.21rem;
-  background:
-    radial-gradient(
-      ellipse 10rem 2.9rem at var(--light-x, 23%)
-        calc(var(--light-y, 0%) * 0.38),
-      rgba(255, 255, 255, 0.52),
-      rgba(255, 255, 255, 0.15) 57%,
-      transparent
-    ),
-    linear-gradient(
-        164deg,
-        rgba(255, 255, 255, 0.25),
-        rgba(var(--glass-scene-tint, 248, 246, 240), 0.34)
-      )
-      var(--nav-glass-base);
-  border: 1px solid rgba(76, 65, 49, 0.16);
-  border-top-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid transparent;
   border-radius: 100px;
-  box-shadow: 0 5px 15px rgba(51, 44, 37, 0.11);
-  -webkit-backdrop-filter: blur(14px) saturate(1.22);
-  backdrop-filter: blur(14px) saturate(1.22);
-}
-@supports (-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px)) {
-  @media (min-width: 769px) and (hover: hover) and (pointer: fine) {
-    .masthead--glass .glass-nav {
-      --nav-glass-base: transparent;
-    }
-  }
 }
 .masthead--glass .glass-nav ul {
   display: flex;
@@ -324,93 +270,8 @@ a:focus-visible {
   font-display: swap;
   unicode-range: U+0020-024F, U+2000-206F, U+2212;
 }
-@keyframes academic-float-in {
-  from {
-    opacity: var(--academic-float-opacity, 0.56);
-    transform: translateY(var(--academic-float-distance, 7px));
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes academic-module-enter {
-  from {
-    opacity: 0.68;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes academic-module-exit {
-  to {
-    opacity: 0;
-    transform: translateY(-2px);
-  }
-}
-@keyframes academic-module-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .academic-document[data-academic-module-entry] {
-    --academic-float-name: none;
-  }
-  .academic-document[data-academic-module-entry="fallback"]
-    .academic-layout
-    #main {
-    animation: academic-module-enter 280ms cubic-bezier(0.22, 0.61, 0.35, 1)
-      both;
-  }
-  .academic-document[data-academic-module-transition]:not(
-      [data-academic-theme-transition]
-    ) {
-    view-transition-name: none;
-  }
-  .academic-document[data-academic-module-transition] .academic-module-content {
-    view-transition-name: academic-module-content;
-  }
-  .academic-document[data-academic-module-transition]::view-transition {
-    pointer-events: none;
-  }
-  .academic-document[data-academic-module-transition]::view-transition-group(
-      academic-module-content
-    ) {
-    animation-duration: 300ms;
-    animation-timing-function: cubic-bezier(0.32, 0, 0.25, 1);
-  }
-  .academic-document[data-academic-module-transition]::view-transition-old(
-      academic-module-content
-    ) {
-    animation: academic-module-exit 120ms ease-out both;
-    mix-blend-mode: normal;
-  }
-  .academic-document[data-academic-module-transition]::view-transition-new(
-      academic-module-content
-    ) {
-    animation: academic-module-reveal 230ms cubic-bezier(0.24, 0.66, 0.3, 1)
-      70ms both;
-    mix-blend-mode: normal;
-  }
-}
 .academic-document {
-  --glass-scene-tint: 248, 246, 240;
-  --site-red: rgb(255, 128, 128);
-  --site-blue: rgb(88, 182, 233);
   scrollbar-gutter: stable;
-}
-.academic-document[data-academic-scene="experience"] {
-  --glass-scene-tint: 234, 242, 241;
-}
-.academic-document[data-academic-scene="publications"] {
-  --glass-scene-tint: 239, 243, 248;
-}
-.academic-document[data-academic-scene="service"] {
-  --glass-scene-tint: 246, 243, 232;
 }
 .academic-layout {
   --academic-line: rgba(47, 43, 37, 0.17);
@@ -433,7 +294,6 @@ a:focus-visible {
   padding: clamp(1.4rem, 3.5vw, 3rem) var(--academic-gutter) 0;
   font-size: clamp(1rem, 1.35vw, 1.14rem);
   line-height: 1.5;
-  animation: none;
 }
 .academic-layout #main.academic-page--experience {
   --academic-reading-width: 52rem;
@@ -521,129 +381,6 @@ a:focus-visible {
 }
 .academic-layout .pub-item:not(:last-child)::after {
   bottom: -1px;
-}
-@media screen and (prefers-reduced-motion: no-preference) {
-  .academic-layout .about-identity,
-  .academic-layout .about-focus,
-  .academic-layout .about-contact,
-  .academic-layout .about-bio,
-  .academic-layout .about-section h2,
-  .academic-layout .about-details::before,
-  .academic-layout .research-summary,
-  .academic-layout .research-directions li,
-  .academic-layout .about-news li,
-  .academic-layout .academic-page .academic-title,
-  .academic-layout .academic-section h2,
-  .academic-layout .academic-list::before,
-  .academic-layout .academic-row,
-  .academic-layout .service-list li,
-  .academic-layout .pub-item,
-  .academic-layout .pub-item:not(:last-child)::after {
-    animation: var(--academic-float-name, academic-float-in) 740ms
-      cubic-bezier(0.28, 0.1, 0.26, 1) backwards;
-  }
-  .academic-layout .about-identity,
-  .academic-layout .academic-page .academic-title {
-    --academic-float-distance: 10px;
-  }
-  .academic-layout .academic-section + .academic-section {
-    --academic-section-delay: 62ms;
-  }
-  .academic-layout .about-section h2,
-  .academic-layout .academic-section h2,
-  .academic-layout .about-details::before,
-  .academic-layout .academic-list::before {
-    animation-delay: calc(112ms + var(--academic-section-delay, 0ms));
-  }
-  .academic-layout .about-details::before,
-  .academic-layout .academic-list::before,
-  .academic-layout .pub-item:not(:last-child)::after {
-    --academic-float-opacity: 0;
-  }
-  .academic-layout .pub-item:not(:last-child)::after {
-    --academic-float-distance: 0px;
-    animation-delay: inherit;
-  }
-  .academic-layout .research-directions li,
-  .academic-layout .about-news li,
-  .academic-layout .academic-row,
-  .academic-layout .service-list li,
-  .academic-layout .pub-item {
-    --academic-float-distance: 4px;
-    --academic-float-opacity: 0.67;
-  }
-  .academic-layout .research-directions li:nth-child(1),
-  .academic-layout .about-news li:nth-child(1),
-  .academic-layout .academic-row:nth-child(1),
-  .academic-layout .service-list li:nth-child(1) {
-    animation-delay: calc(164ms + var(--academic-section-delay, 0ms));
-  }
-  .academic-layout .pub-item:nth-child(1) {
-    animation-delay: 85ms;
-  }
-  .academic-layout .research-directions li:nth-child(2),
-  .academic-layout .about-news li:nth-child(2),
-  .academic-layout .academic-row:nth-child(2),
-  .academic-layout .service-list li:nth-child(2) {
-    animation-delay: calc(183ms + var(--academic-section-delay, 0ms));
-  }
-  .academic-layout .pub-item:nth-child(2) {
-    animation-delay: 104ms;
-  }
-  .academic-layout .research-directions li:nth-child(3),
-  .academic-layout .about-news li:nth-child(3),
-  .academic-layout .academic-row:nth-child(3),
-  .academic-layout .service-list li:nth-child(3) {
-    animation-delay: calc(202ms + var(--academic-section-delay, 0ms));
-  }
-  .academic-layout .pub-item:nth-child(3) {
-    animation-delay: 123ms;
-  }
-  .academic-layout .research-directions li:nth-child(4),
-  .academic-layout .about-news li:nth-child(4),
-  .academic-layout .academic-row:nth-child(4),
-  .academic-layout .service-list li:nth-child(4) {
-    animation-delay: calc(221ms + var(--academic-section-delay, 0ms));
-  }
-  .academic-layout .pub-item:nth-child(4) {
-    animation-delay: 142ms;
-  }
-  .academic-layout .research-directions li:nth-child(5),
-  .academic-layout .about-news li:nth-child(5),
-  .academic-layout .academic-row:nth-child(5),
-  .academic-layout .service-list li:nth-child(5) {
-    animation-delay: calc(240ms + var(--academic-section-delay, 0ms));
-  }
-  .academic-layout .pub-item:nth-child(5) {
-    animation-delay: 161ms;
-  }
-  .academic-layout .research-directions li:nth-child(6),
-  .academic-layout .about-news li:nth-child(6),
-  .academic-layout .academic-row:nth-child(6),
-  .academic-layout .service-list li:nth-child(6) {
-    animation-delay: calc(259ms + var(--academic-section-delay, 0ms));
-  }
-  .academic-layout .pub-item:nth-child(6) {
-    animation-delay: 180ms;
-  }
-  .academic-layout .research-directions li:nth-child(7),
-  .academic-layout .about-news li:nth-child(7),
-  .academic-layout .academic-row:nth-child(7),
-  .academic-layout .service-list li:nth-child(7) {
-    animation-delay: calc(278ms + var(--academic-section-delay, 0ms));
-  }
-  .academic-layout .pub-item:nth-child(7) {
-    animation-delay: 199ms;
-  }
-  .academic-layout .research-directions li:nth-child(8),
-  .academic-layout .about-news li:nth-child(8),
-  .academic-layout .academic-row:nth-child(8),
-  .academic-layout .service-list li:nth-child(8) {
-    animation-delay: calc(297ms + var(--academic-section-delay, 0ms));
-  }
-  .academic-layout .pub-item:nth-child(8) {
-    animation-delay: 218ms;
-  }
 }
 .academic-page .academic-section + .academic-section {
   margin-top: clamp(1.25rem, 2.7vw, 2rem);
@@ -878,20 +615,6 @@ a:focus-visible {
   position: relative;
   margin-bottom: 0;
 }
-.about-editorial-layout .about-contact .about-copy-status {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: calc(100% + 0.3rem);
-  inset-inline-start: 0;
-  inline-size: max-content;
-  max-inline-size: min(19rem, calc(100vw - 2 * var(--academic-gutter)));
-  background-color: rgba(249, 247, 241, 0.94);
-  pointer-events: none;
-  white-space: normal;
-}
-.about-editorial-layout .about-contact .about-copy-status:empty {
-  opacity: 0;
-}
 .about-editorial-layout .about-contact button[data-copy-email] {
   appearance: none;
   background-color: transparent;
@@ -949,45 +672,12 @@ a:focus-visible {
   border-radius: 50%;
   background: currentColor;
 }
-.about-editorial-layout .about-news ion-icon {
-  align-self: start;
-  width: 1em;
-  height: 1em;
-  margin-block-start: 0.24em;
-  color: #7b8794;
-  font-size: 0.9em;
-}
-.about-editorial-layout .about-news ion-icon[name="airplane-outline"] {
-  color: var(--site-blue);
-}
-.about-editorial-layout .about-news ion-icon[name="trophy-outline"] {
-  color: var(--site-red);
-}
 .about-editorial-layout .about-news time {
   color: #000;
   font-size: 0.91em;
   font-weight: 400;
   font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
-}
-@media screen and (prefers-reduced-motion: no-preference) {
-  .about-editorial-layout .about-focus,
-  .about-editorial-layout .about-contact {
-    --academic-float-distance: 5px;
-    --academic-float-opacity: 0.66;
-  }
-  .about-editorial-layout .about-focus {
-    animation-delay: 22ms;
-  }
-  .about-editorial-layout .about-contact {
-    animation-delay: 44ms;
-  }
-  .about-editorial-layout .about-bio {
-    animation-delay: 58ms;
-  }
-  .about-editorial-layout .research-summary {
-    animation-delay: 138ms;
-  }
 }
 @media (max-width: 900px) {
   .about-editorial-layout #main,
@@ -1021,92 +711,10 @@ a:focus-visible {
     padding-inline: 0.25em;
   }
 }
-.heading-with-object {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.heading-object {
-  position: relative;
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  overflow: visible;
-  appearance: none;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-.heading-object:disabled {
-  cursor: default;
-}
-.heading-object:focus-visible {
-  outline: 2px solid var(--academic-link);
-  outline-offset: 2px;
-}
-.academic-document[data-academic-theme-transition]::view-transition {
-  pointer-events: none;
-}
-.academic-document[data-academic-theme-transition]::view-transition-group(root),
-.academic-document[data-academic-theme-transition]::view-transition-old(root),
-.academic-document[data-academic-theme-transition]::view-transition-new(root) {
-  animation-duration: 760ms;
-  animation-timing-function: cubic-bezier(0.32, 0.05, 0.28, 1);
-}
-@supports (mask-image: linear-gradient(#000, transparent)) {
-  .academic-document[data-academic-theme-transition]::view-transition-old(
-      root
-    ) {
-    animation: none;
-    mix-blend-mode: normal;
-  }
-  .academic-document[data-academic-theme-transition]::view-transition-new(
-      root
-    ) {
-    mask: linear-gradient(127deg, #000 38%, transparent 62%) 100% 100%/300% 300%
-      no-repeat;
-    mix-blend-mode: normal;
-    animation-name: academic-theme-reveal;
-    animation-timing-function: cubic-bezier(0.35, 0.12, 0.36, 0.96);
-    animation-fill-mode: both;
-  }
-}
-@keyframes academic-theme-reveal {
-  to {
-    mask-position: 0 0;
-  }
-}
-.academic-theme-vortices {
-  position: fixed;
-  z-index: 110;
-  inset: 0;
-  pointer-events: none;
-  view-transition-name: academic-vortices;
-}
-.academic-document[data-academic-theme-transition]::view-transition-group(
-    academic-vortices
-  ),
-.academic-document[data-academic-theme-transition]::view-transition-new(
-    academic-vortices
-  ) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-.academic-document[data-academic-theme-transition]::view-transition-old(
-    academic-vortices
-  ) {
-  display: none;
-}
 .academic-document[data-academic-theme="night"] {
   --academic-night-ink: #e0e3eb;
   --academic-night-light: #f0f3fc;
   --academic-night-focus: #a4bcee;
-  --glass-scene-tint: 37, 45, 68;
 }
 .academic-document[data-academic-theme="night"] ::selection {
   color: #0c162c;
@@ -1128,24 +736,8 @@ a:focus-visible {
   a:not(.glass-control):focus-visible {
   color: #d8e6ff;
 }
-.academic-document[data-academic-theme="night"] .academic-heading-text {
-  text-shadow:
-    0 1px 1px #04060b,
-    0 0 12px rgba(157, 182, 233, 0.1);
-}
-.academic-document[data-academic-theme="night"] .academic-heading-icon,
-.academic-document[data-academic-theme="night"] .about-news ion-icon {
+.academic-document[data-academic-theme="night"] .academic-heading-icon {
   color: #abbcd5;
-}
-.academic-document[data-academic-theme="night"]
-  .about-news
-  ion-icon[name="airplane-outline"] {
-  color: #9bc5ee;
-}
-.academic-document[data-academic-theme="night"]
-  .about-news
-  ion-icon[name="trophy-outline"] {
-  color: #d6c49d;
 }
 .academic-document[data-academic-theme="night"] .about-news time {
   color: inherit;
@@ -1164,21 +756,6 @@ a:focus-visible {
 }
 .academic-document[data-academic-theme="night"] .academic-layout .glass-option {
   color: var(--academic-night-ink) !important;
-  background-color: rgba(15, 21, 34, 0.74);
-  background-image:
-    radial-gradient(
-      ellipse 82% 105% at var(--light-x, 24%) calc(var(--light-y, 0%) * 0.55),
-      rgba(161, 182, 231, 0.19),
-      transparent 80%
-    ),
-    linear-gradient(
-      158deg,
-      rgba(125, 145, 202, 0.1),
-      rgba(var(--glass-scene-tint), 0.28)
-    );
-  border-color: rgba(179, 199, 242, 0.38) rgba(131, 151, 193, 0.31)
-    rgba(131, 151, 193, 0.23);
-  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.35);
 }
 .academic-document[data-academic-theme="night"]
   .academic-layout
@@ -1187,40 +764,11 @@ a:focus-visible {
   .academic-layout
   .glass-option:focus-visible {
   color: var(--academic-night-light) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
-}
-.academic-document[data-academic-theme="night"]
-  .academic-layout
-  .glass-option:active {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.33);
 }
 .academic-document[data-academic-theme="night"]
   .academic-layout
   .glass-option:focus-visible {
   outline-color: var(--academic-night-focus);
-}
-.academic-document[data-academic-theme="night"] .theme-switch-moon {
-  display: none;
-}
-.academic-document[data-academic-theme="night"] .theme-switch-sun {
-  display: inline-block;
-}
-.academic-document[data-academic-theme="night"] .masthead--glass .glass-nav {
-  background:
-    radial-gradient(
-      ellipse 10rem 3rem at var(--light-x, 23%) calc(var(--light-y, 0%) * 0.38),
-      rgba(158, 181, 240, 0.2),
-      transparent 84%
-    ),
-    linear-gradient(
-        160deg,
-        rgba(127, 157, 224, 0.11),
-        rgba(var(--glass-scene-tint), 0.27)
-      )
-      rgba(12, 17, 29, 0.86);
-  border-color: rgba(154, 178, 232, 0.29);
-  border-top-color: rgba(170, 191, 242, 0.47);
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.46);
 }
 .academic-document[data-academic-theme="night"] .masthead--glass .glass-nav a {
   color: var(--academic-night-ink) !important;
@@ -1253,14 +801,4 @@ a:focus-visible {
   .glass-nav
   a[aria-current="page"] {
   color: var(--academic-night-light) !important;
-}
-.academic-document[data-academic-theme="night"] .heading-object--clock {
-  mix-blend-mode: screen;
-}
-@media (prefers-reduced-motion: reduce) {
-  .academic-document[data-academic-theme="night"]
-    .heading-object[data-night-playing]
-    [data-night-motion] {
-    animation: night-cue-highlight 620ms ease-in-out;
-  }
 }

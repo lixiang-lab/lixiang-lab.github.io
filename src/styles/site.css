@@ -1,7 +1,6 @@
-/* Geometry and type come from original-layout.css. Light is continuous across the viewport. */
+/* Light is continuous across the viewport. */
 .academic-document {
   view-transition-name: none;
-  --academic-float-name: none;
   --glass-night: 0%;
   --glass-surface: color-mix(in srgb, rgb(255 255 255 / 22%), rgb(21 32 48 / 37%) var(--glass-night));
   --glass-nav-surface: color-mix(in srgb, rgb(255 255 255 / 32%), rgb(16 26 42 / 62%) var(--glass-night));
@@ -44,6 +43,7 @@
 }
 .academic-layout .academic-module-content {
   background: transparent;
+  transform-origin: center top;
 }
 .skip {
   position: fixed;
@@ -71,9 +71,6 @@
 }
 .sky-credit a {
   color: #b8ccdc;
-}
-.js .about-copy-status:empty {
-  display: none;
 }
 html:not(.js) :is([data-copy-email], [data-copy-bib]) {
   display: none;

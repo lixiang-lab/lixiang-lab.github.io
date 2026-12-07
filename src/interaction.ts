@@ -80,7 +80,7 @@ document.addEventListener("click", (ev) => {
 });
 let nextModule = false;
 let lastModuleSwap = -Infinity;
-let moduleEntrance: Animation | undefined;
+let moduleEntrance: Animation[] = [];
 document.addEventListener("astro:before-preparation", (event) => {
   if (
     event.navigationType !== "push" ||
@@ -98,7 +98,7 @@ document.addEventListener("astro:before-preparation", (event) => {
   };
 });
 document.addEventListener("astro:before-swap", (event) => {
-  moduleEntrance?.cancel();
+  moduleEntrance.forEach(animation => animation.cancel());
   nextModule = event.from.pathname !== event.to.pathname && !event.to.hash;
   const next = event.newDocument.documentElement;
   const glassNight = root().style.getPropertyValue("--glass-night");
@@ -118,26 +118,38 @@ function revealContent() {
   if (reduced.matches || location.hash || document.hidden) return;
   const content = document.querySelector<HTMLElement>(".academic-module-content");
   if (!content) return;
-  // Move the whole live module, including the lines painted by its pseudo-elements.
-  // A single transform avoids fading the glass backdrop or animating rows separately.
+  // Move the complete page as one surface and release the blur before it settles.
   content.dataset.moduleEntering = "";
-  const entrance = content.animate(
-    [{ transform: "translate3d(0, 22px, 0)" }, { transform: "translate3d(0, 0, 0)" }],
-    { duration: 480, easing: "cubic-bezier(.22,.68,.26,1)" },
-  );
+  const entrance = [
+    content.animate(
+      [
+        { transform: "translate3d(0, 19px, 0) scale(.994)" },
+        { transform: "translate3d(0, 0, 0) scale(1)" },
+      ],
+      { duration: 740, easing: "cubic-bezier(.26,.42,.30,1)" },
+    ),
+    content.animate(
+      [{ filter: "blur(2.5px)" }, { filter: "blur(0px)" }],
+      { duration: 420, easing: "cubic-bezier(.34,.10,.38,1)" },
+    ),
+  ];
   moduleEntrance = entrance;
-  entrance.pause();
-  entrance.currentTime = 0;
+  for (const animation of entrance) {
+    animation.pause();
+    animation.currentTime = 0;
+  }
   const release = () => {
     delete content.dataset.moduleEntering;
-    if (moduleEntrance === entrance) moduleEntrance = undefined;
+    if (moduleEntrance === entrance) moduleEntrance = [];
   };
-  void entrance.finished.then(() => requestAnimationFrame(release), release);
+  void Promise.allSettled(entrance.map(animation => animation.finished))
+    .then(() => requestAnimationFrame(release));
   // Let the browser paint newly loaded text, images and icons before moving them.
   requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
     if (moduleEntrance !== entrance) return;
-    if (content.isConnected && !reduced.matches) entrance.play();
-    else entrance.cancel();
+    for (const animation of entrance)
+      if (content.isConnected && !reduced.matches) animation.play();
+      else animation.cancel();
   })));
 }
 
@@ -190,5 +202,6 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !initialized) schedule();
 });
 reduced.addEventListener("change", () => {
-  if (!reduced.matches) schedule();
+  if (reduced.matches) moduleEntrance.forEach(animation => animation.cancel());
+  else schedule();
 });

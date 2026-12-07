@@ -1,7 +1,7 @@
 ---
 import {ClientRouter} from 'astro:transitions';
 import meta from '../data/metadata.json';
-import '../styles/original-layout.css';
+import '../styles/layout.css';
 import '../styles/heading-art.css';
 import '../styles/site.css';
 interface Props {page: keyof typeof meta | 'missing'}
@@ -13,7 +13,7 @@ const routes=[['/','About'],['/experience/','Experience'],['/publications/','Pub
 const dayColor = '#fcfcfb';
 ---
 <!doctype html>
-<html lang="en" class="academic-document" data-academic-scene={page} data-page={page} data-academic-theme="day">
+<html lang="en" class="academic-document" data-page={page} data-academic-theme="day">
 <head>
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
   <meta name="theme-color" content={dayColor} data-day={dayColor} data-night="#101a30"/>

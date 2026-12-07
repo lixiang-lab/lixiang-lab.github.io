@@ -294,7 +294,7 @@ test("a night navigation keeps its live sky at the document swap", async ({
   );
 });
 
-test("navigation lifts the entire module on one transform", async ({ page }) => {
+test("the whole module floats in and comes into focus", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => {
     document.addEventListener("astro:after-swap", () => {
@@ -308,8 +308,14 @@ test("navigation lifts the entire module on one transform", async ({ page }) => 
           typeof frame.transform === "string" && new DOMMatrixReadOnly(frame.transform).m42 > 0,
         ),
       );
+      const focus = effects.find(effect => {
+        const frames = effect.getKeyframes();
+        return effect.target === module && frames[0].filter === "blur(2.5px)" &&
+          frames.at(-1)?.filter === "blur(0px)";
+      });
       document.body.dataset.moduleLift = String(Boolean(
-        lift && module.contains(main) && module.contains(main.lastElementChild) &&
+        lift && focus && Number(focus.getTiming().duration) < Number(lift.getTiming().duration) &&
+        module.contains(main) && module.contains(main.lastElementChild) &&
         module.contains(document.querySelector(".sky-credit")) &&
         !module.contains(document.querySelector(".glass-nav")),
       ));
