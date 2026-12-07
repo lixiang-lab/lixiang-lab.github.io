@@ -45,23 +45,46 @@
   background: transparent;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .academic-document[data-module-reveal] .academic-module-content {
-    --reveal-span: 100vh;
-    --reveal-span: 100lvh;
-    --reveal-feather: clamp(36px, 6vh, 72px);
-    animation: module-reveal 500ms cubic-bezier(.25,.48,.38,1);
+  .academic-document[data-module-reveal="pending"] {
+    --module-reveal-play-state: paused;
+  }
+  .academic-document[data-module-reveal] .academic-module-content :is(
+    .about-identity, .about-focus, .about-contact, .about-bio,
+    .about-section > h2, .research-summary, .research-directions, .about-news,
+    .academic-page > h1, .academic-section, .pub-item, .sky-credit
+  ),
+  .academic-document[data-module-reveal] .about-details::before {
+    animation: module-reveal 240ms cubic-bezier(.22,.61,.36,1)
+      var(--module-reveal-delay, 0ms) backwards;
+    animation-play-state: var(--module-reveal-play-state, running);
+  }
+  .academic-module-content .about-focus { --module-reveal-delay: 18ms; }
+  .academic-module-content .about-contact { --module-reveal-delay: 34ms; }
+  .academic-module-content :is(.about-bio, .academic-section, .pub-item:first-child) {
+    --module-reveal-delay: 46ms;
+  }
+  .academic-module-content .about-details::before { --module-reveal-delay: 60ms; }
+  .academic-module-content :is(.about-section > h2, .pub-item:nth-child(2)) {
+    --module-reveal-delay: 70ms;
+  }
+  .academic-module-content :is(.research-summary, .pub-item:nth-child(3)) {
+    --module-reveal-delay: 88ms;
+  }
+  .academic-module-content :is(
+    .research-directions, .about-news, .academic-section + .academic-section,
+    .pub-item:nth-child(n + 4), .sky-credit
+  ) {
+    --module-reveal-delay: 108ms;
+  }
+  .academic-module-content .pub-item { --module-reveal-from: .78; }
+  .academic-module-content :is(
+    .about-bio, .about-news, .academic-page--service .academic-section, .sky-credit
+  ) {
+    --module-reveal-from: .86;
   }
   @keyframes module-reveal {
-    /* A moving alpha edge leaves the text in place. Below the first screen
-       the second mask keeps the rest of the page available. */
-    from, to {
-      mask-image: linear-gradient(#000 calc(100% - var(--reveal-feather)), transparent),
-        linear-gradient(#000, #000);
-      mask-size: 100% calc(var(--reveal-span) + var(--reveal-feather)), 100% 100%;
-      mask-repeat: no-repeat;
-    }
-    from { mask-position: 0 calc(0px - var(--reveal-span)), 0 var(--reveal-span); }
-    to { mask-position: 0 0, 0 var(--reveal-span); }
+    from { opacity: var(--module-reveal-from, .57); }
+    to { opacity: 1; }
   }
 }
 .skip {

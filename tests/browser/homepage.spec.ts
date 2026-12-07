@@ -294,33 +294,48 @@ test("a night navigation keeps its live sky at the document swap", async ({
   );
 });
 
-test("the reveal edge moves down while the content stays sharp and still", async ({ page }) => {
+test("upper content becomes opaque first while all text stays sharp and still", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => {
     document.addEventListener("astro:after-swap", () => {
       const module = document.querySelector(".academic-module-content")!;
       const main = document.getElementById("main")!;
-      const animation = module.getAnimations().find(
-        candidate => candidate instanceof CSSAnimation && candidate.animationName === "module-reveal",
+      const groups = module.getAnimations({ subtree: true }).flatMap(animation => {
+        if (!(animation instanceof CSSAnimation) || animation.animationName !== "module-reveal") return [];
+        const effect = animation.effect;
+        if (!(effect instanceof KeyframeEffect) || !effect.target || effect.pseudoElement) return [];
+        return [{ animation, effect, element: effect.target, delay: Number(effect.getTiming().delay) }];
+      });
+      const top = groups.find(({ element }) =>
+        element.matches(".about-identity, .academic-page > h1"),
       );
-      if (!animation) {
+      const bottom = groups.find(({ delay }) => delay === 108);
+      if (!top || !bottom) {
         document.body.dataset.revealChecked = "false";
         return;
       }
-      const time = animation.currentTime;
-      animation.currentTime = 0;
-      const edge = () => Number.parseFloat(getComputedStyle(module).maskPosition.split(",")[0].split(" ").at(-1)!);
-      const start = edge();
-      const bounds = main.getBoundingClientRect();
-      animation.currentTime = 200;
-      const middle = edge();
-      const styles = getComputedStyle(module);
-      const checked = start < middle && middle < 0 &&
-        styles.maskImage.includes("linear-gradient") && styles.filter === "none" &&
-        styles.transform === "none" && main.getBoundingClientRect().top === bounds.top &&
+      const unchanged = (group: typeof top) => {
+        const at = group.animation.currentTime;
+        group.animation.currentTime = 0;
+        const start = group.element.getBoundingClientRect();
+        const from = Number(getComputedStyle(group.element).opacity);
+        group.animation.currentTime = 125;
+        const end = group.element.getBoundingClientRect();
+        const { opacity, filter, transform } = getComputedStyle(group.element);
+        group.animation.currentTime = at;
+        return {
+          progress: (Number(opacity) - from) / (1 - from),
+          stable: start.top === end.top && start.left === end.left &&
+            filter === "none" && transform === "none",
+        };
+      };
+      const upper = unchanged(top);
+      const lower = unchanged(bottom);
+      const checked = upper.stable && lower.stable && upper.progress > lower.progress + 0.45 &&
+        Number(bottom.effect.getTiming().duration) + bottom.delay <= 350 &&
+        getComputedStyle(module).maskImage === "none" &&
         module.contains(main.lastElementChild) && module.contains(document.querySelector(".sky-credit")) &&
         !module.contains(document.querySelector(".glass-nav"));
-      animation.currentTime = time;
       document.body.dataset.revealChecked = String(checked);
     });
   });
@@ -342,7 +357,7 @@ test("repeated reloads show the content immediately", async ({ page }) => {
   for (let refresh = 0; refresh < 3; refresh++) {
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator("html")).not.toHaveAttribute("data-module-reveal", "");
-    await expect(page.locator(".academic-module-content")).toHaveCSS("mask-image", "none");
+    await expect(page.locator("main > h1")).toHaveCSS("opacity", "1");
     await expect(page.locator("html")).not.toHaveAttribute("data-saw-reveal", "");
   }
 });

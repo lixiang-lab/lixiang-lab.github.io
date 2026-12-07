@@ -83,6 +83,21 @@ let lastModuleSwap = -Infinity;
 function clearModuleReveal() {
   delete root().dataset.moduleReveal;
 }
+function watchModuleReveal() {
+  if (!root().hasAttribute("data-module-reveal")) return;
+  const content = document.querySelector(".academic-module-content");
+  if (!content) return;
+  requestAnimationFrame(() => {
+    if (!content.isConnected || !root().hasAttribute("data-module-reveal")) return;
+    root().dataset.moduleReveal = "";
+    const fades = content.getAnimations({ subtree: true }).filter(
+      animation => animation instanceof CSSAnimation && animation.animationName === "module-reveal",
+    );
+    void Promise.allSettled(fades.map(animation => animation.finished)).then(() => {
+      if (content.isConnected) clearModuleReveal();
+    });
+  });
+}
 document.addEventListener("astro:before-preparation", (event) => {
   if (
     event.navigationType !== "push" ||
@@ -101,6 +116,10 @@ document.addEventListener("astro:before-preparation", (event) => {
 });
 document.addEventListener("astro:before-swap", (event) => {
   clearModuleReveal();
+  // The persistent page is painted live. Release the native snapshot before
+  // starting the opacity animations on the incoming content.
+  void event.viewTransition.ready.catch(() => {});
+  event.viewTransition.skipTransition();
   nextModule =
     event.navigationType !== "traverse" &&
     event.from.pathname !== event.to.pathname &&
@@ -119,11 +138,6 @@ document.addEventListener("astro:before-swap", (event) => {
   }
 });
 
-document.addEventListener("animationend", (event) => {
-  if (event.animationName === "module-reveal" && event.target === document.querySelector(".academic-module-content")) {
-    clearModuleReveal();
-  }
-});
 document.addEventListener("focusin", (event) => {
   if ((event.target as Element).closest(".academic-module-content")) clearModuleReveal();
 });
@@ -139,7 +153,10 @@ document.addEventListener("astro:after-swap", () => {
   }
   if (nextModule) {
     lastModuleSwap = performance.now();
-    if (!reduced.matches && !document.hidden) root().dataset.moduleReveal = "";
+    if (!reduced.matches && !document.hidden) {
+      root().dataset.moduleReveal = "pending";
+      watchModuleReveal();
+    }
   }
   nextModule = false;
 });
@@ -161,6 +178,7 @@ async function enableScene() {
 }
 reflect();
 bindHeadingObjects();
+watchModuleReveal();
 new MutationObserver(() =>
   document.dispatchEvent(new Event("academic-theme-change")),
 ).observe(root(), {

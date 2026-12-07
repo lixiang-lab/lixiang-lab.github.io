@@ -8,6 +8,7 @@ for (const theme of ["day", "night"]) {
       // the browser scheduler and real WebGL draws run as in the live page.
       const gl = WebGL2RenderingContext.prototype;
       const clocks = new WeakSet<WebGLUniformLocation>();
+      const refinement = new WeakSet<WebGLUniformLocation>();
       const locate = gl.getUniformLocation;
       const setFloat = gl.uniform1f;
       let time = 5;
@@ -18,6 +19,7 @@ for (const theme of ["day", "night"]) {
         const location = locate.call(this, program, name);
         if (location && ["phase", "opticsTime"].includes(name))
           clocks.add(location);
+        if (location && name === "detailMix") refinement.add(location);
         return location;
       };
       gl.uniform1f = function (location, value) {
@@ -26,6 +28,8 @@ for (const theme of ["day", "night"]) {
           location,
           location && clocks.has(location) ? time : value,
         );
+        if (location && refinement.has(location) && value === 1)
+          document.documentElement.dataset.testSkyDetail = "ready";
       };
     });
     const errors: string[] = [];
@@ -41,6 +45,10 @@ for (const theme of ["day", "night"]) {
       await page.waitForFunction(() =>
         !document.documentElement.style.getPropertyValue("--glass-night")
       );
+      // Wait for the asynchronously decoded texture to finish crossfading.
+      await expect(page.locator("html")).toHaveAttribute("data-test-sky-detail", "ready", {
+        timeout: 20_000,
+      });
     }
     await page.waitForLoadState("networkidle");
     const frame = () =>
