@@ -50,31 +50,25 @@ for (const art of cases) {
     await expect(button).toBeEnabled();
     if (art.kind !== "clock")
       await expect(button).toHaveAttribute("aria-pressed", "false");
-    const duration = (selector: string) =>
-      button
-        .locator(selector)
-        .first()
-        .evaluate((el) =>
-          el.getAnimations().map((a) => a.effect?.getTiming().duration),
-        );
-    await button.focus();
     // Capture the actual animations in the input event. A busy CI renderer can
     // finish a short transition before the next Playwright round trip.
-    await button.evaluate((node, selector) => {
+    const captureDuration = (selector: string) => button.evaluate((node, selector) => {
       const layer = node.querySelector(selector)!;
       node.addEventListener("click", () => {
         const times = layer.getAnimations().map(a => a.effect?.getTiming().duration);
-        node.setAttribute("data-test-day-durations", JSON.stringify(times));
+        node.setAttribute("data-test-durations", JSON.stringify(times));
       }, { once: true });
-    }, art.day);
+    }, selector);
+    await captureDuration(art.day);
     await button.click();
-    const dayDurations = await button.getAttribute("data-test-day-durations");
+    const dayDurations = await button.getAttribute("data-test-durations");
     expect(JSON.parse(dayDurations ?? "[]")).toContain(art.dayMs);
     await page.locator(".switch").click();
     await expect(page.locator("html")).toHaveAttribute(
       "data-academic-theme",
       "night",
     );
+    await page.waitForFunction(() => !document.documentElement.style.getPropertyValue("--glass-night"));
     if (art.kind === "lamp") await button.press("Space"); // Extinguish the lamp carried from daylight.
     if (art.kind === "book") {
       const globe = button.locator("canvas");
@@ -84,8 +78,10 @@ for (const art of cases) {
       await button.press("Space");
       await expect.poll(pixels).not.toBe(before);
     } else {
+      await captureDuration(art.night);
       await button.press("Space");
-      await expect.poll(() => duration(art.night)).toContain(art.nightMs);
+      const nightDurations = await button.getAttribute("data-test-durations");
+      expect(JSON.parse(nightDurations ?? "[]")).toContain(art.nightMs);
       if (art.kind === "seal") {
         const delays = await button
           .locator(".heading-dish-waves use")

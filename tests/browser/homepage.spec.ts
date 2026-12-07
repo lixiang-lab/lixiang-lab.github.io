@@ -294,27 +294,35 @@ test("a night navigation keeps its live sky at the document swap", async ({
   );
 });
 
-test("the whole module floats in and comes into focus", async ({ page }) => {
+test("higher content comes into focus before lower content", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => {
     document.addEventListener("astro:after-swap", () => {
       const module = document.querySelector(".academic-module-content")!;
       const main = document.getElementById("main")!;
-      const effects = module.getAnimations({ subtree: true })
-        .map(animation => animation.effect)
-        .filter(effect => effect instanceof KeyframeEffect);
-      const lift = effects.find(effect =>
-        effect.target === module && effect.getKeyframes().some(frame =>
-          typeof frame.transform === "string" && new DOMMatrixReadOnly(frame.transform).m42 > 0,
-        ),
-      );
-      const focus = effects.find(effect => {
-        const frames = effect.getKeyframes();
-        return effect.target === module && frames[0].filter === "blur(2.5px)" &&
-          frames.at(-1)?.filter === "blur(0px)";
-      });
+      const focusedRows = module.getAnimations({ subtree: true }).flatMap(animation => {
+        const effect = animation.effect;
+        if (!(effect instanceof KeyframeEffect) || !effect.target) return [];
+        const first = effect.getKeyframes()[0];
+        return first.filter === "blur(2px)" && typeof first.transform === "string"
+          ? [{ animation, element: effect.target, delay: Number(effect.getTiming().delay),
+              offset: new DOMMatrixReadOnly(first.transform).m42 }]
+          : [];
+      }).sort((a, b) => a.delay - b.delay);
+      const upper = focusedRows[0];
+      const lower = focusedRows.at(-1);
+      const blurAt = (row: NonNullable<typeof upper>, elapsed: number) => {
+        const before = row.animation.currentTime;
+        row.animation.currentTime = elapsed;
+        const blur = parseFloat(getComputedStyle(row.element).filter.slice(5)) || 0;
+        row.animation.currentTime = before;
+        return blur;
+      };
       document.body.dataset.moduleLift = String(Boolean(
-        lift && focus && Number(focus.getTiming().duration) < Number(lift.getTiming().duration) &&
+        upper && lower && upper.offset > 0 && upper.offset <= 7 &&
+        lower.delay > upper.delay &&
+        blurAt(upper, upper.delay + 360) < 0.1 &&
+        blurAt(lower, upper.delay + 360) > 0.1 &&
         module.contains(main) && module.contains(main.lastElementChild) &&
         module.contains(document.querySelector(".sky-credit")) &&
         !module.contains(document.querySelector(".glass-nav")),

@@ -118,21 +118,43 @@ function revealContent() {
   if (reduced.matches || location.hash || document.hidden) return;
   const content = document.querySelector<HTMLElement>(".academic-module-content");
   if (!content) return;
-  // Move the complete page as one surface and release the blur before it settles.
+  const rows = Array.from(content.querySelectorAll<HTMLElement>(
+    ".about-identity, .about-focus, .about-contact, .about-bio, .about-section > h2, " +
+    ".research-summary, .research-directions > li, .about-news > li, " +
+    ".academic-page > h1, .academic-page > p, .academic-section > h2, " +
+    ".academic-list > li, .pub-item, .sky-credit",
+  ), element => ({ element, bounds: element.getBoundingClientRect() }))
+    .filter(({ bounds }) => bounds.width > 0 && bounds.height > 0);
+  if (!rows.length) return;
+
+  // Time the waves by visual position so neighbouring columns move together.
+  const firstTop = Math.max(0, Math.min(...rows.filter(({ bounds }) => bounds.bottom > 0)
+    .map(({ bounds }) => bounds.top)));
+  const delayAt = (top: number) => Math.min(420, Math.round(Math.max(0, top - firstTop) * 0.48));
+  const rules = Array.from(content.querySelectorAll<HTMLElement>(".about-details, .academic-list"));
+  const distance = innerWidth < 720 ? 5 : 7;
   content.dataset.moduleEntering = "";
-  const entrance = [
-    content.animate(
-      [
-        { transform: "translate3d(0, 19px, 0) scale(.994)" },
-        { transform: "translate3d(0, 0, 0) scale(1)" },
-      ],
-      { duration: 740, easing: "cubic-bezier(.26,.42,.30,1)" },
-    ),
-    content.animate(
-      [{ filter: "blur(2.5px)" }, { filter: "blur(0px)" }],
-      { duration: 420, easing: "cubic-bezier(.34,.10,.38,1)" },
-    ),
-  ];
+  for (const rule of rules) {
+    rule.style.setProperty("--rule-entry-delay", delayAt(rule.getBoundingClientRect().top) + "ms");
+    rule.style.setProperty("--rule-entry-distance", distance + "px");
+  }
+  const entrance = rows.map(({ element, bounds }) => {
+    // Focus passes only touch rows near the viewport. Offscreen rows share the lift.
+    const soften = bounds.bottom > 0 && bounds.top < innerHeight + 96;
+    const start = { transform: `translate3d(0, ${distance}px, 0)` };
+    const end = { transform: "translate3d(0, 0, 0)" };
+    const frames = soften ? [
+      { ...start, filter: "blur(2px)" },
+      { transform: `translate3d(0, ${distance * .27}px, 0)`, filter: "blur(0px)", offset: .73 },
+      { ...end, filter: "blur(0px)" },
+    ] : [start, end];
+    return element.animate(frames, {
+      delay: delayAt(bounds.top),
+      duration: 560,
+      easing: "cubic-bezier(.32,.38,.30,1)",
+      fill: "backwards",
+    });
+  });
   moduleEntrance = entrance;
   for (const animation of entrance) {
     animation.pause();
@@ -140,6 +162,11 @@ function revealContent() {
   }
   const release = () => {
     delete content.dataset.moduleEntering;
+    delete content.dataset.modulePlaying;
+    for (const rule of rules) {
+      rule.style.removeProperty("--rule-entry-delay");
+      rule.style.removeProperty("--rule-entry-distance");
+    }
     if (moduleEntrance === entrance) moduleEntrance = [];
   };
   void Promise.allSettled(entrance.map(animation => animation.finished))
@@ -147,9 +174,10 @@ function revealContent() {
   // Let the browser paint newly loaded text, images and icons before moving them.
   requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
     if (moduleEntrance !== entrance) return;
-    for (const animation of entrance)
-      if (content.isConnected && !reduced.matches) animation.play();
-      else animation.cancel();
+    if (content.isConnected && !reduced.matches) {
+      content.dataset.modulePlaying = "";
+      entrance.forEach(animation => animation.play());
+    } else entrance.forEach(animation => animation.cancel());
   })));
 }
 

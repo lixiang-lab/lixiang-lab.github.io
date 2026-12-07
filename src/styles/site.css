@@ -43,7 +43,16 @@
 }
 .academic-layout .academic-module-content {
   background: transparent;
-  transform-origin: center top;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .academic-module-content[data-module-playing] :is(.about-details, .academic-list)::before {
+    animation: rule-entry 560ms cubic-bezier(.32,.38,.30,1)
+      var(--rule-entry-delay, 0ms) backwards;
+  }
+  @keyframes rule-entry {
+    from { transform: translateY(var(--rule-entry-distance, 7px)); }
+    to { transform: translateY(0); }
+  }
 }
 .skip {
   position: fixed;
