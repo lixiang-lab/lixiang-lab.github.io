@@ -1,6 +1,9 @@
 import * as T from "three";
 import { Blend, slower, type Tier } from "./state";
-import { vertex, atmosphere, daylight, composite } from "./shaders";
+import { vertex, daylight, composite } from "./shaders";
+import {
+  atmosphere, starVertex, starFragment, meteorVertex, meteorFragment, starField, meteorPassing,
+} from "./sky-field";
 const root = () => document.documentElement;
 const offsets: Record<string, number> = {
   about: -0.45,
@@ -43,19 +46,13 @@ export async function start(canvas: HTMLCanvasElement) {
     type: outputType,
     depthBuffer: false,
   });
+  const particles = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const paperTarget = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const mesh = new T.Mesh(new T.PlaneGeometry(2, 2));
   mesh.frustumCulled = false;
   const screen = new T.Scene();
   screen.add(mesh);
   const cam = new T.Camera();
-  const loader = new T.TextureLoader();
-  const [stars, galaxyPreview] = await Promise.all([
-    loader.loadAsync("/sky/bright-stars.png"),
-    loader.loadAsync("/sky/galaxy-1024.webp"),
-  ]);
-  galaxyPreview.colorSpace = T.SRGBColorSpace;
-  renderer.initTexture(galaxyPreview);
   let tier: Tier =
     innerWidth < 720
       ? "balanced"
@@ -69,24 +66,41 @@ export async function start(canvas: HTMLCanvasElement) {
     id = 0,
     last = 0,
     skyAt = -10000,
+    hazeAt = -10000,
     slow = 0,
     frames = 0;
 
   const night = new Blend(theme()),
-    camera = new Blend(offsets[root().dataset.page ?? "about"] ?? 0),
-    clarity = new Blend(0);
+    camera = new Blend(offsets[root().dataset.page ?? "about"] ?? 0);
   const viewport = new T.Vector2();
   let sceneSeconds = 0;
-  const sky = uniforms({
-    overview: galaxyPreview,
-    galaxy: galaxyPreview,
-    stars,
-    galaxyRegion: new T.Vector4(0, 0, 1, 1),
-    phase: 0,
-    aspect: 1,
-    cameraTurn: 0,
-    detailMix: 0,
-  });
+  const sky = uniforms({ phase: 0, aspect: 1, cameraTurn: 0 });
+  const pointScale = { value: 1 };
+  const particleMaterial = {
+    uniforms: { ...sky, pointScale },
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+  };
+  const field = starField(1900);
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.BufferAttribute(field.positions, 3));
+  geometry.setAttribute("variation", new T.BufferAttribute(field.variation, 2));
+  const stars = new T.Points(geometry, new T.ShaderMaterial({
+    ...particleMaterial,
+    vertexShader: starVertex,
+    fragmentShader: starFragment,
+  }));
+  const meteor = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+    ...particleMaterial,
+    vertexShader: meteorVertex,
+    fragmentShader: meteorFragment,
+  }));
+  const skyParticles = new T.Scene();
+  stars.frustumCulled = meteor.frustumCulled = false;
+  skyParticles.add(stars, meteor);
   const pageNames = ["about", "experience", "publications", "service"];
   const lightTarget = new T.Vector4(0, 0, 0, 0);
   function targetPageLight() {
@@ -105,6 +119,7 @@ export async function start(canvas: HTMLCanvasElement) {
   });
   const post = uniforms({
     background: bg.texture,
+    nightParticles: particles.texture,
     daylight: paperTarget.texture,
     marginEdges: paper.marginEdges.value,
     size: viewport,
@@ -163,11 +178,19 @@ export async function start(canvas: HTMLCanvasElement) {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5, scale));
     renderer.setSize(viewportWidth, viewportHeight, false);
     const dims = renderer.getDrawingBufferSize(new T.Vector2());
-    const skyScale = tier === "balanced" ? 0.78 : 0.94;
+    // Resolve the point lights separately so the coarser fog pass cannot blur them.
+    const particleScale = tier === "balanced" ? 0.80 : 0.94;
+    const fogBudget = tier === "balanced" ? 82_000 : 180_000;
+    const hazeScale = Math.min(0.56, Math.sqrt(fogBudget / Math.max(1, dims.x * dims.y)));
     bg.setSize(
-      Math.max(1, Math.round(dims.x * skyScale)),
-      Math.max(1, Math.round(dims.y * skyScale)),
+      Math.max(1, Math.round(dims.x * hazeScale)),
+      Math.max(1, Math.round(dims.y * hazeScale)),
     );
+    particles.setSize(
+      Math.max(1, Math.round(dims.x * particleScale)),
+      Math.max(1, Math.round(dims.y * particleScale)),
+    );
+    pointScale.value = particles.height / Math.max(1, viewportHeight);
     paperTarget.setSize(
       Math.max(1, Math.round(dims.x * 0.65)),
       Math.max(1, Math.round(dims.y * 0.65)),
@@ -206,55 +229,6 @@ export async function start(canvas: HTMLCanvasElement) {
       tier !== "static"
     )
       id = requestAnimationFrame(draw);
-  }
-  let detail: T.Texture | null = null;
-  let detailRequested = false;
-  let detailFailed = false;
-  let uploadPending = false;
-  async function requestDetail() {
-    detailRequested = true;
-    const width = tier === "balanced" ? 2048 : 4096;
-    try {
-      const url = `/sky/galaxy-view-${width}.webp`;
-      if (typeof createImageBitmap === "function") {
-        const response = await fetch(url, { priority: "low" });
-        if (!response.ok) throw Error("Galaxy detail unavailable");
-        const image = await createImageBitmap(await response.blob(), {
-          imageOrientation: "flipY",
-          premultiplyAlpha: "none",
-        });
-        detail = new T.Texture(image);
-        detail.needsUpdate = true;
-      } else {
-        detail = await loader.loadAsync(url);
-      }
-      detail.colorSpace = T.SRGBColorSpace;
-      wake();
-    } catch {
-      // The overview remains live. A later theme selection can retry.
-      detail = null;
-      detailFailed = true;
-    }
-  }
-  function queueDetailUpload(texture: T.Texture) {
-    uploadPending = true;
-    const upload = () => {
-      uploadPending = false;
-      const now = performance.now();
-      if (
-        document.hidden || gone || motion.matches || tier === "static" ||
-        night.to !== 1 || night.active(now) || camera.active(now)
-      ) return;
-      renderer.initTexture(texture);
-      sky.galaxy.value = texture;
-      sky.galaxyRegion.value.set(.28125, .21875, .5625, .625);
-      clarity.move(1, performance.now(), 640);
-      wake(true);
-    };
-    // Large texture upload can block the GPU. Wait for idle after the animation,
-    // and check again in case a new click or navigation arrived first.
-    if ("requestIdleCallback" in window) requestIdleCallback(upload);
-    else setTimeout(upload, 160);
   }
   function updateTier(next: Tier) {
     tier = next;
@@ -304,10 +278,10 @@ export async function start(canvas: HTMLCanvasElement) {
   function draw(now: number) {
     id = 0;
     if (document.hidden || gone || motion.matches || tier === "static") return;
-    const refining = clarity.active(now);
-    const transitioning = night.active(now) || camera.active(now) || refining;
-    const skyInterval = tier === "balanced" ? 76 : 42;
-    const minInterval = transitioning
+    const transitioning = night.active(now) || camera.active(now);
+    const shootingStar = night.to === 1 && meteorPassing(sceneSeconds);
+    const skyInterval = tier === "balanced" ? 48 : 31;
+    const minInterval = transitioning || shootingStar
       ? tier === "balanced"
         ? 30
         : 14
@@ -367,7 +341,7 @@ export async function start(canvas: HTMLCanvasElement) {
         );
       }
     } else clearFold();
-    const active = changing || moving || refining;
+    const active = changing || moving;
     const seconds = Math.min(0.12, Math.max(0.001, (now - last) / 1000));
     const ease = 1 - Math.exp(-seconds * 9);
     paper.pageLights.value.lerp(lightTarget, ease);
@@ -382,12 +356,6 @@ export async function start(canvas: HTMLCanvasElement) {
         slow = 0;
         updateTier(slower(tier));
         if ((tier as Tier) === "static") return;
-      }
-    }
-    if (!active && blend === 1) {
-      if (!detailRequested) void requestDetail();
-      else if (detail && sky.galaxy.value !== detail && !uploadPending) {
-        queueDetailUpload(detail);
       }
     }
     if (
@@ -407,21 +375,22 @@ export async function start(canvas: HTMLCanvasElement) {
       query = gl.createQuery();
       gl.beginQuery(timer.TIME_ELAPSED_EXT, query);
     }
-    const turn = camera.at(now);
-    if (
-      !frames ||
-      (blend > 0 && (skyDirty || moving || refining ||
-        sky.detailMix.value !== clarity.to || now - skyAt >= skyInterval))
-    ) {
+    if (blend > 0) {
       sky.phase.value = sceneSeconds;
-      sky.cameraTurn.value = turn;
-      sky.detailMix.value = clarity.at(now);
-      renderer.setRenderTarget(bg);
-      renderer.setClearColor(0, 1);
-      renderer.clear();
-      mesh.material = skyMaterial;
-      renderer.render(screen, cam);
-      skyAt = now;
+      sky.cameraTurn.value = camera.at(now);
+      if (skyDirty || now - hazeAt >= (tier === "balanced" ? 155 : 100)) {
+        renderer.setRenderTarget(bg);
+        mesh.material = skyMaterial;
+        renderer.render(screen, cam);
+        hazeAt = now;
+      }
+      if (skyDirty || active || shootingStar || now - skyAt >= skyInterval) {
+        renderer.setRenderTarget(particles);
+        renderer.setClearColor(0, 0);
+        renderer.clear();
+        renderer.render(skyParticles, cam);
+        skyAt = now;
+      }
       skyDirty = false;
     }
     // Reuse the most recent daylight frame while the two scenes crossfade.
@@ -458,7 +427,7 @@ export async function start(canvas: HTMLCanvasElement) {
     root().dataset.rendering = "";
     debug.frames = ++frames;
     last = now;
-    if (active || blend < 0.001) id = requestAnimationFrame(draw);
+    if (active || shootingStar || blend < 0.001) id = requestAnimationFrame(draw);
     else if (!document.hidden) {
       clearTimeout(idle);
       idle = setTimeout(() => invalidate(false), minInterval);
@@ -472,10 +441,6 @@ export async function start(canvas: HTMLCanvasElement) {
   document.addEventListener("visual:theme", () => {
     const next = theme();
     if (next === 0) paperDirty = true;
-    if (next === 1 && detailFailed) {
-      detailFailed = false;
-      detailRequested = false;
-    }
     night.move(next, performance.now(), tier === "balanced" ? 650 : 1450);
     wake(true);
   });
@@ -548,6 +513,7 @@ export async function start(canvas: HTMLCanvasElement) {
   await renderer.compileAsync(screen, cam);
   mesh.material = postMaterial;
   await renderer.compileAsync(screen, cam);
+  await renderer.compileAsync(skyParticles, cam);
   night.move(theme(), performance.now(), 0);
   resize();
   bind();

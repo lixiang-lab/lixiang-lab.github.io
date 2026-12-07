@@ -8,38 +8,6 @@ void main() {
   gl_Position=vec4(position.xy,0.,1.);
 }`;
 
-export const atmosphere = `
-varying vec2 uvScreen;
-uniform sampler2D overview, galaxy, stars;
-uniform float phase, aspect, cameraTurn, detailMix;
-uniform vec4 galaxyRegion;
-vec3 nightField(vec2 p) {
-  vec3 view=normalize(vec3(p.x*aspect*1.52+cameraTurn*.12,p.y*1.32,1.));
-  vec2 plane=mat2(.798,-.603,.603,.798)*view.xy;
-  vec2 skyUV=vec2(.565+atan(plane.x,view.z)/6.283185,.547+asin(plane.y)/3.141593);
-  vec2 gUV=(skyUV-galaxyRegion.xy)/galaxyRegion.zw;
-  // Move diffuse galactic light at a long spatial wavelength. Fine survey detail
-  // and the separately sampled star catalogue stay at fixed celestial coordinates.
-  vec2 flow=vec2(.015*sin(phase*.035), .007*(sin(phase*.029+3.*skyUV.x)-sin(3.*skyUV.x)));
-  vec3 broad=textureLod(overview,skyUV,1.42).rgb;
-  vec3 drifting=textureLod(overview,skyUV+flow,1.42).rgb;
-  vec3 survey=detailMix<1. ? texture(overview,skyUV).rgb : vec3(0.);
-  if (detailMix>0.) survey=mix(survey,texture(galaxy,gUV).rgb,detailMix);
-  vec3 light=max(vec3(0.),survey+.80*(drifting-broad));
-  float luminance=dot(light,vec3(.2126,.7152,.0722));
-  vec3 grade=mix(vec3(.70,.83,1.06),vec3(1.02,.94,.83),smoothstep(.02,.22,luminance));
-  float edge=1.-.19*smoothstep(.28,.74,length(p*vec2(.92,1.1)));
-  // A soft shoulder reveals structure in the dust lanes and lets the stars stay sharp.
-  vec3 sky=vec3(.005,.009,.017)+light*grade*(.83/(1.+luminance/.11));
-  vec2 cell=floor(skyUV*vec2(720.,360.));
-  float offset=fract(dot(cell,vec2(.61803,.43758)))*6.283185;
-  float shimmer=.86+.14*sin(phase*.73+offset);
-  return edge*sky+texture(stars,skyUV).rgb*vec3(.095,.102,.114)*shimmer;
-}
-void main() {
-  vec2 p=uvScreen-.5;
-  gl_FragColor = vec4(nightField(p), 1.);
-}`;
 export const daylight = `
 varying vec2 uvScreen;
 uniform vec2 size;
@@ -56,7 +24,7 @@ void main() {
 
 export const composite = `
 varying vec2 uvScreen;
-uniform sampler2D background, daylight;
+uniform sampler2D background, nightParticles, daylight;
 uniform vec2 size, marginEdges;
 uniform vec4 holes[2];
 uniform float night, transit, direction;
@@ -79,12 +47,15 @@ void main(){
  }
  vec2 skyUV=clamp(uvScreen+offset/size,0.,1.);
  vec3 color=texture2D(background,skyUV).rgb;
+ vec3 sparks=texture2D(nightParticles,skyUV).rgb;
  float readingWidth=min(110.,(marginEdges.y-marginEdges.x)*.27);
  if(readingWidth>1.) {
    float reading=smoothstep(marginEdges.x-readingWidth,marginEdges.x+readingWidth,px.x)*
      (1.-smoothstep(marginEdges.y-readingWidth,marginEdges.y+readingWidth,px.x));
    color*=1.-.25*reading;
+   sparks*=1.-.53*reading;
  }
+ color+=sparks;
  color=mix(color,vec3(.001,.002,.004),shadow)+fire*ring;
  gl_FragColor=vec4(color,1.);
  #include <tonemapping_fragment>

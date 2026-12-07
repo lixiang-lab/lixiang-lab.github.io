@@ -145,7 +145,7 @@ test("a new visit starts in day mode even in a reused tab or dark OS", async ({ 
   await expect(root).toHaveAttribute("data-academic-theme", "day");
 });
 
-test("soft white returns after a round trip through the live galaxy", async ({ page }) => {
+test("soft white returns after a round trip through the procedural sky", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", request => requests.push(new URL(request.url()).pathname));
   await page.goto("/publications/");
@@ -155,13 +155,12 @@ test("soft white returns after a round trip through the live galaxy", async ({ p
   await page.locator(".switch").click();
   await expect(root).toHaveAttribute("data-academic-theme", "night");
   await expect(page.locator("#sky")).toHaveCSS("background-image", "none");
-  expect(requests.some(path => path === "/sky/galaxy-1024.webp")).toBe(true);
   await page.locator(".switch").click();
   await expect(root).toHaveAttribute("data-academic-theme", "day");
   await expect(root).toHaveCSS("background-color", "rgb(252, 252, 251)");
   await expect(page.locator("#sky")).toHaveCSS("background-image", "none");
   await expect(page.locator("nav")).toHaveCSS("backdrop-filter", /blur/);
-  expect(requests.filter(path => /\/sky\/(?:cloud-volume|day[.-])/.test(path))).toEqual([]);
+  expect(requests.filter(path => path.startsWith("/sky/"))).toEqual([]);
 });
 
 test("ten BibTeX entries and email copy the original payload", async ({

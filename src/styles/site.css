@@ -12,6 +12,13 @@
 }
 .academic-document[data-academic-theme="night"] {
   --glass-night: 100%;
+  --still-sky:
+    radial-gradient(circle at 13px 27px, #afc3da70 0.55px, transparent 1.25px) 0 0 / 146px 127px,
+    radial-gradient(circle at 43px 36px, #c9dafa78 0.6px, transparent 1.3px) 0 0 / 219px 173px,
+    radial-gradient(circle at 79px 53px, #cbd3e441 0.5px, transparent 1px) 0 0 / 131px 157px,
+    radial-gradient(ellipse at 12% 65%, #2a304e, transparent 70%),
+    radial-gradient(ellipse at 92% 55%, #202e48, transparent 60%),
+    #0e1b2b;
 }
 #sky {
   position: fixed;
@@ -21,7 +28,7 @@
   overflow: hidden;
 }
 [data-academic-theme="night"][data-quality="static"] #sky {
-  background: url("/sky/night.webp") center/cover no-repeat;
+  background: var(--still-sky);
 }
 #sky canvas {
   display: block;
@@ -59,7 +66,7 @@
   .academic-document[data-module-reveal] .academic-module-content :is(
     .about-identity, .about-focus, .about-contact, .about-bio,
     .about-section > h2, .research-summary, .research-directions, .about-news,
-    .academic-page > h1, .academic-section, .pub-item, .sky-credit
+    .academic-page > h1, .academic-section, .pub-item
   ),
   .academic-document[data-module-reveal] .about-details::before {
     animation: module-reveal 240ms cubic-bezier(.22,.61,.36,1)
@@ -79,13 +86,13 @@
   }
   .academic-module-content :is(
     .research-directions, .about-news, .academic-section + .academic-section,
-    .pub-item:nth-child(n + 4), .sky-credit
+    .pub-item:nth-child(n + 4)
   ) {
     --module-reveal-delay: 108ms;
   }
   .academic-module-content .pub-item { --module-reveal-from: .78; }
   .academic-module-content :is(
-    .about-bio, .about-news, .academic-page--service .academic-section, .sky-credit
+    .about-bio, .about-news, .academic-page--service .academic-section
   ) {
     --module-reveal-from: .86;
   }
@@ -108,18 +115,6 @@
   width: 1px;
   height: 1px;
   overflow: hidden;
-}
-.sky-credit {
-  display: none;
-}
-[data-academic-theme="night"] .sky-credit {
-  display: block;
-  margin: 1.2rem var(--academic-gutter) 0;
-  text-align: right;
-  font-size: 0.65rem;
-}
-.sky-credit a {
-  color: #b8ccdc;
 }
 html:not(.js) :is([data-copy-email], [data-copy-bib]) {
   display: none;
@@ -206,7 +201,7 @@ details pre {
 }
 @media (prefers-reduced-motion: reduce) {
   [data-academic-theme="night"] #sky {
-    background: url("/sky/night.webp") center/cover no-repeat;
+    background: var(--still-sky);
   }
   #sky canvas {
     display: none;

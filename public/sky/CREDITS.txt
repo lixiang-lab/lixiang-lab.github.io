@@ -1,6 +1,2 @@
-Milky Way panorama: ESO/S. Brunier. Source https://www.eso.org/public/images/eso0932a/
-CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
-Local derivatives are resized, reprojected, compressed and color graded. The source is an LDR photograph.
-Bright stars from D3-Celestial by Olaf Frohn, via HYG (Hipparcos/Yale/Gliese).
-https://github.com/ofrohn/d3-celestial/blob/master/data/stars.6.json
+The night background is generated in src/scene/sky-field.ts.
 Earth uses the NASA/GSFC Blue Marble texture included in the original homepage.
