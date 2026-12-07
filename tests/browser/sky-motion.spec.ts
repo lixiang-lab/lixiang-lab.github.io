@@ -3,12 +3,14 @@ import { test, expect } from "@playwright/test";
 for (const theme of ["day", "night"]) {
   const scene = theme === "day" ? "daytime paper light" : "night sky";
   test(scene + " moves with time and stays independent of the pointer", async ({ page }) => {
+    // Use the overview texture for the pointer test. The optional idle upgrade
+    // changes the image on its own and is not part of the pointer behavior.
+    await page.route("**/sky/galaxy-view-*.webp", route => route.fulfill({ status: 204 }));
     await page.addInitScript(() => {
       // Hold only the environmental clocks. Camera, pointer handling,
       // the browser scheduler and real WebGL draws run as in the live page.
       const gl = WebGL2RenderingContext.prototype;
       const clocks = new WeakSet<WebGLUniformLocation>();
-      const refinement = new WeakSet<WebGLUniformLocation>();
       const locate = gl.getUniformLocation;
       const setFloat = gl.uniform1f;
       let time = 5;
@@ -19,7 +21,6 @@ for (const theme of ["day", "night"]) {
         const location = locate.call(this, program, name);
         if (location && ["phase", "opticsTime"].includes(name))
           clocks.add(location);
-        if (location && name === "detailMix") refinement.add(location);
         return location;
       };
       gl.uniform1f = function (location, value) {
@@ -28,8 +29,6 @@ for (const theme of ["day", "night"]) {
           location,
           location && clocks.has(location) ? time : value,
         );
-        if (location && refinement.has(location) && value === 1)
-          document.documentElement.dataset.testSkyDetail = "ready";
       };
     });
     const errors: string[] = [];
@@ -45,10 +44,6 @@ for (const theme of ["day", "night"]) {
       await page.waitForFunction(() =>
         !document.documentElement.style.getPropertyValue("--glass-night")
       );
-      // Wait for the asynchronously decoded texture to finish crossfading.
-      await expect(page.locator("html")).toHaveAttribute("data-test-sky-detail", "ready", {
-        timeout: 20_000,
-      });
     }
     await page.waitForLoadState("networkidle");
     const frame = () =>
