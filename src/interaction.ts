@@ -80,7 +80,9 @@ document.addEventListener("click", (ev) => {
 });
 let nextModule = false;
 let lastModuleSwap = -Infinity;
-let moduleEntrance: Animation[] = [];
+function clearModuleReveal() {
+  delete root().dataset.moduleReveal;
+}
 document.addEventListener("astro:before-preparation", (event) => {
   if (
     event.navigationType !== "push" ||
@@ -98,8 +100,11 @@ document.addEventListener("astro:before-preparation", (event) => {
   };
 });
 document.addEventListener("astro:before-swap", (event) => {
-  moduleEntrance.forEach(animation => animation.cancel());
-  nextModule = event.from.pathname !== event.to.pathname && !event.to.hash;
+  clearModuleReveal();
+  nextModule =
+    event.navigationType !== "traverse" &&
+    event.from.pathname !== event.to.pathname &&
+    !event.to.hash;
   const next = event.newDocument.documentElement;
   const glassNight = root().style.getPropertyValue("--glass-night");
   if (glassNight) next.style.setProperty("--glass-night", glassNight);
@@ -114,72 +119,17 @@ document.addEventListener("astro:before-swap", (event) => {
   }
 });
 
-function revealContent() {
-  if (reduced.matches || location.hash || document.hidden) return;
-  const content = document.querySelector<HTMLElement>(".academic-module-content");
-  if (!content) return;
-  const rows = Array.from(content.querySelectorAll<HTMLElement>(
-    ".about-identity, .about-focus, .about-contact, .about-bio, .about-section > h2, " +
-    ".research-summary, .research-directions > li, .about-news > li, " +
-    ".academic-page > h1, .academic-page > p, .academic-section > h2, " +
-    ".academic-list > li, .pub-item, .sky-credit",
-  ), element => ({ element, bounds: element.getBoundingClientRect() }))
-    .filter(({ bounds }) => bounds.width > 0 && bounds.height > 0);
-  if (!rows.length) return;
-
-  // Time the waves by visual position so neighbouring columns move together.
-  const firstTop = Math.max(0, Math.min(...rows.filter(({ bounds }) => bounds.bottom > 0)
-    .map(({ bounds }) => bounds.top)));
-  const delayAt = (top: number) => Math.min(420, Math.round(Math.max(0, top - firstTop) * 0.48));
-  const rules = Array.from(content.querySelectorAll<HTMLElement>(".about-details, .academic-list"));
-  const distance = innerWidth < 720 ? 5 : 7;
-  content.dataset.moduleEntering = "";
-  for (const rule of rules) {
-    rule.style.setProperty("--rule-entry-delay", delayAt(rule.getBoundingClientRect().top) + "ms");
-    rule.style.setProperty("--rule-entry-distance", distance + "px");
+document.addEventListener("animationend", (event) => {
+  if (event.animationName === "module-reveal" && event.target === document.querySelector(".academic-module-content")) {
+    clearModuleReveal();
   }
-  const entrance = rows.map(({ element, bounds }) => {
-    // Focus passes only touch rows near the viewport. Offscreen rows share the lift.
-    const soften = bounds.bottom > 0 && bounds.top < innerHeight + 96;
-    const start = { transform: `translate3d(0, ${distance}px, 0)` };
-    const end = { transform: "translate3d(0, 0, 0)" };
-    const frames = soften ? [
-      { ...start, filter: "blur(2px)" },
-      { transform: `translate3d(0, ${distance * .27}px, 0)`, filter: "blur(0px)", offset: .73 },
-      { ...end, filter: "blur(0px)" },
-    ] : [start, end];
-    return element.animate(frames, {
-      delay: delayAt(bounds.top),
-      duration: 560,
-      easing: "cubic-bezier(.32,.38,.30,1)",
-      fill: "backwards",
-    });
-  });
-  moduleEntrance = entrance;
-  for (const animation of entrance) {
-    animation.pause();
-    animation.currentTime = 0;
-  }
-  const release = () => {
-    delete content.dataset.moduleEntering;
-    delete content.dataset.modulePlaying;
-    for (const rule of rules) {
-      rule.style.removeProperty("--rule-entry-delay");
-      rule.style.removeProperty("--rule-entry-distance");
-    }
-    if (moduleEntrance === entrance) moduleEntrance = [];
-  };
-  void Promise.allSettled(entrance.map(animation => animation.finished))
-    .then(() => requestAnimationFrame(release));
-  // Let the browser paint newly loaded text, images and icons before moving them.
-  requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
-    if (moduleEntrance !== entrance) return;
-    if (content.isConnected && !reduced.matches) {
-      content.dataset.modulePlaying = "";
-      entrance.forEach(animation => animation.play());
-    } else entrance.forEach(animation => animation.cancel());
-  })));
-}
+});
+document.addEventListener("focusin", (event) => {
+  if ((event.target as Element).closest(".academic-module-content")) clearModuleReveal();
+});
+window.addEventListener("scroll", () => {
+  if (window.scrollY > 0) clearModuleReveal();
+}, { passive: true });
 
 document.addEventListener("astro:after-swap", () => {
   reflect();
@@ -189,7 +139,7 @@ document.addEventListener("astro:after-swap", () => {
   }
   if (nextModule) {
     lastModuleSwap = performance.now();
-    revealContent();
+    if (!reduced.matches && !document.hidden) root().dataset.moduleReveal = "";
   }
   nextModule = false;
 });
@@ -211,7 +161,6 @@ async function enableScene() {
 }
 reflect();
 bindHeadingObjects();
-revealContent();
 new MutationObserver(() =>
   document.dispatchEvent(new Event("academic-theme-change")),
 ).observe(root(), {
@@ -227,9 +176,10 @@ function schedule() {
 if (document.readyState === "complete") schedule();
 else window.addEventListener("load", schedule, { once: true });
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !initialized) schedule();
+  if (document.hidden) clearModuleReveal();
+  else if (!initialized) schedule();
 });
 reduced.addEventListener("change", () => {
-  if (reduced.matches) moduleEntrance.forEach(animation => animation.cancel());
+  if (reduced.matches) clearModuleReveal();
   else schedule();
 });

@@ -294,45 +294,56 @@ test("a night navigation keeps its live sky at the document swap", async ({
   );
 });
 
-test("higher content comes into focus before lower content", async ({ page }) => {
+test("the reveal edge moves down while the content stays sharp and still", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => {
     document.addEventListener("astro:after-swap", () => {
       const module = document.querySelector(".academic-module-content")!;
       const main = document.getElementById("main")!;
-      const focusedRows = module.getAnimations({ subtree: true }).flatMap(animation => {
-        const effect = animation.effect;
-        if (!(effect instanceof KeyframeEffect) || !effect.target) return [];
-        const first = effect.getKeyframes()[0];
-        return first.filter === "blur(2px)" && typeof first.transform === "string"
-          ? [{ animation, element: effect.target, delay: Number(effect.getTiming().delay),
-              offset: new DOMMatrixReadOnly(first.transform).m42 }]
-          : [];
-      }).sort((a, b) => a.delay - b.delay);
-      const upper = focusedRows[0];
-      const lower = focusedRows.at(-1);
-      const blurAt = (row: NonNullable<typeof upper>, elapsed: number) => {
-        const before = row.animation.currentTime;
-        row.animation.currentTime = elapsed;
-        const blur = parseFloat(getComputedStyle(row.element).filter.slice(5)) || 0;
-        row.animation.currentTime = before;
-        return blur;
-      };
-      document.body.dataset.moduleLift = String(Boolean(
-        upper && lower && upper.offset > 0 && upper.offset <= 7 &&
-        lower.delay > upper.delay &&
-        blurAt(upper, upper.delay + 360) < 0.1 &&
-        blurAt(lower, upper.delay + 360) > 0.1 &&
-        module.contains(main) && module.contains(main.lastElementChild) &&
-        module.contains(document.querySelector(".sky-credit")) &&
-        !module.contains(document.querySelector(".glass-nav")),
-      ));
+      const animation = module.getAnimations().find(
+        candidate => candidate instanceof CSSAnimation && candidate.animationName === "module-reveal",
+      );
+      if (!animation) {
+        document.body.dataset.revealChecked = "false";
+        return;
+      }
+      const time = animation.currentTime;
+      animation.currentTime = 0;
+      const edge = () => Number.parseFloat(getComputedStyle(module).maskPosition.split(",")[0].split(" ").at(-1)!);
+      const start = edge();
+      const bounds = main.getBoundingClientRect();
+      animation.currentTime = 200;
+      const middle = edge();
+      const styles = getComputedStyle(module);
+      const checked = start < middle && middle < 0 &&
+        styles.maskImage.includes("linear-gradient") && styles.filter === "none" &&
+        styles.transform === "none" && main.getBoundingClientRect().top === bounds.top &&
+        module.contains(main.lastElementChild) && module.contains(document.querySelector(".sky-credit")) &&
+        !module.contains(document.querySelector(".glass-nav"));
+      animation.currentTime = time;
+      document.body.dataset.revealChecked = String(checked);
     });
   });
   for (const path of [...routes.slice(1), "/"]) {
     await page.locator('nav a[href="' + path + '"]').click();
     await expect(page.locator("nav [aria-current]")).toHaveAttribute("href", path);
-    await expect(page.locator("body")).toHaveAttribute("data-module-lift", "true");
+    await expect(page.locator("body")).toHaveAttribute("data-reveal-checked", "true");
+  }
+});
+
+test("repeated reloads show the content immediately", async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener("animationstart", (event) => {
+      if (event.animationName === "module-reveal") document.documentElement.dataset.sawReveal = "";
+    });
+  });
+  await page.goto("/publications/");
+  await expect(page.locator("html")).toHaveAttribute("data-saw-reveal", "");
+  for (let refresh = 0; refresh < 3; refresh++) {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).not.toHaveAttribute("data-module-reveal", "");
+    await expect(page.locator(".academic-module-content")).toHaveCSS("mask-image", "none");
+    await expect(page.locator("html")).not.toHaveAttribute("data-saw-reveal", "");
   }
 });
 

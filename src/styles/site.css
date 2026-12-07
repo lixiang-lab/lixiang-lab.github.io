@@ -45,13 +45,23 @@
   background: transparent;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .academic-module-content[data-module-playing] :is(.about-details, .academic-list)::before {
-    animation: rule-entry 560ms cubic-bezier(.32,.38,.30,1)
-      var(--rule-entry-delay, 0ms) backwards;
+  .academic-document[data-module-reveal] .academic-module-content {
+    --reveal-span: 100vh;
+    --reveal-span: 100lvh;
+    --reveal-feather: clamp(36px, 6vh, 72px);
+    animation: module-reveal 500ms cubic-bezier(.25,.48,.38,1);
   }
-  @keyframes rule-entry {
-    from { transform: translateY(var(--rule-entry-distance, 7px)); }
-    to { transform: translateY(0); }
+  @keyframes module-reveal {
+    /* A moving alpha edge leaves the text in place. Below the first screen
+       the second mask keeps the rest of the page available. */
+    from, to {
+      mask-image: linear-gradient(#000 calc(100% - var(--reveal-feather)), transparent),
+        linear-gradient(#000, #000);
+      mask-size: 100% calc(var(--reveal-span) + var(--reveal-feather)), 100% 100%;
+      mask-repeat: no-repeat;
+    }
+    from { mask-position: 0 calc(0px - var(--reveal-span)), 0 var(--reveal-span); }
+    to { mask-position: 0 0, 0 var(--reveal-span); }
   }
 }
 .skip {

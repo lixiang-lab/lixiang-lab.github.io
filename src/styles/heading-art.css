@@ -308,7 +308,7 @@
 @media (prefers-reduced-motion: no-preference) {
   /* Keep each drawing rasterized on its own layer before the fold reaches the
      swap. A barely transparent layer keeps the browser's raster cache warm. */
-  .js.academic-document .academic-layout .academic-module-content:not([data-module-entering])
+  .js.academic-document:not([data-module-reveal]) .academic-layout .academic-module-content
     .heading-object[data-night-label]
     .heading-art-frame > .heading-object-art {
     display: block;
@@ -318,12 +318,12 @@
     backface-visibility: hidden;
     will-change: opacity;
   }
-  .js.academic-document:not([data-academic-theme="night"])
-    .academic-layout .academic-module-content:not([data-module-entering])
+  .js.academic-document:not([data-academic-theme="night"]):not([data-module-reveal])
+    .academic-layout .academic-module-content
     .heading-object[data-night-label]
     .heading-art-frame > .heading-object-art:not(.heading-night-art),
-  .js.academic-document[data-academic-theme="night"]
-    .academic-layout .academic-module-content:not([data-module-entering])
+  .js.academic-document[data-academic-theme="night"]:not([data-module-reveal])
+    .academic-layout .academic-module-content
     .heading-object[data-night-label]
     .heading-art-frame > .heading-night-art {
     opacity: 1;
