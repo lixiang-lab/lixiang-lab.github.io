@@ -19,9 +19,9 @@ function reflect() {
       "aria-label",
       preferred === "day" ? "Switch to night mode" : "Switch to day mode",
     );
-  document
-    .querySelector("[name=theme-color]")
-    ?.setAttribute("content", preferred === "day" ? "#f7f5f1" : "#101a30");
+  const browserBar = document.querySelector<HTMLMetaElement>("[name=theme-color]");
+  const color = browserBar?.dataset[preferred];
+  if (browserBar && color) browserBar.content = color;
 }
 async function copy(button: HTMLButtonElement, text: string) {
   try {
@@ -78,45 +78,28 @@ document.addEventListener("click", (ev) => {
     if (text) void copy(b, text);
   }
 });
-let lit: HTMLElement | null = null;
-document.addEventListener(
-  "pointermove",
-  (ev) => {
-    if (ev.pointerType !== "mouse" || reduced.matches) return;
-    const control = (ev.target as Element).closest<HTMLElement>(
-      ".glass-control,.glass-nav",
-    );
-    if (lit !== control) {
-      lit?.style.removeProperty("--light-x");
-      lit?.style.removeProperty("--light-y");
-      lit = control;
-    }
-    if (!control) return;
-    const rect = control.getBoundingClientRect();
-    control.style.setProperty(
-      "--light-x",
-      ((ev.clientX - rect.left) / rect.width) * 78 + 11 + "%",
-    );
-    control.style.setProperty(
-      "--light-y",
-      ((ev.clientY - rect.top) / rect.height) * 24 + "%",
-    );
-  },
-  { passive: true },
-);
-let navigation = false;
-document.addEventListener("astro:before-preparation", () => {
-  navigation = true;
-  if (!reduced.matches)
-    document
-      .querySelector("main")
-      ?.animate(
-        [{ opacity: 1 }, { opacity: 0.94, transform: "translateY(-1px)" }],
-        { duration: 150 },
-      );
+let nextModule = false;
+let lastModuleSwap = -Infinity;
+let moduleEntrance: Animation | undefined;
+document.addEventListener("astro:before-preparation", (event) => {
+  if (
+    event.navigationType !== "push" ||
+    event.from.pathname === event.to.pathname ||
+    !event.sourceElement?.closest(".glass-nav")
+  ) return;
+  // Let a quick succession of taps settle on its latest destination instead
+  // of painting several full pages while the background starts its move.
+  const wait = lastModuleSwap + 140 - performance.now();
+  if (wait <= 0) return;
+  const load = event.loader;
+  event.loader = async () => {
+    await new Promise(resolve => setTimeout(resolve, wait));
+    if (!event.signal.aborted) await load();
+  };
 });
-// Astro replaces <html> attributes while the existing WebGL canvas persists.
 document.addEventListener("astro:before-swap", (event) => {
+  moduleEntrance?.cancel();
+  nextModule = event.from.pathname !== event.to.pathname && !event.to.hash;
   const next = event.newDocument.documentElement;
   const glassNight = root().style.getPropertyValue("--glass-night");
   if (glassNight) next.style.setProperty("--glass-night", glassNight);
@@ -130,42 +113,47 @@ document.addEventListener("astro:before-swap", (event) => {
     if (value !== undefined) next.dataset[key] = value;
   }
 });
-document.addEventListener("astro:after-swap", reflect);
-document.addEventListener("astro:page-load", () => {
+
+function revealContent() {
+  if (reduced.matches || location.hash || document.hidden) return;
+  const content = document.querySelector<HTMLElement>(".academic-module-content");
+  if (!content) return;
+  // Move the whole live module, including the lines painted by its pseudo-elements.
+  // A single transform avoids fading the glass backdrop or animating rows separately.
+  content.dataset.moduleEntering = "";
+  const entrance = content.animate(
+    [{ transform: "translate3d(0, 22px, 0)" }, { transform: "translate3d(0, 0, 0)" }],
+    { duration: 480, easing: "cubic-bezier(.22,.68,.26,1)" },
+  );
+  moduleEntrance = entrance;
+  entrance.pause();
+  entrance.currentTime = 0;
+  const release = () => {
+    delete content.dataset.moduleEntering;
+    if (moduleEntrance === entrance) moduleEntrance = undefined;
+  };
+  void entrance.finished.then(() => requestAnimationFrame(release), release);
+  // Let the browser paint newly loaded text, images and icons before moving them.
+  requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (moduleEntrance !== entrance) return;
+    if (content.isConnected && !reduced.matches) entrance.play();
+    else entrance.cancel();
+  })));
+}
+
+document.addEventListener("astro:after-swap", () => {
   reflect();
-  bindHeadingObjects();
-  if (navigation && !reduced.matches) {
-    const content = document.querySelector("main");
-    content?.querySelector("h1")?.animate(
-      [
-        { opacity: 0.9, transform: "translateY(2px)" },
-        { opacity: 1, transform: "none" },
-      ],
-      { duration: 370 },
-    );
-    const items = content?.querySelectorAll(
-      "article,.academic-section,.about-section,.about-bio",
-    );
-    items?.forEach((el, i) =>
-      el.animate(
-        [
-          {
-            opacity: 0.93,
-            transform: "translateY(3px)",
-          },
-          { opacity: 1, transform: "none" },
-        ],
-        {
-          duration: 410,
-          delay: Math.min(4, i) * 40 + 70,
-          fill: "backwards",
-          easing: "ease-out",
-        },
-      ),
-    );
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(".glass-nav a")) {
+    if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   }
-  navigation = false;
+  if (nextModule) {
+    lastModuleSwap = performance.now();
+    revealContent();
+  }
+  nextModule = false;
 });
+document.addEventListener("astro:page-load", bindHeadingObjects);
 let initialized = false;
 async function enableScene() {
   if (initialized || reduced.matches || document.hidden) {
@@ -183,6 +171,7 @@ async function enableScene() {
 }
 reflect();
 bindHeadingObjects();
+revealContent();
 new MutationObserver(() =>
   document.dispatchEvent(new Event("academic-theme-change")),
 ).observe(root(), {

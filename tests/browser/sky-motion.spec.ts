@@ -3,8 +3,7 @@ import { test, expect } from "@playwright/test";
 for (const theme of ["day", "night"]) {
   const scene = theme === "day" ? "daytime paper light" : "night sky";
   test(scene + " moves with time and stays independent of the pointer", async ({ page }) => {
-    await page.addInitScript((theme) => {
-      sessionStorage.setItem("academic-theme", theme);
+    await page.addInitScript(() => {
       // Hold only the environmental clocks. Camera, pointer handling,
       // the browser scheduler and real WebGL draws run as in the live page.
       const gl = WebGL2RenderingContext.prototype;
@@ -28,7 +27,7 @@ for (const theme of ["day", "night"]) {
           location && clocks.has(location) ? time : value,
         );
       };
-    }, theme);
+    });
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
@@ -36,6 +35,13 @@ for (const theme of ["day", "night"]) {
     });
     await page.goto("/service/");
     await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
+    if (theme === "night") {
+      await page.locator(".switch").click();
+      await expect(page.locator("html")).toHaveAttribute("data-academic-theme", "night");
+      await page.waitForFunction(() =>
+        !document.documentElement.style.getPropertyValue("--glass-night")
+      );
+    }
     await page.waitForLoadState("networkidle");
     const frame = () =>
       page.screenshot({ clip: { x: 0, y: 110, width: 1400, height: 650 } });

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { Blend, slower, type Tier } from "./state";
-import { vertex, atmosphere, composite } from "./shaders";
+import { vertex, atmosphere, daylight, composite } from "./shaders";
 const root = () => document.documentElement;
 const offsets: Record<string, number> = {
   about: -0.45,
@@ -43,6 +43,7 @@ export async function start(canvas: HTMLCanvasElement) {
     type: outputType,
     depthBuffer: false,
   });
+  const paperTarget = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const mesh = new T.Mesh(new T.PlaneGeometry(2, 2));
   mesh.frustumCulled = false;
   const screen = new T.Scene();
@@ -63,6 +64,7 @@ export async function start(canvas: HTMLCanvasElement) {
         : "high";
   let gone = false,
     skyDirty = true,
+    paperDirty = true,
     rectDirty = true,
     id = 0,
     last = 0,
@@ -71,17 +73,19 @@ export async function start(canvas: HTMLCanvasElement) {
     frames = 0;
 
   const night = new Blend(theme()),
-    camera = new Blend(offsets[root().dataset.page ?? "about"] ?? 0);
+    camera = new Blend(offsets[root().dataset.page ?? "about"] ?? 0),
+    clarity = new Blend(0);
   const viewport = new T.Vector2();
   let sceneSeconds = 0;
   const sky = uniforms({
+    overview: galaxyPreview,
     galaxy: galaxyPreview,
     stars,
     galaxyRegion: new T.Vector4(0, 0, 1, 1),
-    night: night.to,
     phase: 0,
     aspect: 1,
     cameraTurn: 0,
+    detailMix: 0,
   });
   const pageNames = ["about", "experience", "publications", "service"];
   const lightTarget = new T.Vector4(0, 0, 0, 0);
@@ -90,14 +94,19 @@ export async function start(canvas: HTMLCanvasElement) {
     lightTarget.set(0, 0, 0, 0).setComponent(page, 1);
   }
   targetPageLight();
-  const post = uniforms({
-    background: bg.texture,
+  const paper = uniforms({
     marginEdges: new T.Vector2(),
     opticsTime: 0,
     scrollOffset: 0,
     pageLights: lightTarget.clone(),
     paper: new T.Color(getComputedStyle(root()).getPropertyValue("--day-paper").trim()).convertLinearToSRGB(),
     paperHeight: 0,
+    size: viewport,
+  });
+  const post = uniforms({
+    background: bg.texture,
+    daylight: paperTarget.texture,
+    marginEdges: paper.marginEdges.value,
     size: viewport,
     holes: [new T.Vector4(), new T.Vector4()],
     night: 0,
@@ -108,6 +117,14 @@ export async function start(canvas: HTMLCanvasElement) {
     vertexShader: vertex,
     fragmentShader: atmosphere,
     uniforms: sky,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  const paperMaterial = new T.ShaderMaterial({
+    vertexShader: vertex,
+    fragmentShader: daylight,
+    uniforms: paper,
     depthTest: false,
     depthWrite: false,
     toneMapped: false,
@@ -136,21 +153,31 @@ export async function start(canvas: HTMLCanvasElement) {
   function resize() {
     viewportWidth = canvas.clientWidth;
     viewportHeight = canvas.clientHeight;
-    const scale = tier === "balanced" ? 1 : 1.5;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, scale));
+    // Keep DOM and typography at native resolution. The soft light and sky
+    // behind them do not need a full-resolution pass on a 4K or HiDPI screen.
+    const pixelBudget =
+      tier === "balanced" ? 540_000 : tier === "high" ? 1_250_000 : 1_850_000;
+    const scale = Math.sqrt(
+      pixelBudget / Math.max(1, viewportWidth * viewportHeight),
+    );
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5, scale));
     renderer.setSize(viewportWidth, viewportHeight, false);
     const dims = renderer.getDrawingBufferSize(new T.Vector2());
-    const skyScale = tier === "balanced" ? 0.86 : 1;
+    const skyScale = tier === "balanced" ? 0.78 : 0.94;
     bg.setSize(
       Math.max(1, Math.round(dims.x * skyScale)),
       Math.max(1, Math.round(dims.y * skyScale)),
     );
-    post.size.value.set(viewportWidth, viewportHeight);
+    paperTarget.setSize(
+      Math.max(1, Math.round(dims.x * 0.65)),
+      Math.max(1, Math.round(dims.y * 0.65)),
+    );
+    viewport.set(viewportWidth, viewportHeight);
     measureMargins();
     sky.aspect.value = viewportWidth / viewportHeight;
     const rem = parseFloat(getComputedStyle(root()).fontSize);
-    post.paperHeight.value = Math.min(46 * rem, Math.max(22 * rem, viewportHeight * .76));
-    skyDirty = rectDirty = true;
+    paper.paperHeight.value = Math.min(46 * rem, Math.max(22 * rem, viewportHeight * .76));
+    skyDirty = paperDirty = rectDirty = true;
   }
   const marginTarget = new T.Vector2();
   function measureMargins() {
@@ -162,7 +189,7 @@ export async function start(canvas: HTMLCanvasElement) {
       box.left + parseFloat(style.paddingLeft),
       box.right - parseFloat(style.paddingRight),
     );
-    if (!frames) post.marginEdges.value.copy(marginTarget);
+    if (!frames) paper.marginEdges.value.copy(marginTarget);
   }
   function locate() {
     entries.forEach((e) => (e.rect = e.node.getBoundingClientRect()));
@@ -182,11 +209,10 @@ export async function start(canvas: HTMLCanvasElement) {
   }
   let detail: T.Texture | null = null;
   let detailRequested = false;
-  let detailLoading = false;
+  let detailFailed = false;
+  let uploadPending = false;
   async function requestDetail() {
-    if (detailRequested || detailLoading) return;
     detailRequested = true;
-    detailLoading = true;
     const width = tier === "balanced" ? 2048 : 4096;
     try {
       const url = `/sky/galaxy-view-${width}.webp`;
@@ -203,13 +229,32 @@ export async function start(canvas: HTMLCanvasElement) {
         detail = await loader.loadAsync(url);
       }
       detail.colorSpace = T.SRGBColorSpace;
-      wake(true);
+      wake();
     } catch {
       // The overview remains live. A later theme selection can retry.
       detail = null;
-    } finally {
-      detailLoading = false;
+      detailFailed = true;
     }
+  }
+  function queueDetailUpload(texture: T.Texture) {
+    uploadPending = true;
+    const upload = () => {
+      uploadPending = false;
+      const now = performance.now();
+      if (
+        document.hidden || gone || motion.matches || tier === "static" ||
+        night.to !== 1 || night.active(now) || camera.active(now)
+      ) return;
+      renderer.initTexture(texture);
+      sky.galaxy.value = texture;
+      sky.galaxyRegion.value.set(.28125, .21875, .5625, .625);
+      clarity.move(1, performance.now(), 640);
+      wake(true);
+    };
+    // Large texture upload can block the GPU. Wait for idle after the animation,
+    // and check again in case a new click or navigation arrived first.
+    if ("requestIdleCallback" in window) requestIdleCallback(upload);
+    else setTimeout(upload, 160);
   }
   function updateTier(next: Tier) {
     tier = next;
@@ -228,6 +273,7 @@ export async function start(canvas: HTMLCanvasElement) {
   function bind() {
     measureMargins();
     targetPageLight();
+    paperDirty = true;
     entries = Array.from(
       document.querySelectorAll<HTMLButtonElement>("[data-heading-object]"),
       (node) => ({
@@ -258,15 +304,15 @@ export async function start(canvas: HTMLCanvasElement) {
   function draw(now: number) {
     id = 0;
     if (document.hidden || gone || motion.matches || tier === "static") return;
-    const transitioning = night.active(now) || camera.active(now);
+    const refining = clarity.active(now);
+    const transitioning = night.active(now) || camera.active(now) || refining;
+    const skyInterval = tier === "balanced" ? 76 : 42;
     const minInterval = transitioning
       ? tier === "balanced"
         ? 30
         : 14
       : night.to === 1
-        ? tier === "balanced"
-          ? 120
-          : 75
+        ? skyInterval
         : tier === "balanced"
           ? 65
           : 32;
@@ -279,6 +325,7 @@ export async function start(canvas: HTMLCanvasElement) {
       viewportHeight !== canvas.clientHeight
     )
       resize();
+    if (lastScroll !== scrollY) paperDirty = true;
     if (lastScroll !== scrollY || rectDirty) locate();
     const blend = night.at(now),
       changing = night.active(now),
@@ -320,11 +367,11 @@ export async function start(canvas: HTMLCanvasElement) {
         );
       }
     } else clearFold();
-    const active = changing || moving;
+    const active = changing || moving || refining;
     const seconds = Math.min(0.12, Math.max(0.001, (now - last) / 1000));
     const ease = 1 - Math.exp(-seconds * 9);
-    post.pageLights.value.lerp(lightTarget, ease);
-    post.marginEdges.value.lerp(marginTarget, ease);
+    paper.pageLights.value.lerp(lightTarget, ease);
+    paper.marginEdges.value.lerp(marginTarget, ease);
     if (last) sceneSeconds += Math.min(now - last, 250) / 1000;
     const dt = now - last;
     if (last && active && dt < 300) {
@@ -337,13 +384,11 @@ export async function start(canvas: HTMLCanvasElement) {
         if ((tier as Tier) === "static") return;
       }
     }
-    if (night.to === 1) void requestDetail();
-    // Keep texture upload and mip generation out of the interactive transition.
-    if (!active && blend === 1 && detail && sky.galaxy.value !== detail) {
-      renderer.initTexture(detail);
-      sky.galaxy.value = detail;
-      sky.galaxyRegion.value.set(.28125, .21875, .5625, .625);
-      skyDirty = true;
+    if (!active && blend === 1) {
+      if (!detailRequested) void requestDetail();
+      else if (detail && sky.galaxy.value !== detail && !uploadPending) {
+        queueDetailUpload(detail);
+      }
     }
     if (
       timer &&
@@ -364,14 +409,13 @@ export async function start(canvas: HTMLCanvasElement) {
     }
     const turn = camera.at(now);
     if (
-      skyDirty ||
-      (sky.night.value === 0 && blend > 0) ||
-      sky.cameraTurn.value !== turn ||
-      (blend > 0 && now - skyAt >= (tier === "balanced" ? 120 : 75))
+      !frames ||
+      (blend > 0 && (skyDirty || moving || refining ||
+        sky.detailMix.value !== clarity.to || now - skyAt >= skyInterval))
     ) {
       sky.phase.value = sceneSeconds;
       sky.cameraTurn.value = turn;
-      sky.night.value = blend;
+      sky.detailMix.value = clarity.at(now);
       renderer.setRenderTarget(bg);
       renderer.setClearColor(0, 1);
       renderer.clear();
@@ -379,6 +423,16 @@ export async function start(canvas: HTMLCanvasElement) {
       renderer.render(screen, cam);
       skyAt = now;
       skyDirty = false;
+    }
+    // Reuse the most recent daylight frame while the two scenes crossfade.
+    // Scrolling, resizing and navigating still refresh the daylight projection.
+    if (blend < 1 && (!changing || paperDirty)) {
+      paper.opticsTime.value = sceneSeconds;
+      paper.scrollOffset.value = lastScroll;
+      renderer.setRenderTarget(paperTarget);
+      mesh.material = paperMaterial;
+      renderer.render(screen, cam);
+      paperDirty = false;
     }
     post.holes.value.forEach((v: T.Vector4) => v.set(-300, -300, 0, 0));
     for (const [i, e] of visible.entries()) {
@@ -396,8 +450,6 @@ export async function start(canvas: HTMLCanvasElement) {
     renderer.setRenderTarget(null);
     renderer.setViewport(0, 0, viewportWidth, viewportHeight);
     post.night.value = blend;
-    post.opticsTime.value = sceneSeconds;
-    post.scrollOffset.value = lastScroll;
     post.transit.value = changing ? Math.sin(Math.PI * blend) ** 1.35 : 0;
     post.direction.value = night.to ? 1 : -1;
     mesh.material = postMaterial;
@@ -418,13 +470,16 @@ export async function start(canvas: HTMLCanvasElement) {
     invalidate(background);
   };
   document.addEventListener("visual:theme", () => {
-    if (theme() === 1 && !detail && !detailLoading) detailRequested = false;
-    last = 0;
-    night.move(theme(), performance.now(), tier === "balanced" ? 650 : 1450);
+    const next = theme();
+    if (next === 0) paperDirty = true;
+    if (next === 1 && detailFailed) {
+      detailFailed = false;
+      detailRequested = false;
+    }
+    night.move(next, performance.now(), tier === "balanced" ? 650 : 1450);
     wake(true);
   });
   document.addEventListener("astro:after-swap", bind);
-  document.addEventListener("astro:page-load", bind);
   addEventListener("resize", () => {
     rectDirty = true;
     wake(true);
@@ -447,7 +502,7 @@ export async function start(canvas: HTMLCanvasElement) {
     const el = document.querySelector("#main");
     if (el) observer.observe(el);
   }
-  document.addEventListener("astro:page-load", watch);
+  document.addEventListener("astro:after-swap", watch);
   watch();
   document.addEventListener("visibilitychange", () => {
     clearTimeout(idle);
@@ -488,6 +543,8 @@ export async function start(canvas: HTMLCanvasElement) {
     }
   });
   mesh.material = skyMaterial;
+  await renderer.compileAsync(screen, cam);
+  mesh.material = paperMaterial;
   await renderer.compileAsync(screen, cam);
   mesh.material = postMaterial;
   await renderer.compileAsync(screen, cam);

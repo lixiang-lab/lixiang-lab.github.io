@@ -845,14 +845,18 @@ a:focus-visible {
   font-family: "Noto Serif CJK SC", "Songti SC", SimSun, serif;
   font-weight: 700;
 }
-.about-editorial-layout .about-identity img {
-  mask: url("/images/portrait-silhouette.svg") center / contain no-repeat;
+.about-editorial-layout .about-portrait {
   width: clamp(4.9rem, 7.7vw, 6.15rem);
-  height: auto;
-  aspect-ratio: 1;
+  aspect-ratio: 873 / 800;
   flex: none;
-  object-fit: contain;
-  border-radius: 0.6rem;
+  overflow: hidden;
+}
+.about-editorial-layout .about-portrait img {
+  display: block;
+  width: 118%;
+  max-width: none;
+  height: auto;
+  margin-inline: -9%;
 }
 .about-editorial-layout .about-contact {
   display: flex;

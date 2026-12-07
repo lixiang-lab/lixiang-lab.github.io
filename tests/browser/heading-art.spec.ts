@@ -48,8 +48,6 @@ for (const art of cases) {
     await expect(page.locator("html")).toHaveAttribute("data-rendering", "", { timeout: 15000 });
     const button = page.locator('[data-heading-object="' + art.kind + '"]');
     await expect(button).toBeEnabled();
-    await button.hover();
-    await page.waitForTimeout(280);
     if (art.kind !== "clock")
       await expect(button).toHaveAttribute("aria-pressed", "false");
     const duration = (selector: string) =>
@@ -69,7 +67,7 @@ for (const art of cases) {
         node.setAttribute("data-test-day-durations", JSON.stringify(times));
       }, { once: true });
     }, art.day);
-    await page.keyboard.press("Space");
+    await button.click();
     const dayDurations = await button.getAttribute("data-test-day-durations");
     expect(JSON.parse(dayDurations ?? "[]")).toContain(art.dayMs);
     await page.locator(".switch").click();
@@ -77,16 +75,16 @@ for (const art of cases) {
       "data-academic-theme",
       "night",
     );
-    if (art.kind === "lamp") await button.click(); // Extinguish the lamp carried from daylight.
+    if (art.kind === "lamp") await button.press("Space"); // Extinguish the lamp carried from daylight.
     if (art.kind === "book") {
       const globe = button.locator("canvas");
       await expect(globe).toHaveAttribute("data-earth-ready", "");
       const pixels = () => globe.evaluate((el) => (el as HTMLCanvasElement).toDataURL());
       const before = await pixels();
-      await button.click();
+      await button.press("Space");
       await expect.poll(pixels).not.toBe(before);
     } else {
-      await button.click();
+      await button.press("Space");
       await expect.poll(() => duration(art.night)).toContain(art.nightMs);
       if (art.kind === "seal") {
         const delays = await button
@@ -96,6 +94,33 @@ for (const art of cases) {
           );
         expect(delays).toEqual(["0s", "0.45s", "0.9s", "1.35s", "1.8s"]);
       }
+    }
+  });
+
+  test(art.kind + " stays still on mouse entry in both themes", async ({ page }) => {
+    await page.goto(art.route);
+    const button = page.locator('[data-heading-object="' + art.kind + '"]');
+    await expect(button).toBeEnabled();
+    const hasAnimation = (selector: string, duration: number) =>
+      button.locator(selector).first().evaluate((node, ms) =>
+        node.getAnimations().some(animation => animation.effect?.getTiming().duration === ms),
+      duration);
+    await button.hover();
+    expect(await hasAnimation(art.day, art.dayMs)).toBe(false);
+    await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
+    await page.locator(".switch").click();
+    await expect(page.locator("html")).toHaveAttribute("data-academic-theme", "night");
+    if (art.kind === "book") {
+      const globe = button.locator("canvas");
+      await expect(globe).toHaveAttribute("data-earth-ready", "");
+      const pixels = () => globe.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+      const before = await pixels();
+      await button.hover();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      expect(await pixels()).toBe(before);
+    } else {
+      await button.hover();
+      expect(await hasAnimation(art.night, art.nightMs)).toBe(false);
     }
   });
 }

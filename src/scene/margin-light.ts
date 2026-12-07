@@ -39,8 +39,8 @@ vec3 publicationFolds(vec2 pixels, vec3 color, Margin margin) {
   float vertical = margin.height - mix(0.46, 0.37, margin.side);
   float fade = margin.fade * bell(vertical / 0.30);
 
-  float fold = 0.58 + 0.22 * sin(vertical * 4.7 + mix(0.2, 2.65, margin.side));
-  fold += 0.055 * sin(vertical * 10.5 - opticsTime * 0.12 + margin.side);
+  float fold = 0.64 + 0.16 * sin(vertical * 4.1 + mix(0.2, 2.65, margin.side));
+  fold += 0.074 * sin(vertical * 8.8 - opticsTime * 0.28 + margin.side);
   float distanceToFold = margin.across - fold;
 
   float foldSurface = bell(distanceToFold / 0.15);
@@ -52,7 +52,7 @@ vec3 publicationFolds(vec2 pixels, vec3 color, Margin margin) {
   vec3 ink = mix(vec3(0.37, 0.48, 0.59), vec3(0.51, 0.49, 0.46), margin.side);
   vec3 reflection = mix(vec3(0.93, 0.97, 1.0), vec3(1.0, 0.992, 0.976), margin.side);
   float edge = distanceToFold + edgeShift;
-  float shadow = 0.13 * bell((edge - 0.045) / 0.102) + 0.08 * foldSurface;
+  float shadow = 0.08 * bell((edge - 0.045) / 0.123) + 0.05 * foldSurface;
   color = mix(color, ink, fade * shadow);
 
   float core = bell((edge + 0.023) / 0.018);
@@ -70,12 +70,11 @@ vec3 aboutMotes(vec2 pixels, vec3 color, Margin margin) {
   float focus = dust(pixels, 0.46);
   float far = dust(pixels, 0.11);
 
-  vec3 haze = mix(vec3(0.79, 0.82, 0.83), vec3(0.82, 0.81, 0.79), margin.side);
+  vec3 haze = mix(vec3(0.92, 0.90, 0.86), vec3(0.91, 0.93, 0.94), margin.side);
   color = mix(color, haze, fade * 0.24);
-  float sunbeam = bell((margin.across - trail + height * 0.29) / 0.17);
-  float glint = focus * sunbeam;
-  color = mix(color, vec3(0.55, 0.54, 0.52), fade * focus * 0.40);
-  return mix(color, vec3(1.0, 0.995, 0.982), fade * (0.70 * near + 0.22 * far + 0.41 * glint));
+  float glint = focus * (0.71 + 0.29 * sin(opticsTime * 0.51 + height * 8.3));
+  color = mix(color, vec3(0.62, 0.55, 0.43), fade * (0.47 * glint + 0.18 * far));
+  return mix(color, vec3(1.0, 0.995, 0.982), fade * (0.72 * near + 0.27 * far));
 }
 
 vec3 experienceWindowLight(vec3 color, Margin margin) {
@@ -89,14 +88,14 @@ vec3 experienceWindowLight(vec3 color, Margin margin) {
   float lit = bell((diagonal + 0.05) / (softness * 0.84));
   float bounce = bell((diagonal + 0.28) / (softness + 0.20));
   float fade = margin.fade * bell(height / 0.34) * mix(1.0, 0.62, margin.side);
-  color = mix(color, vec3(0.56, 0.67, 0.68), fade * shadow * 0.23);
+  color = mix(color, vec3(0.83, 0.81, 0.77), fade * shadow * 0.27);
   return mix(color, vec3(1.0, 0.997, 0.991), fade * (lit * (0.56 + 0.22 * margin.sunlight) + bounce * 0.18));
 }
 
 vec3 serviceCaustics(vec3 color, Margin margin) {
   float height = margin.height - mix(0.29, 0.51, margin.side);
   vec2 point = vec2(margin.across, height) * vec2(6.7, 6.3);
-  float phase = opticsTime * 0.09 + margin.side * 1.2;
+  float phase = opticsTime * 0.29 + margin.side * 1.2;
   vec2 primary = vec2(0.83, 0.53);
   vec2 secondary = vec2(-0.49, 0.91);
   float first = 1.44 * sin(dot(point, primary) + phase);
@@ -111,7 +110,7 @@ vec3 serviceCaustics(vec3 color, Margin margin) {
   float fade = margin.fade * bell((margin.across - 0.57) / 0.26) * bell(height / 0.29);
   fade *= mix(0.64, 1.0, margin.side);
 
-  color = mix(color, vec3(0.63, 0.63, 0.61), fade * 0.17);
+  color = mix(color, vec3(0.84, 0.80, 0.70), fade * 0.27);
   vec3 warm = mix(vec3(1.0, 0.994, 0.976), vec3(1.0), margin.sunlight);
   return mix(color, warm, fade * (crest * (0.63 + 0.20 * margin.sunlight) + 0.15 * scattered));
 }
@@ -120,12 +119,12 @@ vec3 pageMargins(vec2 pixels, vec3 color, float sunlight) {
   float side = step((marginEdges.x + marginEdges.y) * 0.5, pixels.x);
   float fromText = mix(marginEdges.x - pixels.x, pixels.x - marginEdges.y, side);
   float gutterWidth = mix(marginEdges.x, size.x - marginEdges.y, side);
-  if (fromText <= 0.0 || gutterWidth <= 65.0) return color;
+  if (fromText <= 0.0 || gutterWidth <= 54.0) return color;
 
   float across = fromText / gutterWidth;
   float height = (pixels.y + min(scrollOffset, 400.0) * 0.035) / paperHeight;
   float fade = smoothstep(0.12, 0.38, across) * (1.0 - smoothstep(0.83, 1.0, across));
-  fade *= smoothstep(65.0, 300.0, gutterWidth) * smoothstep(0.08, 1.30, opticsTime);
+  fade *= smoothstep(54.0, 200.0, gutterWidth) * smoothstep(0.08, 1.30, opticsTime);
   fade *= smoothstep(0.05, 0.22, height);
 
   Margin margin = Margin(across, side, height, gutterWidth, fade * mix(0.55, 1.0, sunlight), sunlight);

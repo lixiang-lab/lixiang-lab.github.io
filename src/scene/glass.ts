@@ -95,12 +95,15 @@ export function installGlass() {
       target.style.setProperty("--lens", "url(#" + id + ")");
     }
   });
-  function bind() {
-    observer.disconnect();
-    document
-      .querySelectorAll(".glass-control,.glass-nav")
-      .forEach((control) => observer.observe(control));
+  document
+    .querySelectorAll(".glass-nav,.theme-switch")
+    .forEach((control) => observer.observe(control));
+  let contacts: Element[] = [];
+  function bindContacts() {
+    contacts.forEach((control) => observer.unobserve(control));
+    contacts = Array.from(document.querySelectorAll(".about-contact .glass-control"));
+    contacts.forEach((control) => observer.observe(control));
   }
-  bind();
-  document.addEventListener("astro:after-swap", bind);
+  bindContacts();
+  document.addEventListener("astro:after-swap", bindContacts);
 }

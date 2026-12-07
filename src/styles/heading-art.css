@@ -223,11 +223,6 @@
     transition: translate 230ms cubic-bezier(0.22, 0.65, 0.24, 1);
   }
 }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .heading-object:enabled:hover .heading-object-art {
-    translate: 0 -1px;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .heading-object:enabled:active .heading-object-art {
     translate: 0 1px;
@@ -306,7 +301,33 @@
   .heading-object[data-night-label]
   .heading-art-frame > .heading-night-art {
   display: block;
+}
+.heading-art-frame > .heading-night-art {
   filter: drop-shadow(0 0 3px rgba(139, 165, 231, 0.24));
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep each drawing rasterized on its own layer before the fold reaches the
+     swap. A barely transparent layer keeps the browser's raster cache warm. */
+  .js.academic-document .academic-layout .academic-module-content:not([data-module-entering])
+    .heading-object[data-night-label]
+    .heading-art-frame > .heading-object-art {
+    display: block;
+    grid-area: 1 / 1;
+    opacity: 0.008;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    will-change: opacity;
+  }
+  .js.academic-document:not([data-academic-theme="night"])
+    .academic-layout .academic-module-content:not([data-module-entering])
+    .heading-object[data-night-label]
+    .heading-art-frame > .heading-object-art:not(.heading-night-art),
+  .js.academic-document[data-academic-theme="night"]
+    .academic-layout .academic-module-content:not([data-module-entering])
+    .heading-object[data-night-label]
+    .heading-art-frame > .heading-night-art {
+    opacity: 1;
+  }
 }
 .academic-document[data-academic-theme="night"] .heading-lamp-glow {
   background: radial-gradient(
@@ -319,35 +340,33 @@
 .academic-document[data-academic-theme="night"] .heading-object--clock {
   mix-blend-mode: screen;
 }
-.academic-document[data-academic-theme="night"]
-  .heading-object--clock
-  .heading-galaxy {
+.heading-object--clock .heading-galaxy {
   width: 34px;
   height: 34px;
   filter: none;
   -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent);
   mask-image: radial-gradient(closest-side, #000 80%, transparent);
 }
-.academic-document[data-academic-theme="night"] .heading-galaxy-rotor {
+.heading-galaxy-rotor {
   display: block;
   width: 100%;
   height: 100%;
 }
-.academic-document[data-academic-theme="night"] .heading-comet-stage,
-.academic-document[data-academic-theme="night"] .heading-dish-stage {
+.heading-comet-stage,
+.heading-dish-stage {
   overflow: visible;
 }
-.academic-document[data-academic-theme="night"] .heading-comet-flow {
+.heading-comet-flow {
   opacity: 0;
 }
-.academic-document[data-academic-theme="night"] .heading-comet-stream {
+.heading-comet-stream {
   stroke-dasharray: 9 19;
 }
-.academic-document[data-academic-theme="night"] .heading-earth {
+.heading-earth {
   --art-size: 39px;
   position: relative;
 }
-.academic-document[data-academic-theme="night"] .heading-earth-globe {
+.heading-earth-globe {
   position: absolute;
   inset: 0;
   width: 27px;
@@ -355,16 +374,14 @@
   margin: auto;
   visibility: hidden;
 }
-.academic-document[data-academic-theme="night"]
-  .heading-earth-globe[data-earth-ready] {
+.heading-earth-globe[data-earth-ready] {
   visibility: visible;
 }
-.academic-document[data-academic-theme="night"]
-  .heading-earth-globe[data-earth-ready]
+.heading-earth-globe[data-earth-ready]
   + .heading-earth-photo {
   visibility: hidden;
 }
-.academic-document[data-academic-theme="night"] .heading-earth-photo {
+.heading-earth-photo {
   display: block;
   width: 100%;
   height: 100%;
@@ -372,14 +389,14 @@
   filter: brightness(1.04);
   transform: scale(0.88);
 }
-.academic-document[data-academic-theme="night"] .heading-dish-pivot {
+.heading-dish-pivot {
   transform-origin: 24px 29px;
 }
-.academic-document[data-academic-theme="night"] .heading-dish-idle-wave,
-.academic-document[data-academic-theme="night"] .heading-dish-beacon {
+.heading-dish-idle-wave,
+.heading-dish-beacon {
   opacity: 0.36;
 }
-.academic-document[data-academic-theme="night"] .heading-dish-waves use {
+.heading-dish-waves use {
   opacity: 0;
   transform-box: view-box;
   transform-origin: 31.8px 13.1px;

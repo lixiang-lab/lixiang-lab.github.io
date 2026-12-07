@@ -54,12 +54,56 @@ test("daytime inline links and glass controls keep their own typography", async 
   }
 });
 
+test("daytime glass has a continuous outline and fixed reflection", async ({ page }) => {
+  await page.goto("/");
+  for (const control of [page.locator(".glass-nav"), page.getByRole("button", { name: "Copy email address" })]) {
+    const edge = await control.evaluate(el => getComputedStyle(el).borderTopColor);
+    await expect(control).toHaveCSS("border-bottom-color", edge);
+    await expect(control).toHaveCSS("border-left-color", edge);
+    await expect(control).toHaveCSS("border-width", "1px");
+    expect(edge).not.toBe("rgba(0, 0, 0, 0)");
+    const surface = await control.evaluate(el => getComputedStyle(el).backgroundImage);
+    await control.hover({ position: { x: 9, y: 10 } });
+    await expect(control).toHaveCSS("background-image", surface);
+    const width = (await control.boundingBox())!.width;
+    await control.hover({ position: { x: width - 12, y: 10 } });
+    await expect(control).toHaveCSS("background-image", surface);
+  }
+  await page.goto("/publications/");
+  await expect(page.locator("nav")).toHaveCSS("backdrop-filter", /blur/);
+  await expect(page.locator(".pub-link.glass-control").first()).toHaveCSS("backdrop-filter", "none");
+});
+
+test("About centers the transparent portrait in a tighter crop", async ({ page }) => {
+  await page.goto("/");
+  const portrait = page.locator(".about-identity img");
+  await expect(portrait).toHaveAttribute("src", "/images/lx-portrait.png");
+  const fit = await portrait.evaluate((img: HTMLImageElement) => {
+    const { width, height, left } = img.getBoundingClientRect();
+    const frame = img.parentElement!.getBoundingClientRect();
+    return {
+      loaded: img.naturalWidth === 873 && img.naturalHeight === 800,
+      ratioDifference: Math.abs(width / height - 873 / 800),
+      enlarged: width > frame.width && height > frame.height,
+      centerDifference: Math.abs(left + width / 2 - frame.left - frame.width / 2),
+      overflow: getComputedStyle(img.parentElement!).overflow,
+    };
+  });
+  expect(fit.loaded).toBe(true);
+  expect(fit.ratioDifference).toBeLessThan(0.01);
+  expect(fit.enlarged).toBe(true);
+  expect(fit.centerDifference).toBeLessThan(1);
+  expect(fit.overflow).toBe("hidden");
+});
+
 for (const theme of ["day", "night"] as const) {
   test("reload keeps the " + theme + " background while the sky starts", async ({ page }) => {
-    await page.goto("/robots.txt");
-    await page.evaluate(value => sessionStorage.setItem("academic-theme", value), theme);
     await page.goto("/publications/");
     await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
+    if (theme === "night") {
+      await page.locator(".switch").click();
+      await expect(page.locator("html")).toHaveAttribute("data-academic-theme", "night");
+    }
 
     const requests: string[] = [];
     page.on("request", request => requests.push(new URL(request.url()).pathname));
@@ -73,9 +117,9 @@ for (const theme of ["day", "night"] as const) {
       await page.reload({waitUntil: "domcontentloaded"});
       const root = page.locator("html");
       await expect(root).toHaveAttribute("data-academic-theme", theme);
-      await expect(root).toHaveCSS("background-color", theme === "night" ? "rgb(14, 27, 43)" : "rgb(247, 245, 241)");
+      await expect(root).toHaveCSS("background-color", theme === "night" ? "rgb(14, 27, 43)" : "rgb(252, 252, 251)");
       await expect(root).toHaveCSS("background-image", "none");
-      await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", theme === "night" ? "#101a30" : "#f7f5f1");
+      await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", theme === "night" ? "#101a30" : "#fcfcfb");
       await expect(page.locator("#sky")).toHaveCSS("background-image", "none");
       await expect(page.locator("#sky canvas")).toHaveCSS("opacity", "0");
     } finally {
@@ -87,20 +131,34 @@ for (const theme of ["day", "night"] as const) {
   });
 }
 
-test("ivory paper returns after a round trip through the live galaxy", async ({ page }) => {
+test("a new visit starts in day mode even in a reused tab or dark OS", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto("/");
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-academic-theme", "day");
+  await page.locator(".switch").click();
+  await expect(root).toHaveAttribute("data-academic-theme", "night");
+  await page.locator('nav a[href="/experience/"]').click();
+  await expect(root).toHaveAttribute("data-academic-theme", "night");
+  await page.goto("about:blank");
+  await page.goto("/publications/");
+  await expect(root).toHaveAttribute("data-academic-theme", "day");
+});
+
+test("soft white returns after a round trip through the live galaxy", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", request => requests.push(new URL(request.url()).pathname));
   await page.goto("/publications/");
   const root = page.locator("html");
   await expect(root).toHaveAttribute("data-rendering", "");
-  await expect(root).toHaveCSS("background-color", "rgb(247, 245, 241)");
+  await expect(root).toHaveCSS("background-color", "rgb(252, 252, 251)");
   await page.locator(".switch").click();
   await expect(root).toHaveAttribute("data-academic-theme", "night");
   await expect(page.locator("#sky")).toHaveCSS("background-image", "none");
   expect(requests.some(path => path === "/sky/galaxy-1024.webp")).toBe(true);
   await page.locator(".switch").click();
   await expect(root).toHaveAttribute("data-academic-theme", "day");
-  await expect(root).toHaveCSS("background-color", "rgb(247, 245, 241)");
+  await expect(root).toHaveCSS("background-color", "rgb(252, 252, 251)");
   await expect(page.locator("#sky")).toHaveCSS("background-image", "none");
   await expect(page.locator("nav")).toHaveCSS("backdrop-filter", /blur/);
   expect(requests.filter(path => /\/sky\/(?:cloud-volume|day[.-])/.test(path))).toEqual([]);
@@ -136,6 +194,8 @@ test("ten BibTeX entries and email copy the original payload", async ({
 test("renderer and context persist across routes, back and rapid theme reversals", async ({
   page,
 }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
   await page.evaluate(() => {
@@ -143,11 +203,13 @@ test("renderer and context persist across routes, back and rapid theme reversals
     Object.assign(window, {
       originalCanvas: c,
       originalContext: c.getContext("webgl2"),
+      originalMasthead: document.querySelector(".masthead--glass"),
     });
   });
   for (const path of routes.slice(1)) {
     await page.locator('nav a[href="' + path + '"]').click();
     await expect(page).toHaveURL(new RegExp(path + "$"));
+    await expect(page.locator("nav [aria-current=page]")).toHaveAttribute("href", path);
     await expect(
       page.locator("[data-heading-object] .heading-object-art:visible").first(),
     ).toBeVisible();
@@ -158,7 +220,8 @@ test("renderer and context persist across routes, back and rapid theme reversals
     const c = document.querySelector("canvas")!;
     return (
       c === Reflect.get(window, "originalCanvas") &&
-      c.getContext("webgl2") === Reflect.get(window, "originalContext")
+      c.getContext("webgl2") === Reflect.get(window, "originalContext") &&
+      document.querySelector(".masthead--glass") === Reflect.get(window, "originalMasthead")
     );
   });
   expect(same).toBe(true);
@@ -192,15 +255,25 @@ test("renderer and context persist across routes, back and rapid theme reversals
     );
     await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
   }
+  expect(errors).toEqual([]);
 });
 test("a night navigation keeps its live sky at the document swap", async ({
   page,
 }) => {
-  await page.addInitScript(() =>
-    sessionStorage.setItem("academic-theme", "night"),
-  );
   await page.goto("/publications/");
   await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
+  const earth = page.locator(".heading-earth");
+  const book = page.locator(".heading-object--book .heading-object-art:not(.heading-night-art)");
+  await expect(book).toHaveCSS("opacity", "1");
+  const hiddenArt = (el: Element) => {
+    const { display, opacity } = getComputedStyle(el);
+    return display === "none" || Number(opacity) < .02;
+  };
+  expect(await earth.evaluate(hiddenArt)).toBe(true);
+  await page.locator(".switch").click();
+  await expect(page.locator("html")).toHaveAttribute("data-academic-theme", "night");
+  await expect(earth).toHaveCSS("opacity", "1");
+  expect(await book.evaluate(hiddenArt)).toBe(true);
   await page.evaluate(() => {
     document.addEventListener(
       "astro:after-swap",
@@ -219,6 +292,54 @@ test("a night navigation keeps its live sky at the document swap", async ({
     "data-swap-sky",
     "night/true",
   );
+});
+
+test("navigation lifts the entire module on one transform", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    document.addEventListener("astro:after-swap", () => {
+      const module = document.querySelector(".academic-module-content")!;
+      const main = document.getElementById("main")!;
+      const effects = module.getAnimations({ subtree: true })
+        .map(animation => animation.effect)
+        .filter(effect => effect instanceof KeyframeEffect);
+      const lift = effects.find(effect =>
+        effect.target === module && effect.getKeyframes().some(frame =>
+          typeof frame.transform === "string" && new DOMMatrixReadOnly(frame.transform).m42 > 0,
+        ),
+      );
+      document.body.dataset.moduleLift = String(Boolean(
+        lift && module.contains(main) && module.contains(main.lastElementChild) &&
+        module.contains(document.querySelector(".sky-credit")) &&
+        !module.contains(document.querySelector(".glass-nav")),
+      ));
+    });
+  });
+  for (const path of [...routes.slice(1), "/"]) {
+    await page.locator('nav a[href="' + path + '"]').click();
+    await expect(page.locator("nav [aria-current]")).toHaveAttribute("href", path);
+    await expect(page.locator("body")).toHaveAttribute("data-module-lift", "true");
+  }
+});
+
+test("closely spaced navigation clicks settle on the latest module", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const visited: string[] = [];
+    const tap = (href: string) =>
+      document.querySelector<HTMLAnchorElement>('nav a[href="' + href + '"]')!.click();
+    document.addEventListener("astro:after-swap", () => {
+      visited.push(location.pathname);
+      document.body.dataset.visited = visited.join(" ");
+      if (location.pathname === "/experience/") {
+        setTimeout(() => tap("/publications/"), 25);
+        setTimeout(() => tap("/service/"), 50);
+      }
+    });
+  });
+  await page.locator('nav a[href="/experience/"]').click();
+  await expect(page).toHaveURL(/\/service\/$/);
+  await expect(page.locator("body")).toHaveAttribute("data-visited", "/experience/ /service/");
 });
 
 test("reduced motion, disabled WebGL and a script-free article", async ({
