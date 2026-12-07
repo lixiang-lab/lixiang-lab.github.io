@@ -78,18 +78,18 @@ document.addEventListener("click", (ev) => {
     if (text) void copy(b, text);
   }
 });
-let nextModule = false;
-let lastModuleSwap = -Infinity;
+const moduleContent = () => document.querySelector<HTMLElement>(".academic-module-content");
+type ModuleExit = { animation: Animation; signal: AbortSignal };
+let moduleExit: ModuleExit | undefined;
 function clearModuleReveal() {
   delete root().dataset.moduleReveal;
 }
 function watchModuleReveal() {
   if (!root().hasAttribute("data-module-reveal")) return;
-  const content = document.querySelector(".academic-module-content");
+  const content = moduleContent();
   if (!content) return;
   requestAnimationFrame(() => {
     if (!content.isConnected || !root().hasAttribute("data-module-reveal")) return;
-    root().dataset.moduleReveal = "";
     const fades = content.getAnimations({ subtree: true }).filter(
       animation => animation instanceof CSSAnimation && animation.animationName === "module-reveal",
     );
@@ -98,33 +98,55 @@ function watchModuleReveal() {
     });
   });
 }
+function clearModuleArrival() {
+  delete root().dataset.modulePhase;
+}
+async function fadeOutgoingModule(content: HTMLElement, signal: AbortSignal) {
+  const opacity = getComputedStyle(content).opacity;
+  moduleExit?.animation.cancel();
+  clearModuleArrival();
+  const animation = content.animate([{ opacity }, { opacity: 0 }], {
+    duration: 125, easing: "cubic-bezier(.4,0,.6,1)", fill: "both",
+  });
+  const exit = { animation, signal };
+  moduleExit = exit;
+  signal.addEventListener("abort", () => {
+    if (moduleExit !== exit || !content.isConnected) return;
+    animation.reverse();
+    void animation.finished.then(() => {
+      if (moduleExit !== exit) return;
+      animation.cancel();
+      moduleExit = undefined;
+    }, () => {});
+  }, { once: true });
+  await animation.finished.catch(() => {});
+}
 document.addEventListener("astro:before-preparation", (event) => {
   if (
     event.navigationType !== "push" ||
     event.from.pathname === event.to.pathname ||
+    event.to.hash ||
     !event.sourceElement?.closest(".glass-nav")
   ) return;
-  // Let a quick succession of taps settle on its latest destination instead
-  // of painting several full pages while the background starts its move.
-  const wait = lastModuleSwap + 140 - performance.now();
-  if (wait <= 0) return;
   const load = event.loader;
   event.loader = async () => {
-    await new Promise(resolve => setTimeout(resolve, wait));
-    if (!event.signal.aborted) await load();
+    await load();
+    if (event.signal.aborted || event.defaultPrevented || reduced.matches || document.hidden) return;
+    const content = moduleContent();
+    if (!content || !event.newDocument.querySelector(".academic-module-content")) return;
+    // Keep the current page readable while loading. Swap only at zero opacity.
+    await fadeOutgoingModule(content, event.signal);
   };
 });
 document.addEventListener("astro:before-swap", (event) => {
   clearModuleReveal();
-  // The persistent page is painted live. Release the native snapshot before
-  // starting the opacity animations on the incoming content.
   void event.viewTransition.ready.catch(() => {});
   event.viewTransition.skipTransition();
-  nextModule =
-    event.navigationType !== "traverse" &&
-    event.from.pathname !== event.to.pathname &&
-    !event.to.hash;
   const next = event.newDocument.documentElement;
+  if (moduleExit?.signal === event.signal && !reduced.matches && !document.hidden) {
+    next.dataset.modulePhase = "pending";
+  }
+  moduleExit = undefined;
   const glassNight = root().style.getPropertyValue("--glass-night");
   if (glassNight) next.style.setProperty("--glass-night", glassNight);
   for (const key of [
@@ -139,11 +161,20 @@ document.addEventListener("astro:before-swap", (event) => {
 });
 
 document.addEventListener("focusin", (event) => {
-  if ((event.target as Element).closest(".academic-module-content")) clearModuleReveal();
+  if ((event.target as Element).closest(".academic-module-content")) {
+    clearModuleReveal();
+    clearModuleArrival();
+  }
 });
 window.addEventListener("scroll", () => {
-  if (window.scrollY > 0) clearModuleReveal();
+  if (window.scrollY > 0) {
+    clearModuleReveal();
+    clearModuleArrival();
+  }
 }, { passive: true });
+document.addEventListener("animationend", (event) => {
+  if (event.animationName === "module-arrive" && event.target === moduleContent()) clearModuleArrival();
+});
 
 document.addEventListener("astro:after-swap", () => {
   reflect();
@@ -151,14 +182,14 @@ document.addEventListener("astro:after-swap", () => {
     if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  if (nextModule) {
-    lastModuleSwap = performance.now();
-    if (!reduced.matches && !document.hidden) {
-      root().dataset.moduleReveal = "pending";
-      watchModuleReveal();
-    }
+  if (root().dataset.modulePhase === "pending") {
+    const content = moduleContent();
+    requestAnimationFrame(() => {
+      if (content?.isConnected && root().dataset.modulePhase === "pending") {
+        root().dataset.modulePhase = "playing";
+      }
+    });
   }
-  nextModule = false;
 });
 document.addEventListener("astro:page-load", bindHeadingObjects);
 let initialized = false;
@@ -194,10 +225,16 @@ function schedule() {
 if (document.readyState === "complete") schedule();
 else window.addEventListener("load", schedule, { once: true });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) clearModuleReveal();
-  else if (!initialized) schedule();
+  if (document.hidden) {
+    clearModuleReveal();
+    clearModuleArrival();
+    moduleExit?.animation.finish();
+  } else if (!initialized) schedule();
 });
 reduced.addEventListener("change", () => {
-  if (reduced.matches) clearModuleReveal();
-  else schedule();
+  if (reduced.matches) {
+    clearModuleReveal();
+    clearModuleArrival();
+    moduleExit?.animation.finish();
+  } else schedule();
 });

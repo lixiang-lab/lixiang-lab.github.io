@@ -294,56 +294,54 @@ test("a night navigation keeps its live sky at the document swap", async ({
   );
 });
 
-test("upper content becomes opaque first while all text stays sharp and still", async ({ page }) => {
-  await page.goto("/");
+test("the outgoing content clears before the destination appears", async ({ page }) => {
+  await page.goto("/experience/");
   await page.evaluate(() => {
+    let outgoing: { title: string; opacity: string; scroll: number };
+    document.addEventListener("astro:before-swap", () => {
+      const module = document.querySelector(".academic-module-content")!;
+      outgoing = {
+        title: module.querySelector("h1")!.textContent!.trim(),
+        opacity: getComputedStyle(module).opacity,
+        scroll: scrollY,
+      };
+    });
     document.addEventListener("astro:after-swap", () => {
       const module = document.querySelector(".academic-module-content")!;
-      const main = document.getElementById("main")!;
-      const groups = module.getAnimations({ subtree: true }).flatMap(animation => {
-        if (!(animation instanceof CSSAnimation) || animation.animationName !== "module-reveal") return [];
-        const effect = animation.effect;
-        if (!(effect instanceof KeyframeEffect) || !effect.target || effect.pseudoElement) return [];
-        return [{ animation, effect, element: effect.target, delay: Number(effect.getTiming().delay) }];
+      document.body.dataset.handoff = JSON.stringify({
+        old: outgoing,
+        incoming: module.querySelector("h1")!.textContent!.trim(),
+        opacity: getComputedStyle(module).opacity,
       });
-      const top = groups.find(({ element }) =>
-        element.matches(".about-identity, .academic-page > h1"),
-      );
-      const bottom = groups.find(({ delay }) => delay === 108);
-      if (!top || !bottom) {
-        document.body.dataset.revealChecked = "false";
-        return;
-      }
-      const unchanged = (group: typeof top) => {
-        const at = group.animation.currentTime;
-        group.animation.currentTime = 0;
-        const start = group.element.getBoundingClientRect();
-        const from = Number(getComputedStyle(group.element).opacity);
-        group.animation.currentTime = 125;
-        const end = group.element.getBoundingClientRect();
-        const { opacity, filter, transform } = getComputedStyle(group.element);
-        group.animation.currentTime = at;
-        return {
-          progress: (Number(opacity) - from) / (1 - from),
-          stable: start.top === end.top && start.left === end.left &&
-            filter === "none" && transform === "none",
-        };
-      };
-      const upper = unchanged(top);
-      const lower = unchanged(bottom);
-      const checked = upper.stable && lower.stable && upper.progress > lower.progress + 0.45 &&
-        Number(bottom.effect.getTiming().duration) + bottom.delay <= 350 &&
-        getComputedStyle(module).maskImage === "none" &&
-        module.contains(main.lastElementChild) && module.contains(document.querySelector(".sky-credit")) &&
-        !module.contains(document.querySelector(".glass-nav"));
-      document.body.dataset.revealChecked = String(checked);
+    });
+    document.addEventListener("animationstart", event => {
+      if (event.animationName !== "module-arrive") return;
+      const module = event.target as HTMLElement;
+      const fade = module.getAnimations().find(
+        animation => animation instanceof CSSAnimation && animation.animationName === "module-arrive",
+      )!;
+      const time = fade.currentTime;
+      fade.currentTime = 55;
+      const early = Number(getComputedStyle(module).opacity);
+      fade.currentTime = 150;
+      const late = Number(getComputedStyle(module).opacity);
+      fade.currentTime = time;
+      document.body.dataset.arrivalGradient = String(early > 0 && early < late && late < 1);
     });
   });
-  for (const path of [...routes.slice(1), "/"]) {
-    await page.locator('nav a[href="' + path + '"]').click();
-    await expect(page.locator("nav [aria-current]")).toHaveAttribute("href", path);
-    await expect(page.locator("body")).toHaveAttribute("data-reveal-checked", "true");
-  }
+  const module = page.locator(".academic-module-content");
+  await page.locator('nav a[href="/publications/"]').click();
+  await expect(page.locator("body")).toHaveAttribute("data-handoff",
+    JSON.stringify({ old: { title: "Experience", opacity: "0", scroll: 0 }, incoming: "Publications", opacity: "0" }));
+  await expect(page.locator("body")).toHaveAttribute("data-arrival-gradient", "true");
+  await expect(module).toHaveCSS("opacity", "1");
+  await page.evaluate(() => scrollTo(0, 450));
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(450);
+  await page.locator('nav a[href="/service/"]').click();
+  await expect(page.locator("body")).toHaveAttribute("data-handoff",
+    JSON.stringify({ old: { title: "Publications", opacity: "0", scroll: 450 }, incoming: "Academic Service", opacity: "0" }));
+  await expect(page.locator("body")).toHaveAttribute("data-arrival-gradient", "true");
+  await expect(module).toHaveCSS("opacity", "1");
 });
 
 test("repeated reloads show the content immediately", async ({ page }) => {

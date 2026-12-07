@@ -120,3 +120,42 @@ for (const art of cases) {
     }
   });
 }
+
+test("heading drawings stay centered and the book keeps its size on entry", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    document.addEventListener("astro:after-swap", () => {
+      const book = document.querySelector(".heading-book");
+      if (book) document.body.dataset.bookEntryWidth = String(book.getBoundingClientRect().width);
+    });
+  });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of ["/", "/experience/", "/publications/", "/service/"]) {
+      const link = page.locator(`nav a[href="${route}"]`);
+      if (new URL(page.url()).pathname !== route) await link.click();
+      await expect(link).toHaveAttribute("aria-current", "page");
+      await page.evaluate(() => document.fonts.ready);
+      const offsets = await page.locator(".heading-with-object").evaluateAll(headings =>
+        headings.map(heading => {
+          const center = (selector: string) => {
+            const box = heading.querySelector(selector)!.getBoundingClientRect();
+            return box.top + box.height / 2;
+          };
+          return Math.abs(center(".heading-object") - center(".academic-heading-text"));
+        }),
+      );
+      expect(offsets.length).toBeGreaterThan(0);
+      expect(Math.max(...offsets)).toBeLessThan(0.5);
+      if (route === "/publications/") {
+        await expect(page.locator("html")).not.toHaveAttribute("data-module-reveal", "");
+        const sizes = await page.locator(".heading-book").evaluate(book => ({
+          entering: Number(document.body.dataset.bookEntryWidth),
+          settled: book.getBoundingClientRect().width,
+        }));
+        expect(sizes.entering).toBeGreaterThan(0);
+        expect(sizes.settled).toBeCloseTo(sizes.entering, 1);
+      }
+    }
+  }
+});

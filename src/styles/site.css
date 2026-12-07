@@ -45,9 +45,17 @@
   background: transparent;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .academic-document[data-module-reveal="pending"] {
-    --module-reveal-play-state: paused;
+  .academic-document[data-module-phase="pending"] .academic-module-content {
+    opacity: 0;
   }
+  .academic-document[data-module-phase="playing"] .academic-module-content {
+    animation: module-arrive 215ms cubic-bezier(.24,.55,.38,1) both;
+  }
+  @keyframes module-arrive {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
   .academic-document[data-module-reveal] .academic-module-content :is(
     .about-identity, .about-focus, .about-contact, .about-bio,
     .about-section > h2, .research-summary, .research-directions, .about-news,
@@ -56,7 +64,6 @@
   .academic-document[data-module-reveal] .about-details::before {
     animation: module-reveal 240ms cubic-bezier(.22,.61,.36,1)
       var(--module-reveal-delay, 0ms) backwards;
-    animation-play-state: var(--module-reveal-play-state, running);
   }
   .academic-module-content .about-focus { --module-reveal-delay: 18ms; }
   .academic-module-content .about-contact { --module-reveal-delay: 34ms; }
