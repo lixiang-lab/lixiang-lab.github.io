@@ -99,6 +99,7 @@ test("text tones follow the sky in both directions without changing typography",
       const seen = frames.map(frame => frame[i]);
       expect(new Set(seen.map(sample => sample.font))).toEqual(new Set([start.font]));
       expect(seen.at(-1)?.color).not.toBe(start.color);
+      expect(new Set(seen.map(sample => sample.color)).size).toBeGreaterThan(2);
     });
   }
 

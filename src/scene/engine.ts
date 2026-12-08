@@ -61,7 +61,8 @@ export async function start(canvas: HTMLCanvasElement) {
       : innerWidth >= 1800 && outputType === T.HalfFloatType
         ? "cinematic"
         : "high";
-  let gone = false,
+  let ready = false,
+    gone = false,
     skyDirty = true,
     rectDirty = true,
     id = 0,
@@ -76,6 +77,7 @@ export async function start(canvas: HTMLCanvasElement) {
     camera = new Blend(offsets[root().dataset.page ?? "about"] ?? 0);
   const viewport = new T.Vector2();
   const readingEdges = new T.Vector2();
+  let themeTime = 0;
   let sceneSeconds = 0;
   const sky = uniforms({ phase: 0, aspect: 1, cameraTurn: 0 });
   const pointScale = { value: 1 };
@@ -252,6 +254,7 @@ export async function start(canvas: HTMLCanvasElement) {
   function invalidate(background: boolean) {
     if (background) skyDirty = true;
     if (
+      ready &&
       !id &&
       !document.hidden &&
       !gone &&
@@ -306,7 +309,7 @@ export async function start(canvas: HTMLCanvasElement) {
   function draw(now: number) {
     id = 0;
     if (document.hidden || gone || motion.matches || tier === "static") return;
-    const transitioning = night.active(now) || camera.active(now);
+    const transitioning = night.active(themeTime) || camera.active(now);
     const shootingStar = night.to === 1 && meteorPassing(sceneSeconds);
     const skyInterval = tier === "balanced" ? 48 : 31;
     const minInterval = transitioning || shootingStar
@@ -328,8 +331,11 @@ export async function start(canvas: HTMLCanvasElement) {
     )
       resize();
     if (lastScroll !== scrollY || rectDirty) locate();
-    const blend = night.at(now),
-      changing = night.active(now),
+    // Let a slow or cold graphics frame delay the visual transition rather
+    // than skipping over its intermediate background and ink colors.
+    if (last && night.active(themeTime)) themeTime += Math.min(now - last, 52);
+    const blend = night.at(themeTime),
+      changing = night.active(themeTime),
       moving = camera.active(now);
     const visible = entries.filter(
       (e) => e.rect.bottom > 0 && e.rect.top < viewportHeight,
@@ -474,7 +480,7 @@ export async function start(canvas: HTMLCanvasElement) {
   };
   document.addEventListener("visual:theme", () => {
     const next = theme();
-    night.move(next, performance.now(), tier === "balanced" ? 650 : 1450);
+    night.move(next, themeTime, tier === "balanced" ? 650 : 1450);
     wake(true);
   });
   document.addEventListener("astro:after-swap", bind);
@@ -556,7 +562,10 @@ export async function start(canvas: HTMLCanvasElement) {
   await renderer.compileAsync(screen, cam);
   await renderer.compileAsync(skyParticles, cam);
   await renderer.compileAsync(foreground, cam);
-  night.move(theme(), performance.now(), 0);
+  night.move(theme(), themeTime, 0);
   resize();
+  // Layout observers may fire during shader compilation. Start producing
+  // visible frames only after the initial theme has been committed.
+  ready = true;
   bind();
 }
