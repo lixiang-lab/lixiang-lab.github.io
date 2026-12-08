@@ -1,15 +1,16 @@
 import * as T from "three";
 import { Blend, slower, type Tier } from "./state";
-import { vertex, daylight, composite } from "./shaders";
+import { vertex, composite } from "./shaders";
+import { opticalField, moteVertex, moteFragment } from "./margin-light";
 import {
   atmosphere, starVertex, starFragment, meteorVertex, meteorFragment, starField, meteorPassing,
 } from "./sky-field";
 const root = () => document.documentElement;
 const offsets: Record<string, number> = {
-  about: -0.45,
-  experience: -0.38,
-  publications: -0.32,
-  service: -0.49,
+  about: -0.44,
+  experience: -0.42,
+  publications: -0.40,
+  service: -0.45,
 };
 const theme = () =>
   (root().dataset.academicPreference ?? root().dataset.academicTheme) ===
@@ -47,7 +48,8 @@ export async function start(canvas: HTMLCanvasElement) {
     depthBuffer: false,
   });
   const particles = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
-  const paperTarget = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const opticsTarget = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const moteTarget = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const mesh = new T.Mesh(new T.PlaneGeometry(2, 2));
   mesh.frustumCulled = false;
   const screen = new T.Scene();
@@ -61,7 +63,6 @@ export async function start(canvas: HTMLCanvasElement) {
         : "high";
   let gone = false,
     skyDirty = true,
-    paperDirty = true,
     rectDirty = true,
     id = 0,
     last = 0,
@@ -73,6 +74,7 @@ export async function start(canvas: HTMLCanvasElement) {
   const night = new Blend(theme()),
     camera = new Blend(offsets[root().dataset.page ?? "about"] ?? 0);
   const viewport = new T.Vector2();
+  const readingEdges = new T.Vector2();
   let sceneSeconds = 0;
   const sky = uniforms({ phase: 0, aspect: 1, cameraTurn: 0 });
   const pointScale = { value: 1 };
@@ -84,11 +86,14 @@ export async function start(canvas: HTMLCanvasElement) {
     depthWrite: false,
     toneMapped: false,
   };
-  const field = starField(1900);
-  const geometry = new T.BufferGeometry();
-  geometry.setAttribute("position", new T.BufferAttribute(field.positions, 3));
-  geometry.setAttribute("variation", new T.BufferAttribute(field.variation, 2));
-  const stars = new T.Points(geometry, new T.ShaderMaterial({
+  function pointGeometry(count: number) {
+    const field = starField(count);
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute("position", new T.BufferAttribute(field.positions, 3));
+    geometry.setAttribute("variation", new T.BufferAttribute(field.variation, 2));
+    return geometry;
+  }
+  const stars = new T.Points(pointGeometry(1900), new T.ShaderMaterial({
     ...particleMaterial,
     vertexShader: starVertex,
     fragmentShader: starFragment,
@@ -108,20 +113,30 @@ export async function start(canvas: HTMLCanvasElement) {
     lightTarget.set(0, 0, 0, 0).setComponent(page, 1);
   }
   targetPageLight();
-  const paper = uniforms({
-    marginEdges: new T.Vector2(),
+  const optics = uniforms({
     opticsTime: 0,
-    scrollOffset: 0,
+    nightMix: 0,
+    scenicMargin: 0,
     pageLights: lightTarget.clone(),
-    paper: new T.Color(getComputedStyle(root()).getPropertyValue("--day-paper").trim()).convertLinearToSRGB(),
     paperHeight: 0,
     size: viewport,
   });
+  const foreground = new T.Scene();
+  const motes = new T.Points(pointGeometry(116), new T.ShaderMaterial({
+    ...particleMaterial,
+    uniforms: { ...optics, pointScale },
+    vertexShader: moteVertex,
+    fragmentShader: moteFragment,
+  }));
+  motes.frustumCulled = false;
+  foreground.add(motes);
   const post = uniforms({
     background: bg.texture,
     nightParticles: particles.texture,
-    daylight: paperTarget.texture,
-    marginEdges: paper.marginEdges.value,
+    optics: opticsTarget.texture,
+    suspendedParticles: moteTarget.texture,
+    marginEdges: readingEdges,
+    paper: new T.Color(getComputedStyle(root()).getPropertyValue("--day-paper").trim()).convertLinearToSRGB(),
     size: viewport,
     holes: [new T.Vector4(), new T.Vector4()],
     night: 0,
@@ -136,10 +151,10 @@ export async function start(canvas: HTMLCanvasElement) {
     depthWrite: false,
     toneMapped: false,
   });
-  const paperMaterial = new T.ShaderMaterial({
+  const opticsMaterial = new T.ShaderMaterial({
     vertexShader: vertex,
-    fragmentShader: daylight,
-    uniforms: paper,
+    fragmentShader: opticalField,
+    uniforms: optics,
     depthTest: false,
     depthWrite: false,
     toneMapped: false,
@@ -190,8 +205,9 @@ export async function start(canvas: HTMLCanvasElement) {
       Math.max(1, Math.round(dims.x * particleScale)),
       Math.max(1, Math.round(dims.y * particleScale)),
     );
+    moteTarget.setSize(particles.width, particles.height);
     pointScale.value = particles.height / Math.max(1, viewportHeight);
-    paperTarget.setSize(
+    opticsTarget.setSize(
       Math.max(1, Math.round(dims.x * 0.65)),
       Math.max(1, Math.round(dims.y * 0.65)),
     );
@@ -199,8 +215,18 @@ export async function start(canvas: HTMLCanvasElement) {
     measureMargins();
     sky.aspect.value = viewportWidth / viewportHeight;
     const rem = parseFloat(getComputedStyle(root()).fontSize);
-    paper.paperHeight.value = Math.min(46 * rem, Math.max(22 * rem, viewportHeight * .76));
-    skyDirty = paperDirty = rectDirty = true;
+    // Use the site's common reading width to frame the scene. Route-specific
+    // text widths only affect the separate reading contrast mask.
+    const layout = document.querySelector(".academic-layout");
+    const main = document.getElementById("main");
+    const readingWidth = layout && getComputedStyle(layout).getPropertyValue("--academic-reading-width").trim();
+    const maxReading = readingWidth
+      ? parseFloat(readingWidth) * (readingWidth.endsWith("rem") ? rem : 1)
+      : viewportWidth;
+    const padding = main ? parseFloat(getComputedStyle(main).paddingLeft) : 0;
+    optics.scenicMargin.value = Math.max(padding, (viewportWidth - maxReading) * 0.5);
+    optics.paperHeight.value = Math.min(50 * rem, Math.max(25 * rem, viewportHeight * .81));
+    skyDirty = rectDirty = true;
   }
   const marginTarget = new T.Vector2();
   function measureMargins() {
@@ -212,7 +238,7 @@ export async function start(canvas: HTMLCanvasElement) {
       box.left + parseFloat(style.paddingLeft),
       box.right - parseFloat(style.paddingRight),
     );
-    if (!frames) paper.marginEdges.value.copy(marginTarget);
+    if (!frames) readingEdges.copy(marginTarget);
   }
   function locate() {
     entries.forEach((e) => (e.rect = e.node.getBoundingClientRect()));
@@ -247,7 +273,6 @@ export async function start(canvas: HTMLCanvasElement) {
   function bind() {
     measureMargins();
     targetPageLight();
-    paperDirty = true;
     entries = Array.from(
       document.querySelectorAll<HTMLButtonElement>("[data-heading-object]"),
       (node) => ({
@@ -256,7 +281,7 @@ export async function start(canvas: HTMLCanvasElement) {
       }),
     );
     rectDirty = true;
-    const next = offsets[root().dataset.page ?? "about"] ?? -0.45;
+    const next = offsets[root().dataset.page ?? "about"] ?? offsets.about;
     if (camera.to !== next) {
       const now = performance.now();
       const distance = Math.abs(next - camera.at(now));
@@ -299,7 +324,6 @@ export async function start(canvas: HTMLCanvasElement) {
       viewportHeight !== canvas.clientHeight
     )
       resize();
-    if (lastScroll !== scrollY) paperDirty = true;
     if (lastScroll !== scrollY || rectDirty) locate();
     const blend = night.at(now),
       changing = night.active(now),
@@ -344,8 +368,8 @@ export async function start(canvas: HTMLCanvasElement) {
     const active = changing || moving;
     const seconds = Math.min(0.12, Math.max(0.001, (now - last) / 1000));
     const ease = 1 - Math.exp(-seconds * 9);
-    paper.pageLights.value.lerp(lightTarget, ease);
-    paper.marginEdges.value.lerp(marginTarget, ease);
+    optics.pageLights.value.lerp(lightTarget, ease);
+    readingEdges.lerp(marginTarget, ease);
     if (last) sceneSeconds += Math.min(now - last, 250) / 1000;
     const dt = now - last;
     if (last && active && dt < 300) {
@@ -393,16 +417,15 @@ export async function start(canvas: HTMLCanvasElement) {
       }
       skyDirty = false;
     }
-    // Reuse the most recent daylight frame while the two scenes crossfade.
-    // Scrolling, resizing and navigating still refresh the daylight projection.
-    if (blend < 1 && (!changing || paperDirty)) {
-      paper.opticsTime.value = sceneSeconds;
-      paper.scrollOffset.value = lastScroll;
-      renderer.setRenderTarget(paperTarget);
-      mesh.material = paperMaterial;
-      renderer.render(screen, cam);
-      paperDirty = false;
-    }
+    optics.opticsTime.value = sceneSeconds;
+    optics.nightMix.value = blend;
+    renderer.setRenderTarget(opticsTarget);
+    mesh.material = opticsMaterial;
+    renderer.render(screen, cam);
+    renderer.setRenderTarget(moteTarget);
+    renderer.setClearColor(0, 0);
+    renderer.clear();
+    renderer.render(foreground, cam);
     post.holes.value.forEach((v: T.Vector4) => v.set(-300, -300, 0, 0));
     for (const [i, e] of visible.entries()) {
       const r = e.rect,
@@ -440,7 +463,6 @@ export async function start(canvas: HTMLCanvasElement) {
   };
   document.addEventListener("visual:theme", () => {
     const next = theme();
-    if (next === 0) paperDirty = true;
     night.move(next, performance.now(), tier === "balanced" ? 650 : 1450);
     wake(true);
   });
@@ -509,11 +531,12 @@ export async function start(canvas: HTMLCanvasElement) {
   });
   mesh.material = skyMaterial;
   await renderer.compileAsync(screen, cam);
-  mesh.material = paperMaterial;
+  mesh.material = opticsMaterial;
   await renderer.compileAsync(screen, cam);
   mesh.material = postMaterial;
   await renderer.compileAsync(screen, cam);
   await renderer.compileAsync(skyParticles, cam);
+  await renderer.compileAsync(foreground, cam);
   night.move(theme(), performance.now(), 0);
   resize();
   bind();

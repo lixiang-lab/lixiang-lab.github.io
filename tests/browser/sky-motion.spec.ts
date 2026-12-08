@@ -126,10 +126,22 @@ test("a meteor travels down the live sky and fades out", async ({ page }) => {
       for (let side = 0; side < present.length; side++) {
         const base = await green(clearSky[side]);
         const shot = await green(present[side]);
-        for (let offset = 1; offset < shot.length; offset += 4) {
-          if (shot[offset] - base[offset] < 46) continue;
-          height += Math.floor(offset / (4 * canvas.width));
-          pixels++;
+        // Isolated scintillating stars and suspended particles stay visible
+        // after the meteor. Count the elongated streak instead of spot changes.
+        for (let y = 0; y < canvas.height; y++) {
+          let run = 0;
+          for (let x = 0; x <= canvas.width; x++) {
+            const offset = 4 * (y * canvas.width + x) + 1;
+            if (x < canvas.width && shot[offset] - base[offset] >= 46) {
+              run++;
+              continue;
+            }
+            if (run >= 8) {
+              height += y * run;
+              pixels += run;
+            }
+            run = 0;
+          }
         }
       }
       return { pixels, y: pixels ? height / pixels : 0 };
