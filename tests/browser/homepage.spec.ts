@@ -239,19 +239,25 @@ test("renderer and context persist across routes, back and rapid theme reversals
     "aria-label",
     "Spin the Earth",
   );
+  await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
   const lost = await page.evaluate(() => {
-    const g = document.querySelector("canvas")?.getContext("webgl2");
-    const ext = g?.getExtension("WEBGL_lose_context");
-    if (!ext) return false;
-    ext.loseContext();
-    setTimeout(() => ext.restoreContext(), 500);
-    return true;
+    const canvas = document.querySelector("canvas");
+    const ext = canvas?.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+    if (!canvas || !ext) return false;
+    // A slow runner may deliver the loss event after a fixed timer. Wait for
+    // the actual context-loss state before explicitly restoring it.
+    window.addEventListener("test:restore-webgl", () => ext.restoreContext(), { once: true });
+    return new Promise<boolean>(resolve => {
+      canvas.addEventListener("webglcontextlost", () => resolve(true), { once: true });
+      ext.loseContext();
+    });
   });
   if (lost) {
     await expect(page.locator("html")).not.toHaveAttribute(
       "data-rendering",
       "",
     );
+    await page.evaluate(() => window.dispatchEvent(new Event("test:restore-webgl")));
     await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
   }
   expect(errors).toEqual([]);

@@ -68,6 +68,7 @@ export async function start(canvas: HTMLCanvasElement) {
     last = 0,
     skyAt = -10000,
     hazeAt = -10000,
+    opticsAt = -10000,
     slow = 0,
     frames = 0;
 
@@ -178,15 +179,16 @@ export async function start(canvas: HTMLCanvasElement) {
     contexts: 1,
   };
   Object.assign(window, { visualEngine: debug });
-  const timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+  let timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
   let query: WebGLQuery | null = null;
   function resize() {
     viewportWidth = canvas.clientWidth;
     viewportHeight = canvas.clientHeight;
     // Keep DOM and typography at native resolution. The soft light and sky
     // behind them do not need a full-resolution pass on a 4K or HiDPI screen.
+    const balanced = tier === "balanced";
     const pixelBudget =
-      tier === "balanced" ? 540_000 : tier === "high" ? 1_250_000 : 1_850_000;
+      balanced ? 420_000 : tier === "high" ? 1_250_000 : 1_850_000;
     const scale = Math.sqrt(
       pixelBudget / Math.max(1, viewportWidth * viewportHeight),
     );
@@ -194,8 +196,8 @@ export async function start(canvas: HTMLCanvasElement) {
     renderer.setSize(viewportWidth, viewportHeight, false);
     const dims = renderer.getDrawingBufferSize(new T.Vector2());
     // Resolve the point lights separately so the coarser fog pass cannot blur them.
-    const particleScale = tier === "balanced" ? 0.80 : 0.94;
-    const fogBudget = tier === "balanced" ? 82_000 : 180_000;
+    const particleScale = balanced ? 0.80 : 0.94;
+    const fogBudget = balanced ? 69_000 : 180_000;
     const hazeScale = Math.min(0.56, Math.sqrt(fogBudget / Math.max(1, dims.x * dims.y)));
     bg.setSize(
       Math.max(1, Math.round(dims.x * hazeScale)),
@@ -207,9 +209,10 @@ export async function start(canvas: HTMLCanvasElement) {
     );
     moteTarget.setSize(particles.width, particles.height);
     pointScale.value = particles.height / Math.max(1, viewportHeight);
+    const opticsScale = balanced ? 0.55 : 0.65;
     opticsTarget.setSize(
-      Math.max(1, Math.round(dims.x * 0.65)),
-      Math.max(1, Math.round(dims.y * 0.65)),
+      Math.max(1, Math.round(dims.x * opticsScale)),
+      Math.max(1, Math.round(dims.y * opticsScale)),
     );
     viewport.set(viewportWidth, viewportHeight);
     measureMargins();
@@ -226,6 +229,7 @@ export async function start(canvas: HTMLCanvasElement) {
     const padding = main ? parseFloat(getComputedStyle(main).paddingLeft) : 0;
     optics.scenicMargin.value = Math.max(padding, (viewportWidth - maxReading) * 0.5);
     optics.paperHeight.value = Math.min(50 * rem, Math.max(25 * rem, viewportHeight * .81));
+    opticsAt = -10000;
     skyDirty = rectDirty = true;
   }
   const marginTarget = new T.Vector2();
@@ -268,7 +272,6 @@ export async function start(canvas: HTMLCanvasElement) {
       return;
     }
     resize();
-    invalidate(true);
   }
   function bind() {
     measureMargins();
@@ -375,7 +378,10 @@ export async function start(canvas: HTMLCanvasElement) {
     if (last && active && dt < 300) {
       debug.frameMs.push(dt);
       if (debug.frameMs.length > 360) debug.frameMs.shift();
-      slow = dt > 44 ? slow + 1 : Math.max(0, slow - 1);
+      // Keep the reduced-cost renderer live on slower devices. Its cadence
+      // never targets the same frame interval as the desktop tiers.
+      const slowFrame = tier === "balanced" ? 85 : 44;
+      slow = dt > slowFrame ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 22) {
         slow = 0;
         updateTier(slower(tier));
@@ -419,9 +425,14 @@ export async function start(canvas: HTMLCanvasElement) {
     }
     optics.opticsTime.value = sceneSeconds;
     optics.nightMix.value = blend;
-    renderer.setRenderTarget(opticsTarget);
-    mesh.material = opticsMaterial;
-    renderer.render(screen, cam);
+    // The broad, low-frequency light can update less often than the motes,
+    // stars and theme blend on the balanced tier.
+    if (tier !== "balanced" || now - opticsAt >= 64) {
+      renderer.setRenderTarget(opticsTarget);
+      mesh.material = opticsMaterial;
+      renderer.render(screen, cam);
+      opticsAt = now;
+    }
     renderer.setRenderTarget(moteTarget);
     renderer.setClearColor(0, 0);
     renderer.clear();
@@ -501,6 +512,7 @@ export async function start(canvas: HTMLCanvasElement) {
   canvas.addEventListener("webglcontextlost", (ev) => {
     ev.preventDefault();
     gone = true;
+    query = null;
     root().dataset.quality = "static";
     root().style.removeProperty("--glass-night");
     clearFold();
@@ -512,6 +524,13 @@ export async function start(canvas: HTMLCanvasElement) {
   });
   canvas.addEventListener("webglcontextrestored", () => {
     gone = false;
+    last = 0;
+    slow = 0;
+    timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+    if (tier === "static") {
+      tier = "balanced";
+      debug.tier = tier;
+    }
     resize();
     bind();
   });
