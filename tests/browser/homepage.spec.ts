@@ -57,14 +57,15 @@ test("daytime inline links and glass controls keep their own typography", async 
 test("text tones follow the sky in both directions without changing typography", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
-  const traces = await page.evaluate(async () => {
+  const selectors = [
+    ".about-identity h1", ".about-bio", ".about-bio a", ".about-news time",
+    ".about-contact button", ".glass-nav a",
+  ];
+  const traces = await page.evaluate(async (selectors) => {
     await document.fonts.ready;
     const root = document.documentElement;
     const control = document.querySelector<HTMLButtonElement>(".theme-switch")!;
-    const text = [
-      ".about-identity h1", ".about-bio", ".about-bio a", ".about-news time",
-      ".about-contact button", ".glass-nav a",
-    ].map(selector => document.querySelector(selector)!);
+    const text = selectors.map(selector => document.querySelector(selector)!);
     const sample = () => text.map(element => {
       const style = getComputedStyle(element);
       return {
@@ -75,28 +76,45 @@ test("text tones follow the sky in both directions without changing typography",
     const result = [];
     for (const mode of ["night", "day"]) {
       const frames = [sample()];
+      const progress = new Set<string>();
       control.click();
       const deadline = performance.now() + 5000;
       do {
         await new Promise(requestAnimationFrame);
+        const blend = root.style.getPropertyValue("--glass-night");
+        if (parseFloat(blend) > 0 && parseFloat(blend) < 100) progress.add(blend);
         frames.push(sample());
       } while (
         performance.now() < deadline &&
         (root.dataset.academicTheme !== mode || root.style.getPropertyValue("--glass-night"))
       );
-      result.push({ mode: root.dataset.academicTheme, frames });
+      result.push({ mode: root.dataset.academicTheme, frames, steps: progress.size });
     }
     return result;
-  });
+  }, selectors);
   expect(traces.map(trace => trace.mode)).toEqual(["night", "day"]);
-  for (const { frames } of traces) {
+  for (const { frames, steps } of traces) {
+    expect(steps).toBeGreaterThan(1);
     frames[0].forEach((start, i) => {
       const seen = frames.map(frame => frame[i]);
       expect(new Set(seen.map(sample => sample.font))).toEqual(new Set([start.font]));
       expect(seen.at(-1)?.color).not.toBe(start.color);
-      expect(new Set(seen.map(sample => sample.color)).size).toBeGreaterThan(3);
     });
   }
+
+  // Sample the full color ramp in one browser task, between renderer frames.
+  const stops = await page.evaluate((selectors) => {
+    const root = document.documentElement;
+    const text = selectors.map(selector => document.querySelector(selector)!);
+    const tones = [0, 44, 49, 54, 59, 64, 100].map(progress => {
+      root.style.setProperty("--glass-night", `${progress}%`);
+      return text.map(element => getComputedStyle(element).color);
+    });
+    root.style.removeProperty("--glass-night");
+    return tones;
+  }, selectors);
+  for (let i = 0; i < selectors.length; i++)
+    expect(new Set(stops.map(colors => colors[i])).size).toBe(stops.length);
 });
 
 test("daytime glass has a continuous outline and fixed reflection", async ({ page }) => {
