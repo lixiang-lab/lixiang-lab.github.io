@@ -54,6 +54,51 @@ test("daytime inline links and glass controls keep their own typography", async 
   }
 });
 
+test("text tones follow the sky in both directions without changing typography", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-rendering", "");
+  const traces = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const root = document.documentElement;
+    const control = document.querySelector<HTMLButtonElement>(".theme-switch")!;
+    const text = [
+      ".about-identity h1", ".about-bio", ".about-bio a", ".about-news time",
+      ".about-contact button", ".glass-nav a",
+    ].map(selector => document.querySelector(selector)!);
+    const sample = () => text.map(element => {
+      const style = getComputedStyle(element);
+      return {
+        color: style.color,
+        font: [style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight].join(" "),
+      };
+    });
+    const result = [];
+    for (const mode of ["night", "day"]) {
+      const frames = [sample()];
+      control.click();
+      const deadline = performance.now() + 5000;
+      do {
+        await new Promise(requestAnimationFrame);
+        frames.push(sample());
+      } while (
+        performance.now() < deadline &&
+        (root.dataset.academicTheme !== mode || root.style.getPropertyValue("--glass-night"))
+      );
+      result.push({ mode: root.dataset.academicTheme, frames });
+    }
+    return result;
+  });
+  expect(traces.map(trace => trace.mode)).toEqual(["night", "day"]);
+  for (const { frames } of traces) {
+    frames[0].forEach((start, i) => {
+      const seen = frames.map(frame => frame[i]);
+      expect(new Set(seen.map(sample => sample.font))).toEqual(new Set([start.font]));
+      expect(seen.at(-1)?.color).not.toBe(start.color);
+      expect(new Set(seen.map(sample => sample.color)).size).toBeGreaterThan(3);
+    });
+  }
+});
+
 test("daytime glass has a continuous outline and fixed reflection", async ({ page }) => {
   await page.goto("/");
   for (const control of [page.locator(".glass-nav"), page.getByRole("button", { name: "Copy email address" })]) {

@@ -38,14 +38,14 @@
 [data-rendering] #sky canvas {
   opacity: 1;
 }
+.academic-document[style*="--glass-night"] .academic-layout {
+  /* Keep a glyph edge visible briefly while the sky and ink cross in luminance. */
+  --ink-edge: clamp(0%, calc(min(var(--ink-night), 100% - var(--ink-night)) * 2.3 - 45%), 68%);
+  --ink-twilight-shadow: 0 0.045em 0.035em rgb(0 0 0 / var(--ink-edge));
+  text-shadow: var(--ink-twilight-shadow);
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-rendering] #sky canvas { transition: opacity 160ms ease-out; }
-}
-.academic-document[data-academic-theme="night"] .academic-layout {
-  color: #e8eef3;
-}
-.academic-document[data-academic-theme="night"] .academic-layout .academic-heading-text {
-  text-shadow: none;
 }
 .academic-layout .academic-module-content {
   background: transparent;
@@ -159,10 +159,10 @@ details pre {
 }
 @media (prefers-reduced-motion: no-preference) {
   .academic-document .academic-layout .glass-control {
-    transition: color 120ms ease, box-shadow 180ms ease, transform 160ms ease;
+    transition: box-shadow 180ms ease, transform 160ms ease;
   }
   .academic-document .masthead--glass .glass-nav ul a {
-    transition: color 120ms ease, transform 210ms cubic-bezier(.2,.78,.24,1),
+    transition: transform 210ms cubic-bezier(.2,.78,.24,1),
       background-color 180ms ease, box-shadow 180ms ease;
   }
 }
@@ -182,21 +182,19 @@ details pre {
   opacity: var(--glass-night);
 }
 .about-news .news-glyph {
+  --glyph-day: #667d8e;
   align-self: start;
   width: 1em;
   height: 1em;
   margin-block-start: 0.24em;
-  color: #667d8e;
+  color: color-mix(in srgb, var(--glyph-day), #b0c6db var(--ink-night));
   font-size: 0.9em;
 }
 .about-news [data-glyph="airplane"] {
-  color: #397998;
+  --glyph-day: #397998;
 }
 .about-news [data-glyph="trophy"] {
-  color: #997047;
-}
-[data-academic-theme="night"] .news-glyph {
-  color: #b0c6db;
+  --glyph-day: #997047;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-academic-theme="night"] #sky {
