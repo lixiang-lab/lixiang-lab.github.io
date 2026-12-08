@@ -52,7 +52,7 @@ void main(){
  if(readingWidth>1.) {
    float reading=smoothstep(marginEdges.x-readingWidth,marginEdges.x+readingWidth,px.x)*
      (1.-smoothstep(marginEdges.y-readingWidth,marginEdges.y+readingWidth,px.x));
-   color*=1.-.25*reading;
+   color*=1.-.10*reading;
    sparks*=1.-.53*reading;
  }
  color+=sparks;

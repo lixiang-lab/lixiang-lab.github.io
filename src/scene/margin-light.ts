@@ -84,19 +84,26 @@ vec3 publicationFolds(vec2 pixels, vec3 color, Margin margin) {
   return mix(color, reflection, fade * (light + 0.26 * flecks));
 }
 
-vec3 aboutMotes(vec2 pixels, vec3 color, Margin margin) {
-  float height = margin.height - mix(0.40, 0.55, margin.side);
-  float trail = 0.53 + 0.18 * sin(5.8 * height + 1.6 * margin.side - opticsTime * 0.11);
-  float fade = margin.fade * bell((margin.across - trail) / 0.32) * bell(height / 0.39);
-  float near = dust(pixels, 0.82);
-  float focus = dust(pixels, 0.46);
-  float far = dust(pixels, 0.11);
-
-  vec3 haze = mix(vec3(0.92, 0.90, 0.86), vec3(0.91, 0.93, 0.94), margin.side);
-  color = mix(color, haze, fade * 0.42);
-  float glint = focus * (0.71 + 0.29 * sin(opticsTime * 0.51 + height * 8.3));
-  color = mix(color, vec3(0.64, 0.58, 0.49), fade * (0.78 * glint + 0.31 * far));
-  return mix(color, vec3(1.0, 0.995, 0.982), fade * (0.89 * near + 0.39 * far));
+vec3 aboutLakeLight(vec3 color, Margin margin) {
+  float x = margin.across;
+  float y = margin.height - mix(0.46, 0.59, margin.side);
+  float fade = margin.fade * bell((x - 0.57) / 0.37) * bell(y / 0.31);
+  float distanceToWater = max(0.36, 0.92 + 0.92 * y);
+  // Project the ripples into depth so distant crests sit closer together.
+  float span = mix(1.0, 1.75, smoothstep(230.0, 880.0, margin.width));
+  vec2 water = vec2((x - 0.5) * span / distanceToWater, 1.0 / distanceToWater);
+  float time = opticsTime * 0.68 + margin.side * 1.9;
+  float wind = sin(9.4 * water.x + 7.2 * water.y + time * 0.61);
+  float wave = 111.0 * water.y - time + 0.83 * wind
+    + 0.51 * sin(16.0 * water.x - 5.8 * water.y - time * 0.74);
+  float crest = cos(wave) + 0.30 * cos(wave * 0.59 + 7.6 * water.x + time * 1.18);
+  // Catch the light only where the wind ripples turn toward the sky.
+  float reflection = bell((crest - 1.02) / 0.22);
+  float brokenLight = smoothstep(-0.75, 0.86, sin(10.9 * water.x - 9.2 * water.y + time * 0.85));
+  float silver = reflection * (0.24 + 0.76 * brokenLight);
+  vec3 waterTint = vec3(0.870, 0.921, 0.958);
+  color = mix(color, waterTint, fade * (0.44 + 0.07 * cos(wave - 0.80)));
+  return mix(color, vec3(0.995, 0.999, 1.0), fade * (0.21 * reflection + 0.57 * silver));
 }
 
 vec3 experienceWindowLight(vec3 color, Margin margin) {
@@ -155,7 +162,7 @@ vec3 pageMargins(vec2 pixels, vec3 color, float sunlight) {
   Margin margin = Margin(across, side, height, gutterWidth, fade * mix(0.82, 1.0, sunlight), sunlight);
   color = daylightScattering(color, margin);
   vec3 delta = vec3(0.);
-  if (pageLights.x > .001) delta += pageLights.x * (aboutMotes(pixels, color, margin) - color);
+  if (pageLights.x > .001) delta += pageLights.x * (aboutLakeLight(color, margin) - color);
   if (pageLights.y > .001) delta += pageLights.y * (experienceWindowLight(color, margin) - color);
   if (pageLights.z > .001) delta += pageLights.z * (publicationFolds(pixels, color, margin) - color);
   if (pageLights.w > .001) delta += pageLights.w * (serviceCaustics(color, margin) - color);

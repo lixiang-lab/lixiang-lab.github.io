@@ -13,12 +13,11 @@
 .academic-document[data-academic-theme="night"] {
   --glass-night: 100%;
   --still-sky:
-    radial-gradient(circle at 13px 27px, #afc3da70 0.55px, transparent 1.25px) 0 0 / 146px 127px,
-    radial-gradient(circle at 43px 36px, #c9dafa78 0.6px, transparent 1.3px) 0 0 / 219px 173px,
-    radial-gradient(circle at 79px 53px, #cbd3e441 0.5px, transparent 1px) 0 0 / 131px 157px,
-    radial-gradient(ellipse at 12% 65%, #2a304e, transparent 70%),
-    radial-gradient(ellipse at 92% 55%, #202e48, transparent 60%),
-    #0e1b2b;
+    radial-gradient(circle at 13px 27px, #afc3da9c 0.6px, transparent 1.35px) 0 0 / 146px 127px,
+    radial-gradient(circle at 43px 36px, #c9dafab0 0.65px, transparent 1.4px) 0 0 / 219px 173px,
+    radial-gradient(circle at 79px 53px, #cbd3e45c 0.5px, transparent 1.1px) 0 0 / 131px 157px,
+    radial-gradient(ellipse at 44% 68%, #111a2f, transparent 75%),
+    var(--night-background);
 }
 #sky {
   position: fixed;

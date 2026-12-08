@@ -32,14 +32,14 @@ vec3 airLight(vec2 p) {
     vec3 point = ray*t;
     float absorb = 1. - exp(-fogDensity(point)*.34);
     float warmth = .5+.5*sin(point.x*.83 + point.y*.61 + point.z*.69 + phase*.028);
-    vec3 incident = mix(vec3(.037,.083,.163), vec3(.103,.064,.133), warmth);
+    vec3 incident = mix(vec3(.022,.035,.068), vec3(.040,.029,.056), warmth);
     haze += transmit*absorb*incident*forward;
     transmit *= 1.-absorb;
   }
-  float shoulder = smoothstep(.10,.90,abs(p.x));
+  float edge = smoothstep(.24,1.,abs(p.x));
   float lower = 1.-smoothstep(-.80,.74,p.y);
-  vec3 clearSky = mix(vec3(.0042,.0077,.018), vec3(.007,.014,.025), lower);
-  return clearSky + haze*mix(.36,1.04,shoulder);
+  vec3 clearSky = mix(vec3(.0029,.0044,.0091), vec3(.0042,.0061,.0131), lower);
+  return clearSky + haze*mix(.33,.24,edge);
 }
 
 void main() {
@@ -60,12 +60,12 @@ void main() {
   point.x += cameraTurn*.10*depth;
   point.y += .005*depth*sin(phase*.079 + seed*6.283185);
   gl_Position = vec4(point.x/aspect,point.y,0.,1.);
-  float pulse = .78 + .22*sin(phase*(1.2+1.6*seed)+seed*39.7);
+  float pulse = .82 + .18*sin(phase*(1.2+1.6*seed)+seed*39.7);
   float edge = smoothstep(.30,.94,abs(point.x/aspect));
-  vec3 tint = mix(vec3(.62,.79,1.),vec3(1.,.85,.69),step(.72,seed));
-  starlight = tint * mix(.082,.61,size*size) * pulse * mix(.62,1.,edge);
+  vec3 tint = mix(vec3(.73,.85,1.),vec3(1.,.90,.76),step(.76,seed));
+  starlight = tint * mix(.135,.70,pow(size,1.6)) * pulse * mix(.84,1.,edge);
   focus = mix(1.,.62,depth*depth);
-  gl_PointSize = max(1.5,pointScale*(1.55 + size*3.6 + .9*depth));
+  gl_PointSize = max(1.7,pointScale*(1.92 + size*3.4 + .9*depth));
 }`;
 
 export const starFragment = `
@@ -74,8 +74,8 @@ varying float focus;
 void main() {
   vec2 p = gl_PointCoord*2.-1.;
   float d = dot(p,p);
-  float core = exp(-d*mix(6.,19.,focus));
-  float halo = .145*exp(-d*3.6);
+  float core = exp(-d*mix(5.5,15.,focus));
+  float halo = .105*exp(-d*3.6);
   float sky = min(1.,core+halo)*(1.-smoothstep(.65,1.,d));
   gl_FragColor = vec4(starlight,sky);
 }`;

@@ -117,9 +117,9 @@ for (const theme of ["day", "night"] as const) {
       await page.reload({waitUntil: "domcontentloaded"});
       const root = page.locator("html");
       await expect(root).toHaveAttribute("data-academic-theme", theme);
-      await expect(root).toHaveCSS("background-color", theme === "night" ? "rgb(14, 27, 43)" : "rgb(252, 252, 251)");
+      await expect(root).toHaveCSS("background-color", theme === "night" ? "rgb(8, 13, 24)" : "rgb(252, 252, 251)");
       await expect(root).toHaveCSS("background-image", "none");
-      await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", theme === "night" ? "#101a30" : "#fcfcfb");
+      await expect(page.locator("meta[name=theme-color]")).toHaveAttribute("content", theme === "night" ? "#080d18" : "#fcfcfb");
       await expect(page.locator("#sky")).toHaveCSS("background-image", "none");
       await expect(page.locator("#sky canvas")).toHaveCSS("opacity", "0");
     } finally {

@@ -11,15 +11,16 @@ const path=Astro.url.pathname;
 const canonical=new URL(path,Astro.site);
 const routes=[['/','About'],['/experience/','Experience'],['/publications/','Publications'],['/service/','Academic Service']];
 const dayColor = '#fcfcfb';
+const nightColor = '#080d18';
 ---
 <!doctype html>
 <html lang="en" class="academic-document" data-page={page} data-academic-theme="day">
 <head>
   <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <meta name="theme-color" content={dayColor} data-day={dayColor} data-night="#101a30"/>
+  <meta name="theme-color" content={dayColor} data-day={dayColor} data-night={nightColor}/>
   <style is:inline set:html={`
-    :root { --day-paper: ${dayColor}; color-scheme: light; background-color: var(--day-paper); }
-    :root[data-academic-theme="night"] { color-scheme: dark; background-color: #0e1b2b; }
+    :root { --day-paper: ${dayColor}; --night-background: ${nightColor}; color-scheme: light; background-color: var(--day-paper); }
+    :root[data-academic-theme="night"] { color-scheme: dark; background-color: var(--night-background); }
   `}/>
   <script is:inline>
     try {
