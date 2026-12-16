@@ -5,10 +5,10 @@
   --glass-surface: color-mix(in srgb, rgb(255 255 255 / 22%), rgb(21 32 48 / 37%) var(--glass-night));
   --glass-nav-surface: color-mix(in srgb, rgb(255 255 255 / 32%), rgb(16 26 42 / 62%) var(--glass-night));
   --glass-reflection: color-mix(in srgb, rgb(255 255 255 / 57%), rgb(210 230 255 / 18%) var(--glass-night));
-  --glass-outline: color-mix(in srgb, rgb(104 99 91 / 42%), rgb(179 204 233 / 46%) var(--glass-night));
+  --glass-outline: color-mix(in srgb, rgb(92 105 119 / 42%), rgb(179 204 233 / 46%) var(--glass-night));
   --glass-rim: color-mix(in srgb, rgb(255 255 255 / 84%), rgb(218 235 255 / 28%) var(--glass-night));
-  --glass-bevel: color-mix(in srgb, rgb(83 76 63 / 10%), rgb(3 11 24 / 30%) var(--glass-night));
-  --glass-shade: color-mix(in srgb, rgb(55 48 38 / 25%), rgb(1 5 13 / 47%) var(--glass-night));
+  --glass-bevel: color-mix(in srgb, rgb(65 80 97 / 10%), rgb(3 11 24 / 30%) var(--glass-night));
+  --glass-shade: color-mix(in srgb, rgb(39 52 70 / 25%), rgb(1 5 13 / 47%) var(--glass-night));
 }
 .academic-document[data-academic-theme="night"] {
   --glass-night: 100%;
@@ -176,7 +176,7 @@ details pre {
   border-radius: 999px;
   pointer-events: none;
   background: linear-gradient(155deg, var(--glass-reflection), transparent 75%),
-    color-mix(in srgb, #99825b20, #aacfff22 var(--glass-night));
+    color-mix(in srgb, #7894ae20, #aacfff22 var(--glass-night));
   box-shadow: inset 0 1px 1px var(--glass-rim), inset 0 -1px 1px var(--glass-bevel);
 }
 @media (prefers-reduced-motion: no-preference) {

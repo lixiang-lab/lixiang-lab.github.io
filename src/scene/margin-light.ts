@@ -79,23 +79,29 @@ float auroraCurtain(float x, float y, float edge, float side) {
   return rays * curve(distance / 0.26) * curve((y + 0.06 + 0.029 * spacing) / 0.43);
 }
 
-// Project a soft window of light through several depths of air. Its penumbra
-// widens towards the floor. Keep the reading column quieter than the edges.
+// Integrate light through a moving, rippled pane. Different depths see
+// slightly different facets, widening the penumbra away from the window.
 vec2 windowLight(vec2 uv) {
-  float t = opticsTime * 0.29;
+  float t = opticsTime * 0.24;
   float h = 1.0 - uv.y;
-  float x = uv.x - h * min(0.46, 0.46 * size.y / size.x);
-  float beam = 0.0;
-  for (int i = 0; i < 4; i++) {
-    float z = (float(i) + 0.5) * 0.25;
-    float u = x + 0.075 * z + 0.047 * sin(t + 1.8 * z) + 0.018 * sin(t * 1.71 - z);
-    float width = 0.048 + 0.09 * h + 0.055 * z;
-    beam += curve((u - 0.115) / width) + 0.46 * curve((u - 0.32) / (width * 0.48));
+  float aspect = clamp(size.x / size.y, 0.76, 2.2);
+  float x = uv.x * aspect - h * 0.48;
+  float aperture = 0.0;
+  float caustic = 0.0;
+  float drift = 0.062 * sin(t) + 0.025 * sin(1.73 * t + h * 2.8);
+  for (int i = 0; i < 5; i++) {
+    float z = (float(i) + 0.5) * 0.2;
+    float u = x + (z - 0.5) * (0.075 + h * 0.19) + drift;
+    float phase = 12.0 * u + 1.4 * z + 0.6 * sin(t * 1.3 + z);
+    float fold = u + 0.039 * sin(phase) + 0.011 * sin(2.8 * phase - t);
+    float width = 0.042 + 0.055 * h;
+    aperture += curve((fold - 0.075) / (width * 1.7))
+      + 0.64 * curve((fold - 0.34) / width);
+    caustic += curve((fold - 0.23) / (0.015 + 0.03 * h));
   }
-  float veil = exp(-1.65 * h) * (1.0 - smoothstep(0.32, 0.76, x));
-  float light = beam * 0.25;
-  float shade = curve((x - 0.17) / 0.4) * (1.0 - light);
-  return vec2(shade, light) * veil;
+  float falloff = exp(-1.9 * h) * curve((x - 0.18) / 0.51);
+  float light = aperture * 0.2;
+  return vec2(0.58 - 0.43 * light, 0.42 * light + 0.15 * caustic) * falloff;
 }
 
 void main() {
@@ -152,8 +158,20 @@ void main() {
   float rim = fresnel * (0.25 + 0.75 * curve(sin(sweep) / 0.56))
     + bevel * (0.12 + 0.57 * curve(sin(sweep - 1.3) / 0.58)) + echo;
   float haze = scatteredLight(vec2(x, y), edge, side);
-  float glint = curve((crossSection + 0.73) / 0.34) * (0.54 + 0.31 * sin(sweep * 0.72));
-  rim = mix(0.32 * rim + glint + 0.23 * curve((crossSection - 0.82) / 0.24), rim, nightMix);
+  if (nightMix < 1.0) {
+    // The two faces of the lens throw offset highlights. Vary their
+    // separation with the local curvature rather than pulsing the whole arc.
+    float t = opticsTime * 0.34 + side * 2.3;
+    float fold = crossSection + 0.28 * sin(6.1 * y + t)
+      + 0.13 * sin(11.0 * y - t * 0.63);
+    float filament = curve((fold + 0.69) / 0.14);
+    float reflection = curve((fold - 0.54 - 0.16 * sin(8.0 * y + t)) / 0.32);
+    float focus = curve((fold + 0.48) / 0.47);
+    float shade = curve((fold + 0.08) / 0.9) + 0.38 * curve((fold - 1.19) / 0.47);
+    haze = mix(0.55 * haze + 0.43 * shade, haze, nightMix);
+    rim = mix((0.44 * filament + 0.28 * reflection + 0.26 * focus)
+      * (0.76 + 0.24 * sin(sweep)), rim, nightMix);
+  }
   if (nightMix > 0.0) {
     float curtain = auroraCurtain(x, y, edge, side);
     rim = mix(rim, 0.30 * rim + 0.76 * curtain, nightMix);
