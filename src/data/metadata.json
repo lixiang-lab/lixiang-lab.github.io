@@ -1,6 +1,5 @@
 {
   "about": {
-    "title": "Xiang Li (李翔)",
     "description": "Xiang Li is a fifth-year Ph.D. student at Nanjing University. His research interests include efficient algorithms and systems for AI, image processing, and scalable vector retrieval.",
     "ogTitle": "Xiang Li",
     "schema": {
@@ -17,7 +16,6 @@
     }
   },
   "experience": {
-    "title": "Experience - About",
     "description": "Xiang Li is a fifth-year Ph.D. student at Nanjing University. His research interests include efficient algorithms and systems for AI, image processing, and scalable vector retrieval.",
     "ogTitle": "Experience",
     "schema": {
@@ -34,7 +32,6 @@
     }
   },
   "publications": {
-    "title": "Publications - About",
     "description": "Xiang Li is a fifth-year Ph.D. student at Nanjing University. His research interests include efficient algorithms and systems for AI, image processing, and scalable vector retrieval.",
     "ogTitle": "Publications",
     "schema": {
@@ -51,7 +48,6 @@
     }
   },
   "service": {
-    "title": "Academic Service - About",
     "description": "Xiang Li is a fifth-year Ph.D. student at Nanjing University. His research interests include efficient algorithms and systems for AI, image processing, and scalable vector retrieval.",
     "ogTitle": "Academic Service",
     "schema": {

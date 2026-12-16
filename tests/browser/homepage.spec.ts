@@ -6,6 +6,7 @@ for (const path of routes)
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.goto(path);
+    await expect(page).toHaveTitle("Xiang Li (李翔)");
     await expect(page.locator("nav [aria-current]")).toHaveAttribute(
       "href",
       path,
@@ -489,4 +490,20 @@ test("reduced motion, disabled WebGL and a script-free article", async ({
   await expect(s.locator("html")).toHaveAttribute("data-quality", "static");
   await expect(s.locator("h1")).toContainText("Experience");
   await noGL.close();
+});
+
+test("tab title stays consistent during navigation and history traversal", async ({ page }) => {
+  const title = "Xiang Li (李翔)";
+  await page.goto("/");
+  for (const path of routes.slice(1)) {
+    await page.locator('nav a[href="' + path + '"]').click();
+    await expect(page.locator("nav [aria-current]")).toHaveAttribute("href", path);
+    await expect(page).toHaveTitle(title);
+  }
+  await page.goBack();
+  await expect(page).toHaveURL(/\/publications\/$/);
+  await expect(page).toHaveTitle(title);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/service\/$/);
+  await expect(page).toHaveTitle(title);
 });

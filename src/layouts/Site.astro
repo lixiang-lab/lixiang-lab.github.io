@@ -6,7 +6,7 @@ import '../styles/heading-art.css';
 import '../styles/site.css';
 interface Props {page: keyof typeof meta | 'missing'}
 const {page}=Astro.props;
-const info=page==='missing'?{title:'Page not found · Xiang Li',description:'Page not found',ogTitle:'Page not found',schema:null}:meta[page];
+const info=page==='missing'?{title:'Page not found · Xiang Li',description:'Page not found',ogTitle:'Page not found',schema:null}:{...meta[page],title:"Xiang Li (李翔)"};
 const path=Astro.url.pathname;
 const canonical=new URL(path,Astro.site);
 const routes=[['/','About'],['/experience/','Experience'],['/publications/','Publications'],['/service/','Academic Service']];
