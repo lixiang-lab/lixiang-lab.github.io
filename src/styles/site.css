@@ -45,7 +45,7 @@
   text-shadow: var(--ink-twilight-shadow);
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-rendering] #sky canvas { transition: opacity 160ms ease-out; }
+  [data-rendering] #sky canvas { transition: opacity 740ms ease-out; }
 }
 .academic-layout .academic-module-content {
   background: transparent;
@@ -55,11 +55,11 @@
     opacity: 0;
   }
   .academic-document[data-module-phase="playing"] .academic-module-content {
-    animation: module-arrive 215ms cubic-bezier(.24,.55,.38,1) both;
+    animation: module-arrive 410ms cubic-bezier(.2,.7,.23,1) both;
   }
   @keyframes module-arrive {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: none; }
   }
 
   .academic-document[data-module-reveal] .academic-module-content :is(
@@ -68,7 +68,7 @@
     .academic-page > h1, .academic-section, .pub-item
   ),
   .academic-document[data-module-reveal] .about-details::before {
-    animation: module-reveal 240ms cubic-bezier(.22,.61,.36,1)
+    animation: module-reveal 620ms cubic-bezier(.22,.61,.36,1)
       var(--module-reveal-delay, 0ms) backwards;
   }
   .academic-module-content .about-focus { --module-reveal-delay: 18ms; }
@@ -89,14 +89,14 @@
   ) {
     --module-reveal-delay: 108ms;
   }
-  .academic-module-content .pub-item { --module-reveal-from: .78; }
+  .academic-module-content .pub-item { --module-reveal-from: .86; }
   .academic-module-content :is(
     .about-bio, .about-news, .academic-page--service .academic-section
   ) {
     --module-reveal-from: .86;
   }
   @keyframes module-reveal {
-    from { opacity: var(--module-reveal-from, .57); }
+    from { opacity: var(--module-reveal-from, .86); translate: 0 7px; }
     to { opacity: 1; }
   }
 }
@@ -148,7 +148,7 @@ details pre {
 }
 .academic-document .academic-layout .masthead--glass .glass-nav {
   --glass-surface: var(--glass-nav-surface);
-  --glass-blur: 4px;
+  --glass-blur: 6px;
   --glass-lift: 5px;
 }
 .academic-document .academic-layout .glass-control:is(:hover, :focus-visible) {
@@ -164,6 +164,24 @@ details pre {
   .academic-document .masthead--glass .glass-nav ul a {
     transition: transform 210ms cubic-bezier(.2,.78,.24,1),
       background-color 180ms ease, box-shadow 180ms ease;
+  }
+}
+.masthead--glass .glass-nav ul { position: relative; overflow: clip; border-radius: inherit; }
+.masthead--glass .glass-nav ul::before {
+  content: "";
+  position: absolute;
+  inset: 1px auto 1px 0;
+  width: var(--lens-width, 0px);
+  transform: translateX(var(--lens-left, 0px));
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(155deg, var(--glass-reflection), transparent 75%),
+    color-mix(in srgb, #99825b20, #aacfff22 var(--glass-night));
+  box-shadow: inset 0 1px 1px var(--glass-rim), inset 0 -1px 1px var(--glass-bevel);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .masthead--glass .glass-nav ul::before {
+    transition: transform 440ms cubic-bezier(.2,.75,.2,1), width 390ms ease;
   }
 }
 @media (prefers-contrast: more) {

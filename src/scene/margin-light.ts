@@ -17,6 +17,8 @@ float glassAxis(float y, float side) {
   float parallax = dot(pageLights, vec4(0.0, 0.025, -0.019, 0.014));
   float tilt = mix(-0.52, 0.36, side);
   float drift = 0.043 * sin(opticsTime * 0.48 + side * 2.0 + y * 3.1);
+  drift += (1.0 - nightMix) * (0.068 * sin(opticsTime * 0.23 + side + 2.4 * y)
+    + 0.024 * sin(opticsTime * 0.37 - 5.8 * y));
   return 0.57 + parallax + tilt * y + 0.22 * y * y + drift;
 }
 
@@ -77,6 +79,25 @@ float auroraCurtain(float x, float y, float edge, float side) {
   return rays * curve(distance / 0.26) * curve((y + 0.06 + 0.029 * spacing) / 0.43);
 }
 
+// Project a soft window of light through several depths of air. Its penumbra
+// widens towards the floor. Keep the reading column quieter than the edges.
+vec2 windowLight(vec2 uv) {
+  float t = opticsTime * 0.29;
+  float h = 1.0 - uv.y;
+  float x = uv.x - h * min(0.46, 0.46 * size.y / size.x);
+  float beam = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float z = (float(i) + 0.5) * 0.25;
+    float u = x + 0.075 * z + 0.047 * sin(t + 1.8 * z) + 0.018 * sin(t * 1.71 - z);
+    float width = 0.048 + 0.09 * h + 0.055 * z;
+    beam += curve((u - 0.115) / width) + 0.46 * curve((u - 0.32) / (width * 0.48));
+  }
+  float veil = exp(-1.65 * h) * (1.0 - smoothstep(0.32, 0.76, x));
+  float light = beam * 0.25;
+  float shade = curve((x - 0.17) / 0.4) * (1.0 - light);
+  return vec2(shade, light) * veil;
+}
+
 void main() {
   vec2 pixels = vec2(uvScreen.x, 1.0 - uvScreen.y) * size;
   float side = step(size.x * 0.5, pixels.x);
@@ -84,6 +105,7 @@ void main() {
   float shoulder = glassVisibility(scenicMargin);
   const vec2 neutral = vec2(128.0 / 255.0);
   vec4 compact = vec4(0.0);
+  if (nightMix < 1.0) compact.ba = windowLight(uvScreen) * (1.0 - nightMix);
 
   if (shoulder < 0.999) {
     // Project a portion of the same optical surface into the upper corner
@@ -99,7 +121,7 @@ void main() {
     float scatter = curve((distance + 0.025) / 0.099) * veil * 0.28;
     vec2 shift = vec2(2.0 * side - 1.0, 0.34) * 0.041 * tanh(distance * 35.0)
       * curve(distance / 0.052) * veil;
-    compact = vec4(shift, scatter, rim);
+    compact += vec4(shift, scatter, rim);
   }
   float span = max(1.0, glassSpan(scenicMargin));
   float x = (scenicMargin - fromEdge - glassInset(scenicMargin)) / span;
@@ -112,7 +134,8 @@ void main() {
   }
 
   float edge = glassAxis(y, side);
-  float spread = 0.16 + 0.046 * sin(4.1 * y + side);
+  float spread = 0.16 + 0.046 * sin(4.1 * y + side)
+    + (1.0 - nightMix) * (0.075 + 0.035 * sin(opticsTime * 0.31 - 3.0 * y));
   float crossSection = (x - edge) / spread;
   float thickness = max(0.0, 1.0 - crossSection * crossSection);
   float interior = sqrt(thickness);
@@ -129,6 +152,8 @@ void main() {
   float rim = fresnel * (0.25 + 0.75 * curve(sin(sweep) / 0.56))
     + bevel * (0.12 + 0.57 * curve(sin(sweep - 1.3) / 0.58)) + echo;
   float haze = scatteredLight(vec2(x, y), edge, side);
+  float glint = curve((crossSection + 0.73) / 0.34) * (0.54 + 0.31 * sin(sweep * 0.72));
+  rim = mix(0.32 * rim + glint + 0.23 * curve((crossSection - 0.82) / 0.24), rim, nightMix);
   if (nightMix > 0.0) {
     float curtain = auroraCurtain(x, y, edge, side);
     rim = mix(rim, 0.30 * rim + 0.76 * curtain, nightMix);

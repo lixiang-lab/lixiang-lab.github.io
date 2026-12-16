@@ -292,7 +292,7 @@ export async function start(canvas: HTMLCanvasElement) {
       const now = performance.now();
       const distance = Math.abs(next - camera.at(now));
       // Blend normally scales time with distance. Even a very small turn should ease in.
-      camera.move(next, now, 560 / Math.max(distance, 0.001));
+      camera.move(next, now, 900 / Math.max(distance, 0.001));
     }
     root().dataset.quality = tier;
     invalidate(true);
@@ -319,8 +319,8 @@ export async function start(canvas: HTMLCanvasElement) {
       : night.to === 1
         ? skyInterval
         : tier === "balanced"
-          ? 65
-          : 32;
+          ? 48
+          : 31;
     if (now - last < minInterval) {
       id = requestAnimationFrame(draw);
       return;
@@ -377,7 +377,7 @@ export async function start(canvas: HTMLCanvasElement) {
     const active = changing || moving;
     const seconds = Math.min(0.12, Math.max(0.001, (now - last) / 1000));
     const ease = 1 - Math.exp(-seconds * 9);
-    optics.pageLights.value.lerp(lightTarget, ease);
+    optics.pageLights.value.lerp(lightTarget, 1 - Math.exp(-seconds * 4));
     readingEdges.lerp(marginTarget, ease);
     if (last) sceneSeconds += Math.min(now - last, 250) / 1000;
     const dt = now - last;

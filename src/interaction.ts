@@ -78,6 +78,23 @@ document.addEventListener("click", (ev) => {
     if (text) void copy(b, text);
   }
 });
+// The masthead persists across swaps. Move one lens continuously, including
+// when a second navigation interrupts the first one.
+const nav = document.querySelector<HTMLElement>(".glass-nav ul");
+function alignLens() {
+  const link = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (!nav || !link) {
+    nav?.style.removeProperty("--lens-width");
+    return;
+  }
+  nav.style.setProperty("--lens-left", link.offsetLeft + "px");
+  nav.style.setProperty("--lens-width", link.offsetWidth + "px");
+}
+if (nav) {
+  const sizes = new ResizeObserver(alignLens);
+  nav.querySelectorAll("a").forEach(link => sizes.observe(link));
+  alignLens();
+}
 const moduleContent = () => document.querySelector<HTMLElement>(".academic-module-content");
 type ModuleExit = { animation: Animation; signal: AbortSignal };
 let moduleExit: ModuleExit | undefined;
@@ -102,11 +119,11 @@ function clearModuleArrival() {
   delete root().dataset.modulePhase;
 }
 async function fadeOutgoingModule(content: HTMLElement, signal: AbortSignal) {
-  const opacity = getComputedStyle(content).opacity;
+  const { opacity, transform } = getComputedStyle(content);
   moduleExit?.animation.cancel();
   clearModuleArrival();
-  const animation = content.animate([{ opacity }, { opacity: 0 }], {
-    duration: 125, easing: "cubic-bezier(.4,0,.6,1)", fill: "both",
+  const animation = content.animate([{ opacity, transform }, { opacity: 0, transform: "translateY(-5px)" }], {
+    duration: 165, easing: "cubic-bezier(.35,0,.55,1)", fill: "both",
   });
   const exit = { animation, signal };
   moduleExit = exit;
@@ -123,10 +140,10 @@ async function fadeOutgoingModule(content: HTMLElement, signal: AbortSignal) {
 }
 document.addEventListener("astro:before-preparation", (event) => {
   if (
-    event.navigationType !== "push" ||
+    event.navigationType === "replace" ||
     event.from.pathname === event.to.pathname ||
     event.to.hash ||
-    !event.sourceElement?.closest(".glass-nav")
+    (event.navigationType !== "traverse" && !event.sourceElement?.closest(".glass-nav"))
   ) return;
   const load = event.loader;
   event.loader = async () => {
@@ -182,6 +199,7 @@ document.addEventListener("astro:after-swap", () => {
     if (link.pathname === location.pathname) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  alignLens();
   if (root().dataset.modulePhase === "pending") {
     const content = moduleContent();
     requestAnimationFrame(() => {
