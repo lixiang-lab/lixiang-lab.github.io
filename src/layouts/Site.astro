@@ -69,5 +69,8 @@ const nightColor = '#080d18';
     <slot/>
   </div>
   <div role="status" aria-live="polite" class="visually-hidden" id="status"></div>
-  <script>import '../interaction';</script>
+  <script>
+    import { installSite } from '../interaction';
+    installSite();
+  </script>
 </body></html>
