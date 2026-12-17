@@ -12,6 +12,8 @@ jobs:
   build:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
+    outputs:
+      changes: ${{ steps.indexnow.outputs.changes }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,6 +24,10 @@ jobs:
       - run: npm run check && npm test && npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Compare built pages with the live site
+        id: indexnow
+        continue-on-error: true
+        run: node tools/indexnow.mjs compare
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -32,3 +38,13 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        if: needs.build.outputs.changes != ''
+        with:
+          persist-credentials: false
+      - name: Notify Bing of verified changes
+        if: needs.build.outputs.changes != ''
+        continue-on-error: true
+        env:
+          CHANGES: ${{ needs.build.outputs.changes }}
+        run: node tools/indexnow.mjs notify
