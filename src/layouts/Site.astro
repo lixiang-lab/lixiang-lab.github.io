@@ -1,6 +1,6 @@
 ---
 import {ClientRouter} from 'astro:transitions';
-import meta from '../data/metadata.json';
+import meta from '../data/metadata';
 import '../styles/layout.css';
 import '../styles/heading-art.css';
 import '../styles/site.css';
@@ -42,7 +42,8 @@ const nightColor = '#080d18';
   <link rel="preload" href="/assets/fonts/LinLibertine_R.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
   <link rel="preload" href="/assets/fonts/LinLibertine_RB.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
   <link rel="canonical" href={canonical}/><meta property="og:url" content={canonical.href}/>
-  <meta property="og:locale" content="en-US"/><meta property="og:site_name" content="Xiang Li"/>
+  <meta property="og:locale" content="en_US"/><meta property="og:site_name" content="Xiang Li (李翔)"/>
+  <meta name="author" content="Xiang Li (李翔)"/>
   <meta property="og:title" content={info.ogTitle}/><meta property="og:description" content={info.description}/>
   <meta name="google-site-verification" content="hpyM3qqbuimpvoNFC5jj1PZUTo7lMTphrRSDs3hRR_I"/>
   <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="About Feed"/>
