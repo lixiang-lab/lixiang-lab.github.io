@@ -469,7 +469,13 @@ a:focus-visible {
   min-width: 3rem;
   padding: 0.12em 0.48em;
   border-radius: 0.3em;
-  background: color-mix(in srgb, rgb(110 96 73 / 7.5%), rgb(155 173 215 / 13%) var(--glass-night));
+  background:
+    linear-gradient(165deg, var(--glass-reflection), transparent 65%),
+    color-mix(in srgb, rgb(92 105 119 / 7%), rgb(155 173 215 / 13%) var(--glass-night));
+  box-shadow:
+    inset 0 0 0 1px var(--glass-outline),
+    inset 0 2px 0 var(--glass-rim),
+    0 1px 3px -1px var(--glass-shade);
   color: color-mix(in srgb, #352f27, #cbd6eb var(--ink-night));
   font-size: 0.75rem;
   font-weight: 700;
