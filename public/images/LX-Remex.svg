@@ -5,34 +5,34 @@
   <title id="title">Xiang Li - LX Remex</title>
   <defs>
     <linearGradient id="return" gradientUnits="userSpaceOnUse" x1="1524" y1="565" x2="1599" y2="459">
-      <stop stop-color="#3871d2"/>
-      <stop offset=".72" stop-color="#61a6ee"/>
-      <stop offset="1" stop-color="#347fca"/>
+      <stop stop-color="#2c62c5"/>
+      <stop offset=".72" stop-color="#428fe3"/>
+      <stop offset="1" stop-color="#256eba"/>
     </linearGradient>
     <linearGradient id="loop" gradientUnits="userSpaceOnUse" x1="1660" y1="429" x2="1809" y2="142">
-      <stop stop-color="#327ed2"/>
-      <stop offset=".36" stop-color="#4eabeb"/>
-      <stop offset=".8" stop-color="#7ac8fc"/>
-      <stop offset="1" stop-color="#95d3fa"/>
+      <stop stop-color="#266fc6"/>
+      <stop offset=".36" stop-color="#3096df"/>
+      <stop offset=".8" stop-color="#50b0f4"/>
+      <stop offset="1" stop-color="#65baf4"/>
     </linearGradient>
     <linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="1570" y1="542" x2="2100" y2="267">
-      <stop stop-color="#5388ea"/>
-      <stop offset=".33" stop-color="#76b5fa"/>
-      <stop offset=".6" stop-color="#67b7f4"/>
-      <stop offset=".73" stop-color="#429adb"/>
-      <stop offset="1" stop-color="#6db7f8"/>
+      <stop stop-color="#3f74db"/>
+      <stop offset=".33" stop-color="#539aee"/>
+      <stop offset=".6" stop-color="#449fea"/>
+      <stop offset=".73" stop-color="#2b84cf"/>
+      <stop offset="1" stop-color="#499eea"/>
     </linearGradient>
     <linearGradient id="ascender" gradientUnits="userSpaceOnUse" x1="1640" y1="124" x2="1640" y2="550">
-      <stop stop-color="#89ceff"/>
-      <stop offset=".27" stop-color="#82c9ff"/>
-      <stop offset=".62" stop-color="#77aaff"/>
-      <stop offset=".74" stop-color="#729ff6"/>
-      <stop offset="1" stop-color="#689ff5" stop-opacity="0"/>
+      <stop stop-color="#59b2f5"/>
+      <stop offset=".27" stop-color="#58aff6"/>
+      <stop offset=".62" stop-color="#548ff2"/>
+      <stop offset=".74" stop-color="#5086e9"/>
+      <stop offset="1" stop-color="#4987ed" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="cross" gradientUnits="userSpaceOnUse" x1="1818" y1="332" x2="2042" y2="603">
-      <stop stop-color="#70c6fe"/>
-      <stop offset=".46" stop-color="#5598ee"/>
-      <stop offset="1" stop-color="#2859ca"/>
+      <stop stop-color="#4eb0f2"/>
+      <stop offset=".46" stop-color="#3d81df"/>
+      <stop offset="1" stop-color="#2655c5"/>
     </linearGradient>
   </defs>
   <g id="back" inkscape:label="01 · Loop return">
