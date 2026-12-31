@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Site.astro';
+import Profile from '../components/Profile.astro';
+import Research from '../components/Research.astro';
+import Experience from '../components/Experience.astro';
+import News from '../components/News.astro';
+---
+<Layout page="about">
+  <main class="about-editorial" id="main">
+    <Profile />
+    <Research />
+    <div class="about-details">
+      <Experience />
+      <News />
+    </div>
+  </main>
+</Layout>

@@ -1,0 +1,64 @@
+---
+import papers from '../data/publications.json';
+
+// Sort within each section, preserving editorial order for equal years.
+const byYear = new Map<number, typeof papers>();
+const materials: typeof papers = [];
+for (const paper of papers.slice().sort((a, b) => b.year - a.year)) {
+  if (paper.section === "materials") {
+    materials.push(paper);
+    continue;
+  }
+  if (!byYear.has(paper.year)) byYear.set(paper.year, []);
+  byYear.get(paper.year)!.push(paper);
+}
+const groups = [...byYear].map(([year, entries]) => ({ id: `year-${year}`, year: String(year), entries }));
+if (materials.length) groups.push({ id: 'materials-science', year: '', entries: materials });
+---
+<div class="pub-list">
+  {groups.map(({ id, year, entries }) => (
+    <section class:list={["pub-group", { "pub-materials": !year }]} aria-labelledby={id}>
+      <h2 class:list={["pub-heading", { "pub-year": year }]} id={id}>
+        {year ? <time datetime={year}>{year}</time> : 'Others'}
+      </h2>
+      {entries.map(paper => (
+        <article class="pub-item" id={paper.id} aria-labelledby={`title-${paper.id}`}>
+          <h3 class="pub-title" id={`title-${paper.id}`}>{paper.title.split(/(\S+-\S+)/).map(part =>
+            part.includes('-') ? <span>{part}</span> : part
+          )}</h3>
+          <p class="pub-authors">{paper.authors.map((author, index) => {
+            const name = author.replace(/\*$/, '');
+            return <>{index > 0 && ' '}<span>
+              {name === 'Xiang Li' ? <strong>{name}</strong> : name}{name !== author && <sup>*</sup>}{index < paper.authors.length - 1 && ','}
+            </span></>;
+          })}</p>
+          <div class="pub-meta">
+            <p class="pub-citation pub-index">
+              {paper.venueUrl
+                ? <a class="pub-badge glass-option glass-control" href={paper.venueUrl} target="_blank"
+                    rel="noopener noreferrer" title={paper.venue} aria-label={`${paper.badge} · ${paper.venue}`}>{paper.badge}</a>
+                : <span class="pub-badge glass-option" title={paper.venue}>{paper.badge}</span>}
+              <span class="pub-source">
+                <span class="pub-venue-full">{paper.venue}</span>
+                <span class="pub-facts">
+                  <span class="pub-kind">{paper.type}</span>
+                  {!year && <time class="pub-date" datetime={String(paper.year)}>{paper.year}</time>}
+                  {paper.ccf && <span class="pub-rank">
+                    {paper.ccf === 'A' ? <strong>CCF A</strong> : `CCF ${paper.ccf}`}
+                  </span>}
+                </span>
+              </span>
+            </p>
+            <div class="pub-actions">
+              <a aria-describedby={`title-${paper.id}`} class="pub-link" href={paper.paperUrl} rel="noopener noreferrer" target="_blank">Paper</a>
+              <button aria-describedby={`title-${paper.id}`} aria-label="Copy BibTeX" class="pub-link" data-copy-bib={paper.bibId} type="button">Bib</button>
+              {paper.codeUrl && <a aria-describedby={`title-${paper.id}`} class="pub-link" href={paper.codeUrl} rel="noopener noreferrer" target="_blank">Code</a>}
+            </div>
+          </div>
+          <pre class="bibtex" id={paper.bibId} hidden>{paper.bib}</pre>
+          <noscript><details><summary>BibTeX</summary><pre>{paper.bib}</pre></details></noscript>
+        </article>
+      ))}
+    </section>
+  ))}
+</div>

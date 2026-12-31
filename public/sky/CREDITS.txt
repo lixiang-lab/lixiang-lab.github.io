@@ -1,0 +1,26 @@
+The night background is generated in src/scene/sky-field.ts.
+
+Research Interests · Simulated black hole and accretion disk
+
+News · Helix Nebula (NGC 7293)
+CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/
+https://deography.com/the-eye-of-god-helix-nebula-ngc-7293/
+https://deography.com/yes-its-free/
+Source https://upload.wikimedia.org/wikipedia/commons/7/78/Helix_Nebula_The_Eye_Of_God_Deography.jpg
+The icon uses a mirrored view, a blue and amber palette and a simulated light echo.
+
+Publications · Spiral galaxy
+Vector rendering of the site owner's supplied reference, with simulated illumination along the arms.
+
+Experience · Trifid Nebula (M20)
+Dylan O'Donnell · CC0 · https://deography.com/yes-its-free/
+https://deography.com/the-triffid-nebula-m20/
+Source https://deography.com/wp-content/uploads/2020/07/STACK-BB-R-G-B-CROP-2048.jpg
+The shifting illumination of the pink and blue regions is simulated.
+
+Academic Service · Centaurus A (NGC 5128)
+Dylan O'Donnell · CC0 · https://deography.com/yes-its-free/
+https://deography.com/centaurus-a-galaxy-up-close/
+Source https://deography.com/wp-content/uploads/2021/05/L-RGB-BB2-drizzle_integration1-4096-med-scaled.jpg
+
+The twin jets are illustrative animations.

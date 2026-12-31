@@ -1,0 +1,49 @@
+---
+const marks = {
+  school: {
+    outline: 'M1.6 9.1 12 4l10.4 5L12 14.1ZM5.5 11.3l.3 5.1q6.4 5.3 12.6-.1v-5M21 9.9l.2 6.6',
+    wash: 'm2 9 10 1 10-1-10 5Z',
+    detail: 'M8 13.8v2.5',
+    accent: 'm21.1 13.7 1.7 4.4h-3.2Z',
+  },
+  briefcase: {
+    outline: 'M2.4 7.8 21.7 7l.3 12.3-19.3.6ZM8.3 7.2l.1-3.1 6.7-.2.4 3.2M3 11.6q8.3 3.7 18.4-.8',
+    wash: 'm3 12 6 1.4.4 5.1 12.4.3-19 .9Z',
+    detail: 'm6.8 8.8.4 9.1m10.1-9.4.1 8.9',
+    accent: 'M10.8 12.2h3v3.5h-3z',
+  },
+  people: {
+    outline: 'M2.2 17.8 3 13a6.8 6 0 1 1 4 2.4ZM11.3 16.4q3.1 3.4 6.9 2.2l3.5 2-1-4.1q3.4-5.4-3.6-8.2',
+    wash: 'M2.8 8Q7 15 15 9A6.2 5.8 0 0 1 7 15l-4 2Z',
+    detail: 'M5.8 8.3h5.7m-5.6 2.9h3.3',
+    accent: 'm16.9 10.7 1 2 2 .9-2 .8-1 2.2-.9-2.2-2-.8 2-.9Z',
+  },
+  book: {
+    outline: 'M5 3.8 19.3 3l.4 16.7-13.5 1.1c-1.3.1-2.2-.8-2.2-2L3.7 5q.1-1 1.3-1.2Zm-.9 15q.5-1.6 2.1-1.6l13.2-.7M7.3 4l.4 13',
+    wash: 'M4.2 4h3l.2 12.9-3.2 1.7Z',
+    detail: 'm10.4 7.6 6.2-.3m-6.1 3.5 4.5-.1',
+    accent: 'm13 16.9 3.2-.2.2 5.5-1.8-1.9-1.6 2Z',
+  },
+  document: {
+    outline: 'M5 2.8h10l4.4 4.7-.2 13.6L4.9 21Zm9.9.5-.2 5.1 4.4-.4M8.3 12h7.4m-7.5 4h5.7',
+    wash: 'm5 3 2.3 1-.2 15 11.3 1.8H5Z',
+    accent: 'm15.4 4.6 3.1 3.1-3 .2Z',
+  },
+  trophy: {
+    outline: 'M6.6 3.7 17.7 3q.4 11.2-5.7 11.8-5.6-.9-5.4-11.1ZM6 6H2.5q.5 6.2 5.4 6M18 5l3.6-.2q-.2 6.5-5 7M12 15v4.2m-4.7 1Q12 19 17 20',
+    wash: 'M7 4q1 6.3 8 9-7 4-8-9',
+    accent: 'm12 5.7.9 2.5 2.6.6-2.6.8L12 12l-.8-2.4-2.7-.8 2.7-.6Z',
+  },
+};
+interface Props {name: keyof typeof marks; news?: boolean}
+const {name, news} = Astro.props;
+const mark = marks[name];
+---
+<svg viewBox="0 0 24 24" class={news ? 'news-glyph' : 'academic-heading-icon'}
+  data-glyph={name} fill="none" stroke="currentColor" stroke-width={news ? 1.65 : 1.43}
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <path d={mark.wash} stroke="none" fill="currentColor" opacity=".24"/>
+  <path d={mark.outline}/>
+  {'detail' in mark && <path d={mark.detail} stroke-width="1.15"/>}
+  <path d={mark.accent} stroke="none" fill="var(--glyph-accent)"/>
+</svg>

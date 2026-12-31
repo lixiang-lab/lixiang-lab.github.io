@@ -1,0 +1,14 @@
+local/
+
+# Astro and npm
+node_modules
+dist/
+.astro/
+test-results/
+reports/**/*.png
+reports/**/*.webm
+reports/**/*.exr
+reports/**/*.blend*
+reports/retired-assets/
+reports/**/lighthouse/*.html
+playwright-report/

@@ -1,0 +1,45 @@
+---
+import research from './artwork/research.html?raw';
+import news from './artwork/news.html?raw';
+import experience from './artwork/experience.html?raw';
+import publications from './artwork/publications.html?raw';
+import service from './artwork/service.html?raw';
+import horizonArt from './artwork/sky/horizon.svg?raw';
+import helixArt from './artwork/sky/helix.svg?raw';
+import spiralArt from './artwork/sky/spiral.svg?raw';
+import trifidArt from './artwork/sky/trifid.svg?raw';
+import centaurusArt from './artwork/sky/centaurus.svg?raw';
+
+// Only the two motion sequences need external assets.
+import accretion from './artwork/accretion.webp?url&no-inline';
+import echo from './artwork/helix-echo.webp?url&no-inline';
+
+// WebKit can omit CSS masks on animated SVG shapes. Sample a cubic light
+// falloff at build time, leaving only the group opacity to animate.
+const layers = 20;
+const transmission = (i: number) => 1 - (1 - i / layers) ** 3;
+const glow = Array.from({ length: layers }, (_, i) => {
+  const opacity = 1 - transmission(i) / transmission(i + 1);
+  return `<circle r="${(i + .5) / layers}" opacity="${opacity.toFixed(4)}"/>`;
+}).join('');
+
+const artwork = {
+  research: [research.replace('__ACCRETION__', accretion), horizonArt, 44],
+  news: [news.replace('__ECHO__', echo), helixArt, 44],
+  experience: [experience.replace('__GLOW__', glow), trifidArt, 44],
+  publications: [publications.replace('__GLOW__', glow), spiralArt, 100],
+  service: [service.replace('__GLOW__', glow), centaurusArt, 100],
+} as const;
+interface Props { kind: keyof typeof artwork; day: string; night: string }
+const { kind, day, night } = Astro.props;
+// The editable drawings use 100-unit artboards. Insert their paths into
+// the animated group once, keeping the same artwork throughout the gesture.
+const [drawing, vector, size] = artwork[kind];
+const paths = vector.slice(vector.indexOf('>') + 1, vector.lastIndexOf('</svg>')).trim();
+const still = `<g class="sky-drawing" transform="scale(${size / 100})">${paths}</g>`;
+---
+<button type="button" class={`heading-object heading-object--${kind} object`}
+  data-heading-object={kind} data-day-label={day} data-night-label={night}
+  aria-label={day} aria-pressed="false" disabled>
+  <span class="heading-art-frame" aria-hidden="true" set:html={drawing.replace('__STILL__', still)} />
+</button>

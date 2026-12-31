@@ -1,0 +1,122 @@
+---
+import {ClientRouter} from 'astro:transitions';
+import { transform } from 'esbuild';
+import firstFrameSource from '../scene/first-frame.js?raw';
+import firstLightSource from '../scene/first-light.js?raw';
+import meta from '../data/metadata';
+import { portraitSizes, portraitSrcset } from '../data/portrait';
+import '../styles/layout.css';
+import '../styles/publications.css';
+import '../styles/heading-art.css';
+import '../styles/site.css';
+import '../styles/touch-sky.css';
+interface Props {page: keyof typeof meta | 'missing'}
+const {page}=Astro.props;
+// Separate cuts preserve the stroke contrast on WebKit builds that draw
+// every variable Source Sans 3 weight with the same thin outlines.
+const sansWeights = [400, 500, 600, 700];
+const sansFile = (weight: number) => `/assets/fonts/source-sans-3-latin-${weight}-normal.woff2`;
+const info=page==='missing'?{title:'Page not found · Xiang Li',description:'Page not found',ogTitle:'Page not found',schema:null}:{...meta[page],title:"Xiang Li (李翔)"};
+const path=Astro.url.pathname;
+const canonical=new URL(path,Astro.site);
+const routes = Object.values(meta).map(({ path, label }) => [path, label]);
+const dayColor = '#fcfcfb';
+const nightColor = '#080d18';
+// Keep the theme synchronous and let the parser discover the CSS early.
+const inline = async (input: string) => import.meta.env.PROD
+  ? (await transform(input, { minify: true, target: 'es2020' })).code
+  : input;
+const [firstFrame, firstLight] = await Promise.all([inline(firstFrameSource), inline(firstLightSource)]);
+---
+<!doctype html>
+<html lang="en" class="academic-document" data-page={page} data-academic-theme="day">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" transition:persist="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" transition:persist="sky-tint" content={dayColor} data-day={dayColor} data-night={nightColor}/>
+  <!-- Let the preload scanner find the initial artwork and type immediately.
+       Touch WebKit can fetch both a font preload and the CSS request. -->
+  <link rel="preload" transition:persist="source-serif-4" media="(pointer: fine)" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+  <link rel="preload" transition:persist="source-sans-3" media="(pointer: fine)" href={sansFile(400)} as="font" type="font/woff2" crossorigin="anonymous"/>
+  {page === "about" && <link rel="preload" imagesrcset={portraitSrcset} imagesizes={portraitSizes} as="image" type="image/webp" fetchpriority="high"/>}
+  <style is:inline data-astro-transition-persist="paper" set:html={`
+    /* Keep both Latin families alive across article changes. */
+    @font-face {
+      font-family: "Source Serif 4";
+      src: url("/assets/fonts/source-serif-4-latin-wght-normal.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 200 900;
+      font-display: swap;
+    }
+    ${sansWeights.map(weight => `@font-face {
+      font-family: "Source Sans 3";
+      src: url("${sansFile(weight)}") format("woff2");
+      font-style: normal;
+      font-weight: ${weight};
+      size-adjust: 107%;
+      font-display: swap;
+    }`).join("\n")}
+    :root { --day-paper: ${dayColor}; --night-background: ${nightColor}; color-scheme: light; background-color: var(--day-paper); }
+    :root[data-academic-theme="night"] { color-scheme: dark; background-color: var(--night-background); }
+  `}/>
+  <script is:inline data-astro-transition-persist="first-frame" set:html={firstFrame}/>
+  <title>{info.title}</title><meta name="description" content={info.description}/>
+  <link rel="canonical" href={canonical}/><meta property="og:url" content={canonical.href}/>
+  <meta property="og:locale" content="en_US"/><meta property="og:site_name" content="Xiang Li (李翔)"/>
+  <meta name="author" content="Xiang Li (李翔)"/>
+  <meta property="og:title" content={info.ogTitle}/><meta property="og:description" content={info.description}/>
+  <meta name="google-site-verification" content="hpyM3qqbuimpvoNFC5jj1PZUTo7lMTphrRSDs3hRR_I"/>
+  {page === 'about' && <meta name="google-site-verification" content="g6AXkP1PfHU9Wd_VDbOr1aOOZSGIj09bzgaqpv-3HT8" />}
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="About Feed"/>
+  <link rel="icon" type="image/svg+xml" href="/images/LX-Remex.svg?v=482b6c68"/><link rel="apple-touch-icon" href="/images/LX-192.png?v=482b6c68"/><link rel="manifest" href="/images/manifest.json?v=482b6c68"/>
+  {info.schema && <script type="application/ld+json" set:html={JSON.stringify(info.schema)}/>}
+  <ClientRouter fallback="animate"/>
+</head>
+<body class:list={['academic-layout',{'about-editorial-layout':page==='about'}]}>
+  <script is:inline set:html={firstLight}/>
+  <a class="skip" href="#main">Skip to content</a>
+  <svg id="glass-lenses" transition:persist="glass-lens-definitions" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none;overflow:hidden"><defs/></svg>
+  <div id="sky" transition:persist="space" aria-hidden="true">
+    <span class="afterglow"></span><span class="drift"></span><canvas aria-hidden="true"></canvas>
+  </div>
+  <header class="masthead--glass mast" transition:persist="site-masthead">
+    <div class="masthead__inner-wrap">
+      <button class="theme-switch glass-option glass-control switch" type="button" data-academic-theme-switch aria-label="Switch to night mode">
+        <svg viewBox="0 0 24 24" class="theme-switch-moon" aria-hidden="true">
+          <!-- Use the night drawings' radial falloff on the moon and star.
+               The browser can prepare that paint before the first sunset. -->
+          <defs>
+            <radialGradient id="moonlight">
+              {Array.from({length: 9}, (_, i) => i / 8).map(r =>
+                <stop offset={r} stop-color="#579dcc" stop-opacity={((1 - r * r) ** 3).toFixed(4)}/>
+              )}
+            </radialGradient>
+          </defs>
+          <g opacity=".08" stroke="none" fill="url(#moonlight)">
+            <circle cx="12" cy="12" r="11"/>
+            <circle cx="17" cy="6" r="6" fill-opacity=".8"/>
+          </g>
+          <path d="M20.8 14.3A8.8 8.8 0 0 1 9.7 3.2a8.9 8.9 0 1 0 11.1 11.1Z"/><path d="M17.2 4.2v4.6m-2.3-2.3h4.6"/>
+        </svg>
+        <svg viewBox="0 0 24 24" class="theme-switch-sun" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2m0 15v2m9.5-9.5h-2m-15 0h-2M18.7 5.3l-1.4 1.4m-10.6 10.6-1.4 1.4m13.4 0-1.4-1.4M6.7 6.7 5.3 5.3"/></svg>
+      </button>
+      <nav class="glass-nav" aria-label="Primary navigation"><ul>
+        {routes.map(([url,label])=><li>
+          <a href={url} data-label={label} data-astro-prefetch="false" aria-current={path===url?'page':undefined}>
+            <span class="nav-faces">
+              <span class="nav-regular">{label}</span>
+              <span class="nav-bold" aria-hidden="true" data-label={label}></span>
+            </span>
+          </a>
+        </li>)}
+      </ul></nav>
+    </div>
+  </header>
+  <div class="academic-module-content">
+    <slot/>
+  </div>
+  <div role="status" aria-live="polite" class="visually-hidden" id="status"></div>
+  <script>
+    import { installSite } from '../interaction';
+    installSite();
+  </script>
+</body></html>

@@ -1,0 +1,17 @@
+---
+import type { ServiceRecord } from '../data/service';
+interface Props { entries: ServiceRecord[] }
+const { entries } = Astro.props;
+---
+<ul class="academic-list service-list" role="list">
+  {entries.map(({ venue, year, short, href, role, term }) => <li>
+    <span>
+      {(role || term) && <span class="service-role">
+        {role && <strong>{role}</strong>}{role && term && ' · '}{term}
+      </span>}
+      {href && !short ? <a href={href} rel="noopener noreferrer" target="_blank">{venue}</a> : venue}{short && <>&nbsp;<span class="service-short">({href
+        ? <a href={href} rel="noopener noreferrer" target="_blank">{short}</a>
+        : short})</span></>}{year && <>,&nbsp;<time datetime={String(year)}>{year}</time></>}
+    </span>
+  </li>)}
+</ul>

@@ -1,0 +1,14 @@
+---
+import HeadingMark from '../components/HeadingMark.astro';
+import Layout from '../layouts/Site.astro';
+import Papers from '../components/Papers.astro';
+---
+<Layout page="publications">
+<main class="academic-page academic-page--publications" id="main">
+<h1 aria-labelledby="academic-page-title" class="academic-title heading-with-object">
+<HeadingMark kind="publications" day="Turn the page" night="Illuminate the spiral galaxy"/>
+<span class="academic-heading-text" id="academic-page-title">Publications</span>
+</h1>
+<Papers />
+</main>
+</Layout>

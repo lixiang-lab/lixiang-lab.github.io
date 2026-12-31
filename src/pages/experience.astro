@@ -1,0 +1,17 @@
+---
+const destination = '/#experience';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Experience · Xiang Li</title>
+    <link rel="canonical" href={new URL('/', Astro.site)} />
+    <script is:inline>
+      const section = ['#education', '#visiting-experience'].includes(location.hash) ? location.hash : '#experience';
+      location.replace('/' + location.search + section);
+    </script>
+    <meta http-equiv="refresh" content={`0;url=${destination}`} />
+  </head>
+  <body><a href={destination}>Experience · Xiang Li</a></body>
+</html>

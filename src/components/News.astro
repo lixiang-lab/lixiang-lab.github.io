@@ -1,0 +1,26 @@
+---
+import HeadingMark from './HeadingMark.astro';
+import NewsList from './NewsList.astro';
+import { recentNews, earlierNews, newsByYear, recentCount } from '../data/news';
+---
+<section aria-labelledby="news-label" class="about-section news">
+  <h2 aria-labelledby="news-label" class="heading-with-object" id="news">
+    <HeadingMark kind="news" day="Launch the paper plane" night="Illuminate the Helix Nebula"/>
+    <span class="academic-heading-text" id="news-label">News</span>
+  </h2>
+  <NewsList entries={recentNews}/>
+  {earlierNews.length > 0 && <details class="history news-archive">
+    <summary>More</summary>
+    <div class="news-fold">
+      <div class="news-entries">
+        {earlierNews.length <= recentCount ? <NewsList entries={earlierNews}/> :
+          Array.from(newsByYear, ([year, items], index) =>
+            <details name="archive-year" open={index === 0}>
+              <summary>{year} <span>({items.length})</span></summary>
+              <NewsList entries={items}/>
+            </details>
+          )}
+      </div>
+    </div>
+  </details>}
+</section>

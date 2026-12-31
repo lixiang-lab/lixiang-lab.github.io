@@ -1,0 +1,37 @@
+---
+import HeadingMark from '../components/HeadingMark.astro';
+import InlineIcon from '../components/InlineIcon.astro';
+import ServiceList from '../components/ServiceList.astro';
+import { serviceRoles } from '../data/service';
+import Layout from '../layouts/Site.astro';
+const limit = 5;
+const sections = serviceRoles.map(role => {
+  const lists = 'groups' in role ? role.groups : [{ ...role, icon: undefined }];
+  return { id: role.id, title: role.title, lists: lists.filter(list => list.entries.length) };
+});
+---
+<Layout page="service">
+<main class="academic-page academic-page--service" id="main">
+<h1 aria-labelledby="academic-page-title" class="academic-title heading-with-object">
+<HeadingMark kind="service" day="Underline and mark the review" night="Illuminate the twin jets of Centaurus A"/>
+<span class="academic-heading-text" id="academic-page-title">Academic Service</span>
+</h1>
+{sections.filter(section => section.lists.length).map(({ id, title, lists }) =>
+  <section aria-labelledby={id} class="academic-section">
+    <h2 id={id}><span class="academic-heading-text">{title}</span></h2>
+    {lists.map(list => (
+      <div class="service-group">
+        {list.icon && <h3 id={list.id}>
+          <InlineIcon name={list.icon}/> <span class="academic-heading-text">{list.title}</span>
+        </h3>}
+        <ServiceList entries={list.entries.slice(0, limit)}/>
+        {list.entries.length > limit && <details class="history">
+          <summary aria-label={'More ' + list.title + ' entries'}>More <span>({list.entries.length - limit})</span></summary>
+          <ServiceList entries={list.entries.slice(limit)}/>
+        </details>}
+      </div>
+    ))}
+  </section>
+)}
+</main>
+</Layout>

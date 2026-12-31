@@ -1,0 +1,472 @@
+@import "./sky-still.css";
+
+/* Light is continuous across the viewport. */
+.academic-document {
+  view-transition-name: none;
+  --glass-night: 0%;
+  --sky-wave: 0%;
+  --dawn: 0%;
+  --tone: var(--glass-night);
+}
+.academic-document, .masthead--glass[data-elevation], .about-contact[data-elevation] {
+  --sunset: clamp(0%, min(var(--tone) - 8%, 67% - var(--tone)) * 3.39, 100%);
+  --rim-light: color-mix(in srgb, #ffdeb1, #fff5de var(--dawn));
+  --glass-surface: color-mix(in srgb, rgb(239 249 255 / 27%), rgb(31 47 69 / 27%) var(--tone));
+  --glass-nav-surface: color-mix(in srgb, rgb(238 250 255 / 22%), rgb(20 35 58 / 30%) var(--tone));
+  --glass-outline: color-mix(in srgb, rgb(45 81 117 / 22%), rgb(181 212 249 / 26%) var(--tone));
+  --glass-rim: color-mix(in srgb, color-mix(in srgb, white, rgb(220 238 255 / 43%) var(--tone)), var(--rim-light) var(--sunset));
+  --glass-bevel: color-mix(in srgb, rgb(50 103 149 / 12%), rgb(2 9 27 / 36%) var(--tone));
+  --glass-shade: color-mix(in srgb, rgb(24 57 91 / 22%), rgb(0 4 12 / 52%) var(--tone));
+  --glass-selection: color-mix(in srgb, rgb(70 115 154 / 14%), rgb(166 206 255 / 17%) var(--tone));
+}
+.academic-document[data-academic-theme="night"] {
+  --glass-night: 100%;
+}
+/* On a scrollable page the browser's track changes colour in a single
+   frame with color-scheme. Follow the same clock as the page instead. */
+@media (pointer: fine) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  .academic-document {
+    scrollbar-color: color-mix(in srgb, #757c85, #a2acb9 var(--glass-night))
+                     color-mix(in srgb, var(--day-paper), var(--night-background) var(--glass-night));
+  }
+}
+#sky {
+  position: fixed;
+  /* Keep one projection with or without a scrollbar. Bleed past the
+     last device pixel at fractional zoom (e.g. 1707 CSS px at 150%). */
+  inset: 0 0 -1px;
+  width: calc(100vw + 1px);
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+/* A shader-free first exposure. It fills the same viewport as WebGL, even
+   on a restored night page or when graphics acceleration is unavailable. */
+#sky::before, #sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+#sky::after { opacity: var(--glass-night); }
+/* Only the still-sky path needs this gradient. The live scene renders
+   twilight directly in its existing colour pass. */
+[data-sky-fallback] #sky .afterglow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 63% 44% at calc(10% + var(--dawn) * .69) 94%,
+      color-mix(in srgb, #ffc181, #fff1d4 var(--dawn)), transparent),
+    linear-gradient(color-mix(in srgb, #728db5, #90b6de var(--dawn)),
+      color-mix(in srgb, #bca4ae, #c1d1e3 var(--dawn)) 40%,
+      color-mix(in srgb, #e79884, #e4ced2 var(--dawn)) 79%,
+      color-mix(in srgb, #ffae77, #fbe7d3 var(--dawn)));
+  opacity: clamp(0%, min(var(--glass-night) * 2.3, (100% - var(--glass-night)) * 2.05), 92%);
+}
+[data-sky-fallback] #sky .afterglow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#243d62, color-mix(in srgb, #424969, #415c82 var(--dawn)) 68%,
+    color-mix(in srgb, #784762, #937e91 var(--dawn)));
+  opacity: clamp(0%, (var(--glass-night) - 39%) * 3.85, 100%);
+}
+/* A first click may overlap the canvas fade. Keep its original underlay
+   opaque until the canvas covers it, independently of the theme clock. */
+#sky[data-sky-start="night"]::after { opacity: 1; }
+[data-rendering] #sky:not([data-sky-start])::before,
+[data-rendering] #sky:not([data-sky-start])::after { visibility: hidden; }
+#sky canvas {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+[data-rendering] #sky canvas {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-rendering] #sky canvas { transition: opacity 260ms cubic-bezier(.33,0,.3,1); }
+}
+.academic-layout .academic-module-content {
+  background: transparent;
+}
+/* After the lens arrives, a narrow glint under its label is the only
+   loading indicator. It never changes the label's dimensions. */
+.glass-nav a[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 35% .27em;
+  height: 1px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: .55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glass-nav a[aria-busy="true"]::after {
+    animation: lens-wait 950ms 220ms ease-in-out infinite backwards;
+  }
+  @keyframes lens-wait {
+    from { opacity: 0; transform: translateX(-50%) scaleX(.45); }
+    50% { opacity: .65; transform: translateX(0) scaleX(1); }
+    to { opacity: 0; transform: translateX(50%) scaleX(.45); }
+  }
+  .academic-document[data-module-phase] .academic-module-content {
+    animation: module-arrive 310ms cubic-bezier(.28,.32,.23,1) both;
+  }
+  /* Another selection can land before this article finishes entering.
+     Shorten the remaining movement and keep the text bright on fast turns. */
+  .academic-document[data-module-phase="rapid"] .academic-module-content {
+    --arrival-offset: 1px;
+    animation-duration: 180ms;
+  }
+  .academic-document[data-module-phase="sky"] .academic-module-content {
+    animation-name: module-arrive-sky;
+  }
+  /* During twilight the text already has full contrast. Move it without
+     allocating an additional opacity surface for an entire article. */
+  @keyframes module-arrive-sky {
+    from { transform: translateY(2px); }
+    to { transform: none; }
+  }
+  @keyframes module-arrive {
+    from { opacity: var(--arrival-opacity, .36); transform: translateY(var(--arrival-offset, 2px)); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* Reveal the few natural reading groups. Promoting every list item and
+     every glass control separately stalled the first composite on large screens. */
+  .academic-document[data-module-reveal="playing"] .academic-module-content :is(
+    .about-profile, .research, .about-details,
+    .academic-page > h1, .academic-section, .pub-list
+  ) {
+    animation: module-reveal 980ms cubic-bezier(.24,.5,.22,1)
+      var(--module-reveal-delay, 0ms) backwards;
+  }
+  /* The first paint and the first keyframe match. Keep the natural
+     reading order without putting a blank page in front of the reader. */
+  .academic-document[data-module-reveal="queued"] .academic-module-content :is(
+    .about-profile, .research, .about-details,
+    .academic-page > h1, .academic-section, .pub-list
+  ) {
+    opacity: var(--entry-ink, .94);
+    translate: 0 7px;
+  }
+  /* Fade only the daylight plate. The sky container also holds the
+     live canvas and the night plate, which need no extra opacity group.
+     An early evening click can now blend out the current daylight. */
+  #sky::before { animation: var(--breeze, none); }
+  .academic-document[data-module-reveal="queued"][data-morning] #sky::before {
+    opacity: calc(var(--day-cover, 1) * .48);
+  }
+  .academic-document[data-morning]:not([data-module-reveal="queued"]) #sky::before {
+    animation: var(--breeze, none), morning-light 1100ms cubic-bezier(.24,.52,.29,1) backwards;
+  }
+  @keyframes morning-light {
+    from { opacity: calc(var(--day-cover, 1) * .48); }
+    to { opacity: var(--day-cover, 1); }
+  }
+  .academic-module-content :is(.research, .academic-section, .pub-list) {
+    --entry-ink: .88;
+    --module-reveal-delay: 125ms;
+  }
+  .academic-module-content :is(.about-details, .academic-section + .academic-section) {
+    --entry-ink: .79;
+    --module-reveal-delay: 245ms;
+  }
+  .academic-document[data-twilight] .academic-module-content :is(
+    .about-profile, .research, .about-details,
+    .academic-page > h1, .academic-section, .pub-list
+  ) { --entry-ink: 1; }
+  @keyframes module-reveal {
+    from { opacity: var(--entry-ink, .94); translate: 0 7px; }
+    56% { opacity: 1; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 40;
+  background: white;
+  color: #172b3c;
+  padding: 0.35rem 0.7rem;
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+html:not(.js) :is([data-copy-email], [data-copy-bib]) {
+  display: none;
+}
+.bibtex:not([hidden]),
+noscript pre,
+details pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Short reflections at the poles leave the center clear. The surface follows
+   the sky continuously, even when foreground text changes polarity. */
+.academic-document .academic-layout :is(.masthead--glass .glass-nav, .glass-control, .pub-badge) {
+  --glass-lift: 2px;
+  position: relative;
+  isolation: isolate;
+  border-color: var(--glass-outline);
+  background: var(--glass-surface) padding-box;
+  box-shadow:
+    inset .5px 1.5px 0 var(--glass-rim),
+    inset -.5px -1.5px 1px var(--glass-bevel),
+    .5px var(--glass-lift) 5px -2px var(--glass-shade);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.academic-document .academic-layout .about-contact .glass-control {
+  --glass-lift: 1px;
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+}
+/* Sample the sky and passing text only inside the two rounded surfaces.
+   Keep the blur live for the whole gesture, including toolbar resizes. */
+.academic-document .academic-layout .masthead--glass :is(.glass-nav, .theme-switch) {
+  --glass-surface: var(--glass-nav-surface);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5) var(--lens,);
+  --glass-lift: 4px;
+  /* Tint the existing bevel. A new translucent layer here stalls the first
+     composite of the backdrop filter on a cold browser. */
+  --glass-edge: color-mix(in srgb, var(--glass-outline) 66%, transparent);
+  border-color: var(--glass-edge);
+  border-bottom-color: color-mix(in srgb, var(--glass-edge), color-mix(in srgb, var(--rim-light) 70%, transparent) var(--sunset));
+  box-shadow:
+    0 1px 2px -1px var(--glass-shade),
+    1px var(--glass-lift) 8px -3px var(--glass-shade);
+}
+.masthead--glass[data-over-content] :is(.glass-nav, .theme-switch) {
+  --lens: var(--scroll-lens,);
+}
+/* A fixed optical map follows the rounded bevel, including the end caps.
+   Touch devices use two glints and a thin bevel without an SVG pass. */
+.masthead--glass :is(.glass-nav, .theme-switch)::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: var(--lens-rim,
+    radial-gradient(ellipse 38% 11% at 19% 4%, white, transparent),
+    radial-gradient(ellipse 32% 8% at 83% 96%, #dceeffbe, transparent),
+    linear-gradient(color-mix(in srgb, var(--glass-rim) 26%, transparent),
+      transparent 24% 70%, color-mix(in srgb, var(--glass-bevel) 54%, transparent)));
+  background-size: 100% 100%;
+  opacity: calc(98% - var(--tone) * .42);
+}
+.masthead--glass :is(.glass-nav, .theme-switch):active::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .masthead--glass :is(.glass-nav, .theme-switch)::before {
+    transition: transform 360ms cubic-bezier(.2,1.35,.32,1);
+  }
+  .masthead--glass :is(.glass-nav, .theme-switch):active::before {
+    transform: translateY(.5px) scaleY(.965);
+    transition-duration: 65ms;
+  }
+}
+.academic-document .academic-layout .pub-index .pub-badge {
+  --glass-lift: 1px;
+  /* Model the slanted reflection with the existing inset-shadow pass.
+     A gradient inside this pill stalled the first Publications raster. */
+  background: var(--glass-selection) padding-box;
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim), inset 0 -1px 1px var(--glass-bevel),
+    inset 4px 8px 12px -4px var(--glass-surface),
+    0 var(--glass-lift) 3px -2px var(--glass-shade);
+}
+.academic-document .academic-layout .glass-control.glass-option:focus-visible {
+  --glass-lift: 3px;
+}
+@media (hover: hover) {
+  .academic-document .academic-layout .glass-control.glass-option:hover {
+    --glass-lift: 3px;
+  }
+}
+.academic-document .academic-layout .glass-control.glass-option:active {
+  --glass-lift: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .academic-layout .glass-control {
+    transition: transform 310ms cubic-bezier(.2,1.5,.34,1);
+  }
+  .academic-document:not([data-twilight]) .glass-control {
+    transition-property: transform, box-shadow;
+    transition-duration: 310ms, 155ms;
+    transition-timing-function: cubic-bezier(.2,1.5,.34,1), ease-out;
+  }
+  .academic-document .academic-layout .glass-control:active {
+    transform: translateY(1px) scale(1.025,.925);
+    transition-duration: 55ms;
+    transition-timing-function: ease-out;
+  }
+}
+/* The moving pill is already rounded. A second rounded clip on the list
+   needs an extra mask on the first frame of every new compositor surface. */
+.masthead--glass .glass-nav ul {
+  position: relative;
+  /* Contain the old lens width until ResizeObserver delivers the new slots. */
+  overflow: clip;
+}
+/* Longer menus stay a single swipeable row. The lens scrolls with the labels. */
+@media (max-width: 700px) {
+  .masthead--glass .masthead__inner-wrap:has(li:nth-child(4)) {
+    display: flex;
+    justify-content: center;
+    padding-inline: .35rem;
+  }
+  .masthead--glass .masthead__inner-wrap:has(li:nth-child(4)) .theme-switch {
+    flex: none;
+  }
+  .masthead--glass .glass-nav ul:has(li:nth-child(4)) {
+    justify-content: flex-start;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+  .masthead--glass .glass-nav ul:has(li:nth-child(4)) li { flex: none; }
+}
+.masthead--glass .glass-nav ul::before {
+  content: "";
+  position: absolute;
+  inset: 1px auto 1px 0;
+  /* A single composited strip. Compensate the radius for the stretch so
+     that even the two shortest labels keep round end caps. */
+  width: 96px;
+  transform-origin: left center;
+  transform: translate3d(var(--lens-left, 0px),0,0) scaleX(var(--lens-scale, 0));
+  border-radius: var(--lens-radius, 20px) / 50%;
+  pointer-events: none;
+  background: var(--glass-selection);
+  box-shadow: inset 0 1px 1px var(--glass-rim), inset 0 -1px var(--glass-bevel);
+  opacity: calc(100% - var(--twilight) * .35);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .masthead--glass .glass-nav ul[data-glide]::before {
+    will-change: transform;
+    transition-property: transform, border-radius;
+    transition-duration: var(--travel, 220ms);
+    transition-timing-function: cubic-bezier(.18,.67,.23,1);
+  }
+}
+/* On touch screens, keep the profile control highlights in the border. */
+@media (pointer: coarse) and (prefers-contrast: no-preference) {
+  .academic-document .academic-layout .about-contact .glass-control {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-top-color: var(--glass-rim);
+    border-bottom-color: var(--glass-shade);
+    box-shadow: none;
+    background-image: linear-gradient(var(--glass-rim), transparent 1px,
+        transparent calc(100% - 1px), var(--glass-bevel));
+  }
+  .academic-document .academic-layout .masthead--glass :is(.glass-nav, .theme-switch) {
+    --glass-edge: color-mix(in srgb, var(--glass-outline) 84%, transparent);
+    box-shadow:
+      inset 0 1.25px 0 var(--glass-rim), inset 0 -1px 1px var(--glass-bevel),
+      0 1px 2px -1px var(--glass-shade), 0 5px 11px -5px var(--glass-shade);
+  }
+}
+/* Keep one tint at every scroll position. The live blur follows the sky,
+   including while the browser toolbar expands or collapses. */
+@media (pointer: coarse) {
+  .academic-document .masthead--glass {
+    --glass-nav-surface: color-mix(in srgb, rgb(198 223 244 / 20%), rgb(20 35 58 / 30%) var(--tone));
+  }
+}
+@media (prefers-contrast: more) {
+  .academic-document, .masthead--glass[data-elevation], .about-contact[data-elevation] {
+    --glass-outline: color-mix(in srgb, rgb(75 70 63 / 72%), rgb(208 226 250 / 80%) var(--glass-night));
+  }
+  .academic-document .academic-layout .masthead--glass :is(.glass-nav, .theme-switch) {
+    border-color: var(--glass-outline);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .academic-document .academic-layout :is(.masthead--glass .glass-nav, .glass-control, .about-contact .glass-control) {
+    background: color-mix(in srgb, #f8fafc, #101c2d var(--tone));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.academic-document .academic-layout .theme-switch svg {
+  display: block;
+  grid-area: 1 / 1;
+}
+/* Roll the two silhouettes past each other without an empty midpoint. */
+.academic-document .academic-layout .theme-switch .theme-switch-moon {
+  opacity: clamp(0%, (66% - var(--tone)) * 4.55, 100%);
+  color: color-mix(in srgb, var(--academic-control-ink), #0b1524 var(--twilight));
+  transform-origin: 52% 55%;
+}
+.academic-document .academic-layout .theme-switch .theme-switch-sun {
+  opacity: clamp(0%, (var(--tone) - 44%) * 4.55, 100%);
+  color: color-mix(in srgb, var(--academic-control-ink), #fff9e9 var(--twilight));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .academic-document .academic-layout .theme-switch svg {
+    scale: min(100%, 123% - var(--twilight) * .42);
+    rotate: var(--orbit, 0deg);
+  }
+  .academic-document .academic-layout .theme-switch .theme-switch-sun {
+    rotate: calc(var(--orbit, 0deg) * -1.45);
+  }
+  .academic-document[data-twilight] .theme-switch svg {
+    will-change: transform, opacity;
+  }
+}
+/* On touch, scaling the rounded glass and its rim can stall the first
+   press. Keep the lens in place and move the reflection and ink inside it.
+   The dial's independent scale and rotate still follow the sky. */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .academic-document .academic-layout .theme-switch.glass-control:is(:hover, :focus-visible, :active) {
+    transform: none;
+  }
+  .masthead--glass :is(.glass-nav, .theme-switch)::before {
+    background-repeat: no-repeat;
+    transition: background-position 310ms cubic-bezier(.2,1.25,.35,1);
+  }
+  .masthead--glass :is(.glass-nav, .theme-switch):active::before {
+    transform: none;
+    background-position: 0 .65px;
+    transition-duration: 65ms;
+  }
+  .theme-switch svg {
+    transition: translate 280ms cubic-bezier(.2,1.4,.35,1);
+  }
+  .theme-switch:active svg {
+    translate: 0 1.1px;
+    transition-duration: 65ms;
+  }
+}
+.about-news .news-glyph {
+  --glyph-day: #667d8e;
+  align-self: start;
+  width: 1em;
+  height: 1em;
+  margin-block-start: 0.24em;
+  color: color-mix(in srgb, var(--glyph-day), #b0c6db var(--ink-night));
+  font-size: 0.9em;
+}
+.about-news [data-glyph="briefcase"] {
+  --glyph-day: #397998;
+}
+.about-news [data-glyph="trophy"] {
+  --glyph-day: #997047;
+}
+@media (prefers-reduced-motion: reduce) {
+  #sky canvas {
+    display: none;
+  }
+}

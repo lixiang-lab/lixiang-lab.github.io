@@ -1,0 +1,26 @@
+---
+import HeadingMark from './HeadingMark.astro';
+import { researchMedia } from '../data/research';
+---
+<section aria-labelledby="research-interests-label" class="research about-section">
+  <h2 aria-labelledby="research-interests-label" class="heading-with-object" id="research-interests">
+    <HeadingMark kind="research" day="Write the LX monogram" night="Trace the black hole’s accretion disk"/>
+    <span class="academic-heading-text" id="research-interests-label">Research Interests</span>
+  </h2>
+  <p class="research-summary">
+    I work in <strong><span>high-performance</span> computing</strong>, designing and optimizing parallel algorithms for GPUs and embedded platforms.
+    My research interests include computer vision and image processing,
+    graph algorithms and <span>large-scale</span> nearest neighbor search, and
+    <span>high-performance</span> and embodied AI systems.
+  </p>
+  {researchMedia.map(media => (
+    <figure>
+      {media.kind === 'image'
+        ? <img src={media.src} alt={media.alt} width={media.width} height={media.height} loading="lazy" decoding="async" />
+        : <video src={media.src} poster={media.poster} aria-label={media.label} width={media.width} height={media.height} controls playsinline preload="none">
+            {media.captions && <track kind="captions" src={media.captions} srclang="en" label="English" default />}
+          </video>}
+      {media.caption && <figcaption>{media.caption}</figcaption>}
+    </figure>
+  ))}
+</section>

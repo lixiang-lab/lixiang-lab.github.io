@@ -1,0 +1,22 @@
+---
+import InlineIcon from './InlineIcon.astro';
+import type { NewsItem } from '../data/news';
+
+interface Props { entries: NewsItem[] }
+const { entries } = Astro.props;
+---
+<ul class="about-news" role="list">
+  {entries.map(({ date, icon = 'document', text, link, highlight }) => {
+    const label = link?.label ?? highlight;
+    const start = label ? text.indexOf(label) : -1;
+    return <li>
+      <time datetime={date}>{date.replace('-', '.')}</time>
+      <InlineIcon name={icon} news/>
+      <p>{label && start >= 0
+        ? <>{text.slice(0, start)}{link
+          ? <a href={link.href} rel="noopener noreferrer" target="_blank">{label}</a>
+          : <b>{label}</b>}{text.slice(start + label.length)}</>
+        : text}</p>
+    </li>;
+  })}
+</ul>

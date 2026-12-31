@@ -1,0 +1,40 @@
+---
+import { portraitSizes, portraitSrcset } from '../data/portrait';
+---
+<header class="about-profile">
+  <div class="about-identity">
+    <div class="about-portrait">
+      <img alt="Illustrated portrait of Xiang Li" height="800" src="/images/lx-portrait.png" srcset={portraitSrcset} sizes={portraitSizes} fetchpriority="high" width="873"/>
+    </div>
+    <div class="about-name">
+      <h1 class="academic-title">Xiang Li <span class="about-native-name">(<span lang="zh-Hans">李翔</span>)</span></h1>
+      <p class="about-focus">GPU Parallel Computing <span>High-Performance Computing</span></p>
+    </div>
+  </div>
+  <div class="about-intro">
+    <p class="about-bio">
+      I am a fifth-year Ph.D. student in the School of Electronic Science and Engineering
+      at <strong>Nanjing University</strong>, advised by
+      <a href="https://www.yunligroup.org/" rel="noopener noreferrer" target="_blank">Prof. Yun Li</a>.
+      I am currently a CSC-funded visiting Ph.D. student at <strong>Institute of Science Tokyo</strong>, supervised by
+      <a href="https://changqiong.github.io/" rel="noopener noreferrer" target="_blank">Prof. Qiong Chang</a>
+      and <a href="https://www.lsc.comp.isct.ac.jp/miyazaki" rel="noopener noreferrer" target="_blank">Prof. Jun Miyazaki</a>.
+    </p>
+    {Astro.slots.has("biography") && (
+      <details class="history biography">
+        <summary>Full biography</summary>
+        <slot name="biography" />
+      </details>
+    )}
+  </div>
+  <ul aria-label="Contact and profiles" class="about-contact" role="list">
+    <li>
+      <button aria-label="Copy email address" class="glass-control glass-option" data-copy-email="652022230010@smail.nju.edu.cn" type="button">Email</button>
+      <noscript><a href="mailto:652022230010@smail.nju.edu.cn">Email</a></noscript>
+    </li>
+    <li><a class="glass-control glass-option" href="https://scholar.google.com/citations?user=36TlszoAAAAJ&amp;hl=en" rel="noopener noreferrer" target="_blank">Google Scholar</a></li>
+    <li><a class="glass-control glass-option" href="https://orcid.org/0000-0001-6933-6491" rel="noopener noreferrer" target="_blank">ORCID</a></li>
+    <li><a class="glass-control glass-option" href="https://dblp.org/pid/40/1491-110.html" rel="noopener noreferrer" target="_blank">DBLP</a></li>
+    <li><a class="glass-control glass-option" href="https://github.com/lixiang-lab" rel="noopener noreferrer" target="_blank">GitHub</a></li>
+  </ul>
+</header>

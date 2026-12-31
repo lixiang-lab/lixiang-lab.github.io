@@ -1,0 +1,106 @@
+name: Publish reviewed homepage
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      full_tests:
+        description: Run the full browser suite regardless of changed files
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  deployments: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    outputs:
+      changes: ${{ steps.indexnow.outputs.changes }}
+      grep: ${{ steps.scope.outputs.grep }}
+      shards: ${{ steps.scope.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Select checks since the last live deployment
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FULL_TESTS: ${{ inputs.full_tests }}
+        run: node tools/pages-checks.mjs
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run check && npm test && npm run build
+      - name: Check page edits in this job
+        if: steps.scope.outputs.grep != '' && steps.scope.outputs.shards == '[]'
+        env:
+          CHECKS: ${{ steps.scope.outputs.grep }}
+        run: bash tools/pages-browser.sh
+      - name: Compare built pages with the live site
+        id: indexnow
+        continue-on-error: true
+        run: node tools/indexnow.mjs compare
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  browser:
+    needs: build
+    if: needs.build.outputs.shards != '[]'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.build.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages
+      - name: Test the exact Pages artifact
+        env:
+          CHECKS: ${{ needs.build.outputs.grep }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          mkdir -p dist
+          tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
+          bash tools/pages-browser.sh
+  deploy:
+    needs: [build, browser]
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (needs.browser.result == 'success' ||
+       (needs.build.outputs.shards == '[]' && needs.browser.result == 'skipped'))
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        if: needs.build.outputs.changes != ''
+        with:
+          persist-credentials: false
+      - name: Notify Bing of verified changes
+        if: needs.build.outputs.changes != ''
+        continue-on-error: true
+        env:
+          CHANGES: ${{ needs.build.outputs.changes }}
+        run: node tools/indexnow.mjs notify

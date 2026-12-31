@@ -1,0 +1,174 @@
+.heading-with-object {
+  display: flex;
+  align-items: center;
+  column-gap: 0.2em;
+}
+
+/* Keep the title metrics and the full pointer target independent of the drawing. */
+.heading-object {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  --art-box: max(44px, 2.12rem);
+  width: var(--art-box);
+  height: var(--art-box);
+  padding: 0;
+  overflow: visible;
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.heading-object:disabled { cursor: default; }
+.heading-object:focus-visible {
+  outline: 2px solid var(--academic-link);
+  outline-offset: 2px;
+}
+.heading-art-frame {
+  display: grid;
+  /* Faint light may extend outside the target. Keep both drawings
+     centered on the same point, even during the theme crossfade. */
+  grid-template: 100% / 100%;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  pointer-events: none;
+}
+.heading-object-art {
+  display: block;
+  grid-area: 1 / 1;
+  /* Keep each illustration's optical size relative to its 44-unit frame. */
+  width: calc(var(--art-box) * var(--art-size, 37) / 44);
+  height: calc(var(--art-box) * var(--art-size, 37) / 44);
+  overflow: visible;
+  --line: #213d50;
+  --detail: #436578;
+  --wash: rgb(108 150 170 / .18);
+  --shade: rgb(64 111 138 / .34);
+  --coral: #ff5555ff;
+  --sky-ink: #80b1eeff;
+}
+/* Only the outer SVG follows the sky. Stop the page's changing colour
+   variables here so WebKit can reuse styles for the paths and gradient
+   stops inside it. Each drawing keeps its own palette and motion. */
+.heading-object-art > * {
+  color: var(--line);
+  --glass-night: initial;
+  --sky-wave: initial;
+  --dawn: initial;
+  --tone: initial;
+  --twilight: initial;
+  --ink-distance: initial;
+  --ink-falloff: initial;
+  --ink-peak: initial;
+  --ink-night: initial;
+  --rise: initial;
+  --contrast-ink: initial;
+  --link-crest: initial;
+  --sunset: initial;
+  --rim-light: initial;
+  --glass-surface: initial;
+  --glass-nav-surface: initial;
+  --glass-outline: initial;
+  --glass-rim: initial;
+  --glass-bevel: initial;
+  --glass-shade: initial;
+  --glass-selection: initial;
+  --academic-ink: initial;
+  --academic-heading: initial;
+  --academic-secondary: initial;
+  --academic-control-ink: initial;
+  --academic-focus: initial;
+  --academic-line: initial;
+  --academic-link: initial;
+  --academic-link-active: initial;
+}
+.heading-object--news { --art-size: 35; }
+.heading-object--experience { --art-size: 36; }
+.heading-object--publications { --art-size: 35; }
+.heading-object--service { --art-size: 35; }
+.heading-night-art {
+  display: none;
+  --art-size: 40;
+}
+[data-academic-theme="night"] .heading-day-art { display: none; }
+[data-academic-theme="night"] .heading-night-art { display: block; }
+
+/* The two existing drawings share a grid cell. Follow the reversible sky
+   exposure directly, including before the WebGL renderer is available. */
+@media (prefers-reduced-motion: no-preference) {
+  .academic-document[data-twilight] .heading-object-art {
+    display: block;
+  }
+  .academic-document[data-twilight] .heading-day-art {
+    opacity: clamp(0%, (65% - var(--tone)) * 3.6, 100%);
+    transform: translateY(clamp(-5%, (28% - var(--tone)) * .12, 0%));
+  }
+  .academic-document[data-twilight] .heading-night-art {
+    opacity: clamp(0%, (var(--tone) - 45%) * 3.6, 100%);
+    transform: translateY(clamp(0%, (82% - var(--tone)) * .12, 5%));
+  }
+}
+/* Only the moving light blends with the drawing, never the page. */
+.heading-night-art.galaxy, .heading-object--experience .heading-night-art,
+.heading-object--news .heading-night-art {
+  isolation: isolate;
+}
+.heading-night-art.galaxy {
+  /* The outer few pixels are transparent, as in the heading-size preview. */
+  --art-size: 52;
+}
+.heading-night-art.spiral { --art-size: 45; }
+.centaurus .galaxy-field {
+  filter: brightness(1.09) saturate(1.32) contrast(1.09);
+}
+.galaxy-lights, .galaxy .core-flare, .trifid-rose, .trifid-blue { mix-blend-mode: screen; }
+.heading-night-art .film-strip:not([data-decoded]) { visibility: hidden; }
+.imprint .ink { fill: var(--line); }
+.imprint .pen { stroke: var(--line); stroke-width: 1.24; }
+.imprint .thread { stroke: var(--detail); stroke-width: .86; }
+.imprint .fine { stroke: var(--detail); stroke-width: .88; opacity: .9; }
+.imprint .wash { fill: var(--wash); }
+.imprint .shade { fill: var(--shade); }
+.imprint .paper { fill: rgb(253 253 250 / .74); }
+.imprint .page { fill: #fffef9; }
+.imprint .accent { fill: var(--coral); }
+.heading-object--experience .shade, .heading-object--publications .shade {
+  fill: var(--sky-ink);
+  fill-opacity: .56;
+}
+.imprint .trace {
+  stroke: var(--sky-ink);
+  stroke-width: 1.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.heading-object--news .trace { stroke-width: 1.2; }
+.heading-object--service .heading-day-art .trace { stroke: var(--coral); stroke-width: 2.35; }
+
+/* A pressed button also has a static, motion-free rendering. */
+[data-academic-theme="day"] .heading-object:not(.heading-object--experience)[aria-pressed="true"] .trace {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+.imprint .pennant { transform-origin: 25.6px 3.3px; }
+.imprint .leaf { transform-origin: 22px 34px; }
+.heading-object-art circle { transform-box: fill-box; transform-origin: center; }
+
+.heading-night-art .star-flare { transform-origin: 0 0; }
+.heading-object--experience .heading-night-art { --art-size: 44; }
+.heading-object--news .heading-night-art { --art-size: 42; }
+.heading-object--news .sky-film { mix-blend-mode: screen; }
+@media (prefers-reduced-motion: reduce) {
+  .heading-object--experience[aria-pressed="true"] .heading-day-art .dawn {
+    opacity: .85;
+    transform: translateY(-2.5px);
+  }
+  .heading-object[aria-pressed="true"] .heading-night-art .imprint {
+    filter: brightness(1.25) drop-shadow(0 0 3px rgb(171 216 255 / .7));
+  }
+}

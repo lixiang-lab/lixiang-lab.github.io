@@ -1,0 +1,54 @@
+/* First frames captured at phase zero from the same light and sky passes.
+   Select by viewport shape, as both shaders project in aspect space.
+   Keep the URLs external so only the current projection and theme load. */
+#sky {
+  --day-frame: url("../scene/daylight.webp?no-inline");
+  --night-frame: url("../scene/starlight.webp?no-inline");
+}
+@media (min-aspect-ratio: 5/3) {
+  #sky {
+    --day-frame: url("../scene/daylight-wide.webp?no-inline");
+    --night-frame: url("../scene/starlight-wide.webp?no-inline");
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  #sky { --night-frame: url("../scene/starlight-pano.webp?no-inline"); }
+}
+@media (max-aspect-ratio: 3/2) {
+  #sky {
+    --day-frame: url("../scene/daylight-tablet.webp?no-inline");
+    --night-frame: url("../scene/starlight-tablet.webp?no-inline");
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  #sky {
+    --day-frame: url("../scene/daylight-square.webp?no-inline");
+    --night-frame: url("../scene/starlight-square.webp?no-inline");
+  }
+}
+@media (max-aspect-ratio: 17/20) {
+  #sky {
+    --day-frame: url("../scene/daylight-narrow.webp?no-inline");
+    --night-frame: url("../scene/starlight-narrow.webp?no-inline");
+  }
+}
+@media (max-aspect-ratio: 5/8) {
+  #sky { --night-frame: url("../scene/starlight-tall.webp?no-inline"); }
+}
+@media (max-aspect-ratio: 5/8) and (min-width: 1024px) {
+  #sky { --day-frame: url("../scene/daylight-tall.webp?no-inline"); }
+}
+@media (max-aspect-ratio: 5/8) and (max-width: 719px) {
+  #sky { --night-frame: url("../scene/starlight-phone.webp?no-inline"); }
+}
+
+/* Keep the original plate until the live canvas covers it. The fallback
+   fade needs both plates only while it owns an active theme change. */
+:root:not([data-rendering]):is([data-academic-theme="day"], [data-sky-fallback]) #sky::before,
+#sky[data-sky-start="day"]::before {
+  background: #fcfbf8 var(--day-frame) center / 100% 100% no-repeat;
+}
+:root:not([data-rendering]):is([data-academic-theme="night"], [data-sky-fallback]) #sky::after,
+#sky[data-sky-start="night"]::after {
+  background: #0c1321 var(--night-frame) center / 100% 100% no-repeat;
+}

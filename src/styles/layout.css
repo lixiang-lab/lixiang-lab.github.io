@@ -1,0 +1,942 @@
+/* Shared layout, control geometry and typography. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Inherit through inline links, logo images and the nested SVG controls.
+     Press feedback belongs to the ink or the lens. Keep keyboard outlines. */
+  -webkit-tap-highlight-color: transparent;
+}
+/* Keep normal laptop and desktop text at the browser's preferred size.
+   Scale the reading measure and type together only on very large displays. */
+@media (min-width: 1921px) {
+  html { font-size: clamp(100%, 72% + .235vw, 125%); }
+}
+body,
+button {
+  margin: 0;
+}
+button {
+  font: inherit;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+li {
+  margin-block-end: 0.5em;
+}
+::selection {
+  color: #fff;
+  background: #000;
+}
+a {
+  text-underline-offset: 0.24em;
+  text-decoration-skip-ink: none;
+}
+a:focus-visible {
+  outline: 2px solid var(--academic-focus, #746b5d);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.glass-option {
+  display: inline-block;
+  padding: 0.16em 0.68em;
+  color: var(--academic-control-ink, #000);
+  text-shadow: inherit;
+  border: 1px solid transparent;
+  border-radius: 100px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.glass-control:focus-visible {
+  color: var(--academic-control-ink, #000);
+  transform: translateY(-1px);
+}
+/* Touch browsers can keep :hover active until the next tap. */
+@media (hover: hover) {
+  .glass-control:hover {
+    color: var(--academic-control-ink, #000);
+    transform: translateY(-1px);
+  }
+}
+.glass-control:active {
+  transform: scale(0.96);
+}
+.glass-control:focus-visible {
+  outline: 2px solid var(--academic-focus, #746b5d);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-control {
+    transition: none;
+  }
+  .glass-control:hover,
+  .glass-control:focus-visible,
+  .glass-control:active {
+    transform: none;
+  }
+}
+.glass-control:focus:not(:focus-visible),
+.glass-nav a:focus:not(:focus-visible) {
+  outline: none;
+}
+.glass-nav a,
+.glass-control,
+.heading-object {
+  touch-action: manipulation;
+}
+.theme-switch {
+  --theme-switch-size: 2rem;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--theme-switch-size);
+  block-size: var(--theme-switch-size);
+  padding: 0;
+  appearance: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.theme-switch:disabled {
+  cursor: default;
+}
+.theme-switch svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.masthead--glass {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.masthead--glass .masthead__inner-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.72rem;
+  width: 100%;
+  max-width: var(--academic-max-width, 100%);
+  margin-inline: auto;
+  padding: clamp(0.7rem, 1.7vw, 1.18rem)
+    var(--academic-gutter, clamp(1.2rem, 6vw, 7rem));
+}
+.masthead--glass .theme-switch {
+  grid-column: 1;
+  justify-self: end;
+}
+.masthead--glass .glass-nav {
+  grid-column: 2;
+  min-width: 0;
+  padding: 0.21rem;
+  border: 1px solid transparent;
+  border-radius: 100px;
+}
+.masthead--glass .glass-nav ul {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-ui);
+}
+.masthead--glass .glass-nav ul li {
+  margin: 0;
+}
+.masthead--glass .glass-nav ul a {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+  padding: 0.53em clamp(0.62em, 1.12vw, 1.05em);
+  isolation: isolate;
+  border-radius: 100px;
+  color: var(--academic-control-ink);
+  font-weight: 400;
+  line-height: 1.38;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* Measure a regular label once. The bold selection stays centered in the
+   same slot, so the glass lens never has to chase a resizing masthead. */
+.masthead--glass .glass-nav ul a::before {
+  content: attr(data-label);
+  grid-area: 1 / 1;
+  visibility: hidden;
+  font-weight: 400;
+  padding-inline: .03em;
+}
+.masthead--glass .glass-nav .nav-faces {
+  grid-area: 1 / 1;
+  isolation: isolate;
+  contain: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.nav-faces > span {
+  grid-area: 1 / 1;
+  width: max-content;
+  pointer-events: none;
+  transform-origin: center;
+}
+/* Keep the ink dense between the two font cuts. Interpolating both to
+   half opacity with normal source-over makes their shared strokes fade. */
+.nav-bold::before {
+  content: attr(data-label);
+}
+.glass-nav ul[data-glide] .nav-bold {
+  mix-blend-mode: plus-lighter;
+}
+.nav-bold {
+  opacity: 0;
+  font-weight: 600;
+  color: var(--academic-heading);
+  transform: scaleX(var(--regular-ratio, 1));
+}
+.glass-nav ul:not([data-target]) a[aria-current] .nav-bold,
+.glass-nav a[data-selected] .nav-bold {
+  opacity: 1;
+  transform: none;
+}
+.glass-nav ul:not([data-target]) a[aria-current] .nav-regular,
+.glass-nav a[data-selected] .nav-regular {
+  opacity: 0;
+  transform: scaleX(var(--bold-ratio, 1));
+}
+.masthead--glass .glass-nav ul a:focus-visible {
+  outline: 2px solid var(--academic-focus);
+  outline-offset: -1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Align the two navigation weights throughout the handoff. The
+     measured slot and the text baseline never move during a click. */
+  .glass-nav ul[data-glide] .nav-faces > span {
+    transition-property: opacity, transform;
+    transition-duration: 185ms;
+    transition-timing-function: cubic-bezier(.2,.65,.25,1);
+  }
+  .glass-nav .nav-faces {
+    transition: transform 260ms cubic-bezier(.23,.86,.22,1);
+  }
+  .glass-nav a:active .nav-faces {
+    transform: scale(.978);
+    transition-duration: 85ms;
+  }
+}
+@media (max-width: 510px) {
+  .masthead--glass .masthead__inner-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 0.46rem;
+    padding-inline: 0.35rem;
+  }
+  .masthead--glass .theme-switch {
+    --theme-switch-size: 1.9rem;
+    flex: none;
+  }
+  .masthead--glass .glass-nav ul a {
+    min-height: 2.32rem;
+    padding-inline: clamp(0.25em, calc(2.5vw - 4.5px), 0.59em);
+  }
+  /* Give the three primary destinations a full-width touch target. */
+  .masthead--glass .glass-nav:has(li:nth-child(3):last-child) {
+    flex: 1;
+    max-width: 24rem;
+  }
+  .glass-nav ul:has(li:nth-child(3):last-child) li { flex: auto; }
+  .glass-nav ul:has(li:nth-child(3):last-child) a { width: 100%; }
+}
+.academic-layout {
+  /* Reserve classic scrollbar space for the reading column and sticky nav
+     only. A stable root gutter clips even fixed backgrounds on short pages. */
+  max-inline-size: calc(100vw - var(--scrollbar-space, 0px));
+  --ink-night: 0%;
+  --tone: var(--glass-night);
+}
+/* Inline text and anchors inherit the same light reading. Blend the ink
+   up to and away from the crossing, never through the sky's own grey. */
+.academic-layout [data-elevation] {
+  --tone: calc(var(--glass-night) + var(--sky-wave) * var(--elevation));
+  --ink-night: 0%;
+}
+.academic-layout [data-elevation="light"] { --ink-night: 100%; }
+.academic-layout, :where(.academic-layout [data-elevation]) {
+  /* Keep the face steady at either end while the sky is still moving. */
+  --twilight: clamp(0%, min((var(--tone) - 12%) * 3.6, (90% - var(--tone)) * 5), 100%);
+  --contrast-ink: color-mix(in srgb, #000, #fff var(--ink-night));
+  /* Headings and controls share the text colour at each group's exposure. */
+  --academic-ink: color-mix(in srgb, color-mix(in srgb, #191b1f, #e6e8eb var(--ink-night)), var(--contrast-ink) var(--twilight));
+  --academic-heading: var(--academic-ink);
+  --academic-secondary: color-mix(in srgb, color-mix(in srgb, #50555c, #b2bac5 var(--ink-night)), var(--contrast-ink) var(--twilight));
+  --academic-control-ink: var(--academic-ink);
+  --academic-focus: color-mix(in srgb, #746b5d, #a4bcee var(--ink-night));
+  --academic-line: color-mix(in srgb, rgb(47 43 37 / 17%), rgb(158 173 212 / 24%) var(--glass-night));
+  --link-crest: color-mix(in srgb, #00000a, #feffff var(--ink-night));
+  --academic-link: color-mix(in srgb, color-mix(in srgb, #205c85, #a4cbfa var(--ink-night)), var(--link-crest) var(--twilight));
+  --academic-link-active: color-mix(in srgb, color-mix(in srgb, #17416a, #d8e6ff var(--ink-night)), var(--contrast-ink) var(--twilight));
+  color: var(--academic-ink);
+}
+/* Ease to peak contrast at each paragraph's own crossing. Keep the
+   handoff narrow so dark blue links don't sit at black for a quarter
+   of the sunrise. The icon, dial and glass keep their own light curve. */
+.academic-module-content [data-elevation]:not(.about-contact) {
+  --ink-distance: calc(var(--glass-night) - var(--ink-evening) - var(--dawn) * var(--ink-offset));
+  --ink-falloff: max(calc(var(--ink-distance) * 4), calc(var(--ink-distance) * -3.1));
+  --ink-peak: clamp(0%, 103% - var(--ink-falloff), 100%);
+  --twilight: var(--ink-peak);
+}
+@supports (opacity: calc(1% / 1%)) {
+  .academic-module-content [data-elevation]:not(.about-contact) {
+    --rise: calc(var(--ink-peak) / 100%);
+    --twilight: calc(100% * var(--rise) * var(--rise) * (3 - 2 * var(--rise)));
+  }
+}
+@media (prefers-contrast: more) {
+  .academic-layout, :where(.academic-layout [data-elevation]) {
+    --contrast-ink: color-mix(in srgb, #000, #fff var(--ink-night));
+    --academic-ink: var(--contrast-ink);
+    --academic-heading: var(--contrast-ink);
+    --academic-secondary: var(--contrast-ink);
+    --academic-control-ink: var(--contrast-ink);
+  }
+}
+.academic-layout {
+  --font-sans: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  /* Eight steps at the default root size. Controls share a compact step
+     only where the entire navigation and contact list must fit one row. */
+  --type-small: .8125rem;
+  --type-meta: .875rem;
+  --type-list: .9375rem;
+  --type-body: 1rem;
+  --type-subheading: 1.125rem;
+  --type-section: 1.5rem;
+  --type-page: 1.875rem;
+  --type-name: 2.25rem;
+  --type-ui: var(--type-meta);
+  --academic-gutter: clamp(1rem, 4.2vw, 3rem);
+  --academic-reading-width: 61.25rem;
+  --academic-max-width: calc(var(--academic-reading-width) + 2 * var(--academic-gutter));
+  --text-leading: 1.6;
+  --list-leading: 1.5;
+  /* Icon headings already have clearance inside their 44px target. */
+  --heading-gap: .5rem;
+  --group-gap: clamp(1.625rem, 2vw, 1.75rem);
+  --rule-before: clamp(1rem, 1.5vw, 1.375rem);
+  --page-title-gap: clamp(.875rem, 1.5vw, 1.125rem);
+  min-height: 100vh;
+  padding-bottom: clamp(2rem, 4vw, 3.3rem);
+  isolation: isolate;
+  background: transparent;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+@media (max-width: 960px) {
+  .academic-layout {
+    --type-section: 1.375rem;
+    --type-page: 1.75rem;
+    --type-name: 2rem;
+  }
+}
+@media (max-width: 510px) {
+  .academic-layout {
+    --type-page: 1.625rem;
+    --type-name: 1.875rem;
+  }
+}
+@media (max-width: 419px) {
+  .academic-layout { --type-ui: var(--type-small); }
+}
+@media (max-width: 359px) {
+  .academic-layout { --type-ui: .75rem; --type-name: 1.75rem; }
+}
+:where(.academic-document[data-academic-theme="night"]) .academic-layout {
+  --ink-night: 100%;
+}
+.academic-layout #main {
+  width: 100%;
+  max-width: var(--academic-max-width);
+  margin: 0 auto;
+  padding: clamp(.75rem, 2svh, 1.5rem) var(--academic-gutter) 0;
+  font-size: var(--type-body);
+  line-height: var(--text-leading);
+}
+.academic-layout strong { font-weight: 700; }
+.academic-layout #main p {
+  margin: 0;
+}
+.academic-layout #main a:not(.glass-control) {
+  color: var(--academic-link);
+  text-underline-offset: .18em;
+  text-decoration-skip-ink: auto;
+  text-decoration-thickness: max(1px, .052em);
+  text-decoration-color: color-mix(in srgb, currentColor calc(66% + var(--twilight) * .34), transparent);
+}
+.academic-layout #main a:not(.glass-control):active,
+.academic-layout #main a:not(.glass-control):focus-visible {
+  color: var(--academic-link-active);
+  text-decoration-color: currentColor;
+}
+@media (hover: hover) {
+  .academic-layout #main a:not(.glass-control):hover {
+    color: var(--academic-link-active);
+    text-decoration-color: currentColor;
+  }
+}
+.academic-layout #main a:not(.glass-control):active {
+  text-decoration-thickness: .1em;
+}
+.institution-logo-link:active img,
+summary:active {
+  opacity: .74;
+}
+.experience-group h3,
+.service-group h3,
+.academic-layout #main h2,
+.academic-layout .academic-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  color: var(--academic-heading);
+  letter-spacing: -.022em;
+  font-weight: 500;
+  line-height: 1.22;
+  scroll-margin-top: 5.75rem;
+}
+.academic-layout .academic-title {
+  font-size: var(--type-page);
+  margin-bottom: var(--page-title-gap);
+}
+.academic-layout #main h2 {
+  display: flex;
+  align-items: center;
+  font-size: var(--type-section);
+  margin-bottom: var(--heading-gap);
+}
+/* Keep the rule beside its heading, within the same column and animation. */
+.academic-layout #main h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  margin-inline-start: .5rem;
+  background: var(--academic-line);
+}
+.academic-layout #main .heading-with-object {
+  margin-inline-start: -.38rem;
+  column-gap: .36rem;
+}
+.academic-layout [data-glyph] {
+  --glyph-accent: color-mix(in srgb, #bb8640, #ffda9c var(--ink-night));
+}
+.academic-layout .academic-heading-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-end: 0.14em;
+  color: color-mix(in srgb, #537388, #b5cfe3 var(--ink-night));
+  font-size: 0.8em;
+  vertical-align: -0.08em;
+}
+/* Center the title and roles as a unit within the shared reading area. */
+.academic-page--service {
+  --service-mark: var(--type-body);
+  --service-gap: .45rem;
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  justify-content: center;
+}
+.academic-page .academic-section + .academic-section {
+  margin-top: var(--group-gap);
+}
+.academic-page .academic-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.academic-page .academic-list li { margin: 0; }
+.academic-layout main time,
+.academic-page .academic-row-meta {
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.academic-page .academic-row-meta,
+.academic-layout .about-news time {
+  color: var(--academic-secondary);
+  font-size: var(--type-meta);
+  font-weight: 400;
+}
+.academic-page .service-group h3 {
+  gap: var(--service-gap);
+}
+.service-group + .service-group { margin-top: 1.25rem; }
+.academic-page--service .academic-heading-icon {
+  flex: none;
+  width: var(--service-mark);
+  height: var(--service-mark);
+  margin-inline-end: 0;
+}
+.academic-page .service-list li {
+  display: grid;
+  grid-template-columns: var(--service-mark) minmax(0, 1fr);
+  column-gap: var(--service-gap);
+  line-height: var(--text-leading);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.academic-page .service-list li + li { margin-top: .625rem; }
+.academic-page .service-list li::before {
+  content: "";
+  justify-self: center;
+  margin-block-start: calc(.5lh - .155rem);
+  width: .31rem;
+  height: .31rem;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--academic-link) 82%, transparent);
+}
+.service-short {
+  font-size: var(--type-list);
+  white-space: nowrap;
+}
+.service-list time {
+  font-size: var(--type-meta);
+  color: var(--academic-secondary);
+}
+.academic-page--service .history summary {
+  margin-inline-start: calc(var(--service-mark) + var(--service-gap));
+}
+.service-role {
+  display: block;
+  color: var(--academic-heading);
+}
+.history summary {
+  display: flex;
+  align-items: center;
+  gap: .35em;
+  width: fit-content;
+  padding-inline-end: .45em;
+  min-height: 2.35rem;
+  list-style: none;
+  font-size: var(--type-list);
+  color: var(--academic-link);
+  cursor: pointer;
+}
+.history summary:focus-visible {
+  outline: 2px solid var(--academic-focus);
+  outline-offset: 2px;
+  border-radius: .25em;
+}
+.history summary::-webkit-details-marker { display: none; }
+.history summary::after {
+  content: "";
+  width: .38em;
+  height: .38em;
+  margin: -.15em 0 0 .2em;
+  border: solid currentColor;
+  border-width: 0 1.4px 1.4px 0;
+  transform: rotate(45deg);
+}
+.history summary:focus-visible {
+  color: var(--academic-link-active);
+}
+@media (hover: hover) {
+  .history summary:hover { color: var(--academic-link-active); }
+}
+.history[open] > summary::after,
+.history details[open] > summary::after {
+  transform: rotate(225deg);
+  margin-top: .16em;
+}
+.history summary span {
+  font-size: var(--type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.history .service-list { margin-top: .5em; }
+.news-archive {
+  margin-top: .25rem;
+}
+.news-archive summary {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.news-archive > summary[data-sliding] {
+  position: relative;
+  z-index: 1;
+}
+.news-archive > summary[data-sliding]::before {
+  content: "";
+  position: absolute;
+  left: max(0px, var(--tap-x) - 12px);
+  right: max(0px, 100% - var(--tap-x) - 12px);
+  top: min(0px, var(--tap-shift));
+  bottom: min(0px, -1 * var(--tap-shift));
+}
+.news-archive > summary::after,
+.news-archive[open][data-closing] > summary::after {
+  margin-block: 0;
+  transform: translateY(-.1em) rotate(45deg);
+}
+.news-archive[open]:not([data-closing]) > summary::after {
+  margin-block: 0;
+  transform: translateY(.1em) rotate(225deg);
+}
+.news-entries {
+  display: flow-root;
+}
+.news-fold {
+  overflow-anchor: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .news-archive summary::after {
+    transition: transform 340ms cubic-bezier(.33, 0, .15, 1);
+  }
+  .news-archive summary {
+    transition: opacity 140ms ease-out;
+  }
+}
+.about-editorial-layout .news-archive .about-news {
+  margin-block: .55em .9em;
+}
+.news-archive details {
+  border-top: 1px solid var(--academic-line);
+  padding-left: 1em;
+}
+/* Portrait, biography and links form one reading group. */
+.about-profile {
+  display: grid;
+  grid-template-columns: clamp(7.5rem, 14vw, 8.875rem) minmax(0, 1fr);
+  grid-template-areas:
+    "photo name"
+    "photo bio"
+    "photo contacts";
+  gap: .75rem clamp(1.5rem, 3vw, 2rem);
+  align-items: center;
+}
+.about-identity { display: contents; }
+.about-name { grid-area: name; }
+.about-profile .academic-title {
+  margin: 0 0 .24rem;
+  font-size: var(--type-name);
+  font-weight: 500;
+  letter-spacing: -.035em;
+}
+.about-native-name {
+  font-size: var(--type-section);
+  font-weight: 400;
+  vertical-align: .06em;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.about-native-name [lang="zh-Hans"] {
+  font-family: "Noto Serif CJK SC", "Songti SC", SimSun, serif;
+  font-synthesis: none;
+}
+.about-focus {
+  color: var(--academic-secondary);
+  font-weight: 400;
+  font-size: var(--type-list);
+  line-height: 1.48;
+}
+.about-focus span::before { content: "· "; }
+.about-portrait {
+  grid-area: photo;
+  width: 100%;
+  aspect-ratio: 873 / 800;
+  overflow: hidden;
+}
+.about-portrait img {
+  display: block;
+  width: 118%;
+  max-width: none;
+  margin-inline: -9%;
+}
+.about-intro {
+  grid-area: bio;
+  min-width: 0;
+}
+#main .about-intro p + p { margin-top: .75rem; }
+.about-contact {
+  grid-area: contacts;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: .5rem;
+  font-size: var(--type-ui);
+  line-height: 1.35;
+}
+.about-contact > li { margin: 0; }
+.about-contact .glass-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  padding: .21em .85em;
+}
+.about-contact button[data-copy-email] {
+  appearance: none;
+  min-inline-size: 4.32em;
+  padding-inline: .35em;
+  font: inherit;
+  cursor: pointer;
+}
+@media (max-width: 767px) {
+  .about-profile {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "photo name"
+      "bio bio"
+      "contacts contacts";
+    gap: .875rem clamp(.9rem, 4.3vw, 1.75rem);
+  }
+  .about-portrait { width: clamp(4.5rem, 21vw, 6.6rem); }
+  .about-contact {
+    justify-content: center;
+    gap: clamp(.18rem, 1.27vw, .5rem);
+  }
+  .about-contact .glass-control {
+    padding-inline: clamp(.125rem, 4vw - .66rem, .74rem);
+  }
+}
+@media (max-width: 639px) {
+  .about-focus span { display: block; }
+  .about-focus span::before { content: none; }
+}
+@media (max-width: 419px) {
+  .about-focus { font-size: var(--type-meta); }
+}
+
+.about-details {
+  display: grid;
+  reading-flow: grid-rows;
+  /* The archive measures the intrinsic height of Experience when closing. */
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: clamp(2rem, 4vw, 3rem);
+  margin-top: var(--rule-before);
+}
+.research { margin-top: calc(var(--rule-before) * .875); }
+.about-section { min-width: 0; }
+.academic-layout #main .research h2 { margin-bottom: .3125rem; }
+.research-summary {
+  max-inline-size: 57rem;
+  text-wrap: pretty;
+}
+.research-summary span {
+  display: inline-block;
+  max-inline-size: 100%;
+}
+@media (min-width: 640px) and (max-width: 960px) {
+  .research-summary { text-wrap: balance; }
+}
+.research figure {
+  margin: .75rem 0 0;
+  min-width: 0;
+}
+.research :is(img, video) {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .45rem;
+}
+.research figcaption {
+  font-size: var(--type-meta);
+  color: var(--academic-secondary);
+  margin-top: .32em;
+}
+
+.experience-group h3,
+.service-group h3 {
+  display: flex;
+  align-items: center;
+  gap: .28em;
+  font-size: var(--type-subheading);
+  line-height: 1.35;
+  margin-bottom: var(--heading-gap);
+}
+.experience-group + .experience-group { margin-top: var(--group-gap); }
+.experience-group .academic-list { container-type: inline-size; }
+.academic-row--institution {
+  --date-dot: .3125rem;
+  --date-gap: .625rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .1875rem 1rem;
+  line-height: var(--list-leading);
+}
+.academic-list .academic-row--institution + .academic-row--institution {
+  margin-top: .5rem;
+}
+.academic-row--institution .affiliation {
+  grid-area: 2 / 1;
+  padding-inline-start: calc(var(--date-dot) + var(--date-gap));
+  font-size: var(--type-list);
+  text-wrap: balance;
+}
+.affiliation strong,
+.about-news b { font-weight: 600; }
+.academic-row--institution .academic-row-meta {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .12rem 1rem;
+}
+.academic-row-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--date-gap);
+}
+.academic-row-meta > span::before {
+  content: "";
+  width: var(--date-dot);
+  height: var(--date-dot);
+  border-radius: 50%;
+  background-color: var(--academic-link);
+}
+.institution-logo-link {
+  display: grid;
+  grid-area: 1 / 2 / 3;
+  place-items: center;
+  width: 5.85rem;
+  min-height: 1.9rem;
+  justify-self: end;
+  mix-blend-mode: multiply;
+}
+.institution-logo-link img { display: block; width: 100%; height: auto; }
+.institution-logo-filters {
+  position: absolute;
+  pointer-events: none;
+}
+/* Allow 20rem of text beside the logo, excluding the date marker. */
+@container (max-width: 27.8rem) {
+  /* The logo already adds space above and below the date on narrow rows. */
+  .academic-row--institution { gap: .125rem .5rem; }
+  .academic-row--institution .affiliation {
+    grid-area: 2 / 1 / 3 / -1;
+    text-wrap: pretty;
+  }
+  .institution-logo-link { grid-area: 1 / 2; }
+}
+@container (max-width: 21rem) {
+  .academic-row--institution .affiliation {
+    font-size: var(--type-meta);
+    letter-spacing: -.016em;
+  }
+}
+@container (max-width: 18.75rem) {
+  .academic-row--institution { --date-gap: .4375rem; }
+  .academic-row--institution .affiliation { letter-spacing: -.032em; }
+}
+.news {
+  --news-mark: .95rem;
+  --news-gap: .45rem;
+}
+.about-news {
+  display: grid;
+  row-gap: .75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-wrap: pretty;
+  font-size: var(--type-list);
+}
+.about-news li {
+  display: grid;
+  grid-template-columns: var(--news-mark) minmax(0, 1fr) max-content;
+  align-items: baseline;
+  column-gap: var(--news-gap);
+  margin: 0;
+  line-height: var(--list-leading);
+}
+.about-news .news-glyph { grid-area: 1 / 1; }
+.about-news time {
+  grid-area: 1 / 3;
+  text-align: end;
+}
+.news-archive > summary {
+  margin-inline-start: calc(var(--news-mark) + var(--news-gap));
+  min-height: max(2.35rem, 44px);
+}
+@media (min-width: 961px) and (orientation: landscape) {
+  .about-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-news { row-gap: clamp(.875rem, 4vw - 1.5rem, 1.0625rem); }
+  /* Keep the grid gap next to the date. Add breathing room only when
+     the column is wide enough for short headlines to stay on one line. */
+  .about-news time { margin-left: clamp(0rem, 6.25vw - 3.875rem, .65rem); }
+}
+@media (orientation: portrait) {
+  .news { order: -1; }
+  .experience {
+    margin-top: var(--rule-before);
+    overflow-anchor: none;
+  }
+  .about-editorial-layout {
+    padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 960px) and (orientation: landscape) {
+  .news {
+    margin-top: var(--rule-before);
+  }
+  /* Only reserve space for More when it ends the page. */
+  .about-editorial-layout:has(.news-archive) {
+    padding-bottom: max(.75rem, env(safe-area-inset-bottom, 0px));
+  }
+  .news-archive { min-height: calc(44px + 4.5rem); }
+}
+@media (max-width: 960px), (orientation: portrait) {
+  .news { --news-date: 3.625rem; }
+  .about-news li {
+    grid-template-columns: minmax(var(--news-date), max-content) var(--news-mark) minmax(0, 1fr);
+  }
+  .about-news time { grid-area: 1 / 1; text-align: start; }
+  .about-news .news-glyph { grid-area: 1 / 2; }
+  .news-archive > summary {
+    margin-inline-start: calc(var(--news-date) + var(--news-mark) + 2 * var(--news-gap));
+  }
+}
+@media (pointer: coarse) {
+  .history summary { min-height: 44px; }
+  .news-archive > summary { min-width: 5rem; }
+  .about-contact .glass-control { min-height: 2.3rem; }
+  .masthead--glass .glass-nav ul a { min-height: 2.45rem; }
+}
+@media (max-width: 600px) {
+  .academic-layout #main { padding-block-start: .875rem; }
+  .about-profile .academic-title { margin-bottom: .2rem; }
+  .news { --news-gap: .3rem; --news-mark: .875rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .masthead--glass .masthead__inner-wrap { padding-block: .5rem; }
+  .academic-layout #main { padding-block-start: .5rem; }
+}
+.academic-document[data-academic-theme="night"] ::selection {
+  color: #0c162c;
+  background-color: #b5c9f3;
+  text-shadow: none;
+}
+.academic-document[data-academic-theme="night"] .academic-page .institution-logo-link {
+  mix-blend-mode: normal;
+}
+
+.academic-document[data-academic-theme="night"] .institution-logo-link img {
+  filter: url("#institution-logo-silver");
+}

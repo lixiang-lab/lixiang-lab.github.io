@@ -1,0 +1,133 @@
+/* On touch screens, keep the original aspect-matched light and star fields
+   from first paint through navigation. The route, wind and night sky each
+   have their own clock. Only the route position changes on a new page. */
+[data-touch-sky] #sky canvas { display: none; }
+[data-touch-sky] #sky { contain: strict; }
+/* The root already stacks the fixed sky below the reading area. Avoid
+   compositing an isolated, full-page body around both during tablet turns. */
+@media (min-width: 600px) and (min-height: 600px) {
+  [data-touch-sky] .academic-layout { isolation: auto; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-touch-sky] #sky { --turn: 0%; }
+  [data-touch-sky][data-page="experience"] #sky { --turn: .55%; }
+  [data-touch-sky][data-page="publications"] #sky { --turn: .88%; }
+  [data-touch-sky][data-page="service"] #sky { --turn: -.38%; }
+
+  /* The extra edge covers every pose, including tall portrait screens.
+     translate is independent of the wind transform, so a second tap
+     redirects the light without resetting the motion of the leaves. */
+  [data-touch-sky] #sky::before {
+    inset: -.85% -1.8%;
+    translate: var(--turn) 0;
+    transition: translate 1240ms cubic-bezier(.22,.06,.22,1);
+  }
+  [data-touch-sky]:not([data-module-reveal="queued"]):is([data-academic-theme="day"], [data-sky-fallback]) #sky::before {
+    --breeze: leaf-breeze 17s ease-in-out infinite;
+  }
+  /* Keep the lit edge at its native scale. A rotating or shearing raster
+     forces a large tablet to resample even the nearly uniform paper. */
+  @keyframes leaf-breeze {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    22% { transform: translate3d(.44%, -.25%, 0); }
+    39% { transform: translate3d(.24%, -.09%, 0); }
+    65% { transform: translate3d(-.38%, .32%, 0); }
+    84% { transform: translate3d(-.12%, .10%, 0); }
+  }
+
+  [data-touch-sky] #sky::after {
+    inset: -.9% -1.8%;
+    translate: calc(var(--turn) * .32) 0;
+    transition: translate 780ms cubic-bezier(.25,0,.25,1);
+  }
+  [data-touch-sky]:is([data-academic-theme="night"], [data-sky-fallback]) #sky::after {
+    animation: sidereal-drift 42s ease-in-out infinite alternate;
+  }
+  @keyframes sidereal-drift {
+    from { transform: translate3d(-1.25%, .62%, 0); }
+    to { transform: translate3d(1.25%, -.62%, 0); }
+  }
+
+  /* A few closer points catch light ahead of the distant stars. Keep the
+     brightest ones clear of the central text and out of the glass header. */
+  [data-touch-sky]:is([data-academic-theme="night"], [data-sky-fallback]) #sky .drift {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: clamp(0%, (var(--glass-night) - 58%) * 2.85, 100%);
+  }
+  [data-touch-sky]:is([data-academic-theme="night"], [data-sky-fallback]) #sky .drift::before {
+    content: "";
+    position: absolute;
+    width: 1.3px;
+    height: 1.3px;
+    border-radius: 50%;
+    box-shadow:
+      5vw 18vh .5px #cee5ff, 5vw 18vh 3px #74afff,
+      14vw 11vh 0 #e8eaffab, 19vw 14vh .4px #91baffad,
+      35vw 3vh .4px #d8edff8a, 3vw 29vh .6px #ffe7bfbe,
+      82vw 17vh 0 #cadcff73, 94vw 23vh .5px #bfddff;
+    animation: star-glint 9.6s ease-in-out infinite;
+  }
+  @keyframes star-glint {
+    0%, 100% { opacity: .23; }
+    21% { opacity: .39; }
+    42% { opacity: .17; }
+    63% { opacity: .32; }
+    72% { opacity: .52; }
+    88% { opacity: .19; }
+  }
+
+}
+
+/* During a blend the canvas replaces the full-screen layers. Visibility
+   keeps their timelines live for the handoff, even across rapid reversals. */
+[data-touch-sky][data-sky-fallback] #sky[data-touch-light="merged"]::before,
+[data-touch-sky][data-sky-fallback] #sky[data-touch-light="merged"]::after {
+  visibility: hidden;
+}
+[data-touch-sky][data-sky-fallback] #sky[data-touch-light] canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 1;
+}
+[data-touch-sky][data-sky-fallback] #sky[data-touch-light] .afterglow {
+  display: none;
+}
+[data-touch-sky][data-sky-fallback] #sky::before {
+  opacity: var(--day-cover, 1);
+}
+[data-touch-sky][data-sky-fallback] #sky::after {
+  opacity: clamp(0%, (var(--glass-night) - 70%) * 3.33334, 100%);
+}
+[data-touch-sky][data-sky-fallback] #sky .afterglow {
+  z-index: -2;
+  opacity: 1;
+  /* Only the continuous colour ramp needs repainting. Keep the detailed
+     sky, typography and glass at their original resolution. */
+  /* Leave a texel to spare when the compositor rounds the scaled layer. */
+  width: calc(25% + 1px);
+  height: calc(25% + 1px);
+  transform-origin: 0 0;
+  transform: scale(4);
+  will-change: opacity;
+  --warm: clamp(0%, var(--glass-night) * 2, 100%);
+  --cool: clamp(0%, (var(--glass-night) - 50%) * 2.6, 100%);
+  --zenith: color-mix(in srgb, #4e668e, #385988 var(--dawn));
+  --horizon: color-mix(in srgb, #ffb577, #ffdfc7 var(--dawn));
+  --upper: color-mix(in srgb, color-mix(in srgb, var(--day-paper), var(--zenith) var(--warm)), #0a1427 var(--cool));
+  --lower: color-mix(in srgb, color-mix(in srgb, var(--day-paper), var(--horizon) var(--warm)), #192846 var(--cool));
+  /* Same lightHeight stops as the single-surface renderer. Interior
+     stops ease back into a straight gradient at either end. */
+  background: linear-gradient(to bottom,
+    var(--upper),
+    color-mix(in srgb, var(--upper), var(--lower) calc(20% + var(--air, 0%) * .18)) 20%,
+    color-mix(in srgb, var(--upper), var(--lower) calc(60% - var(--air, 0%) * .18)) 60%,
+    var(--lower));
+}
+[data-touch-sky][data-sky-fallback] #sky .afterglow::after {
+  content: none;
+}
